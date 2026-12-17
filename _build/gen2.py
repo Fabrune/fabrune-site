@@ -9,15 +9,16 @@ for g in ('pips-glide','pips-run'):
         shutil.copy(f'{PF}{g}/covers/cover-{c}.png', f'{OUT}/img/{g}-{c.split("-")[0]}.png')
 CG='https://www.crazygames.com/search?q='
 GAMES=[
+ dict(slug='pips-sky-islands', title="Pip's Sky Islands", tag='3D puzzle platformer', img='pips-sky-islands', ext='jpg', cg=CG+'pip%27s+sky+islands',
+  short="A 3D puzzle platformer for grown-ups with gravity issues. Push crates, press switches and hop across floating islands through the ages of time.",
+  shots=['shot1','shot2','shot3','shot4'],
+  feats=['20 hand-built stages + tutorial','Travel through the eras: from Primordial Dawn to Neon Tomorrow','Push and grab crates, hit switches, team up with your own echo','Play as Pip, Mochi or Bolt, each with a power: glide, super jump, dash','Collect stars to unlock hats in the wardrobe','Adjustable difficulty and colour themes']),
  dict(slug='pips-run', title="Pip's Run", tag='Auto-runner', img='pips-run', cg=CG+'pip%27s+run',
   short="Run, jump and glide with Pip through 5 colourful worlds. Grab seeds to fill your Rush meter and smash through everything!",
   feats=['5 worlds, 50 stages + endless mode','Tap to jump, double jump, hold to glide','Rush mode: fill the meter and become unstoppable','Unlock characters, shoes and upgrades','Daily gift and missions','Plays great on mobile']),
  dict(slug='pips-glide', title="Pip's Glide", tag='One-button flyer', img='pips-glide', cg=CG+'pip%27s+glide',
   short="Glide with Pip across floating sky islands. Hold to rise, release to dive, and land to bank your seeds.",
   feats=['5 worlds, 50 stages + endless mode','One-button controls: hold to rise','Three difficulty levels','Unlock characters, gliders and upgrades','Daily gift and missions','Progress saved to your CrazyGames account']),
- dict(slug='pips-sky-islands', title="Pip's Sky Islands", tag='3D platformer', img=None, cg=CG+'pip%27s+sky+islands',
-  short="Jump, glide and explore floating islands in Pip's first 3D adventure. Collect stars to unlock hats and new friends.",
-  feats=['20 stages + tutorial','Play as Pip, Mochi or Bolt','Each friend has a power: glide, super jump, dash','Collect stars to unlock hats','Wardrobe to dress up your hero']),
 ]
 NAV=[('index.html','Home'),('index.html#what','What we do'),('games.html','Games'),('about.html','About'),('contact.html','Contact')]
 def page(fn, title, body, desc, depth=0):
@@ -39,12 +40,16 @@ def page(fn, title, body, desc, depth=0):
 <p class="copy">© 2026 FABRUNE</p></footer></body></html>'''
     open(f'{OUT}/{fn}','w').write(html)
 def art(g,p):
-    if g['img']: return f'<img src="{p}img/{g["img"]}-landscape.png" alt="{g["title"]} cover art" loading="lazy">'
+    if g['img']: return f'<img src="{p}img/{g["img"]}-landscape.{g.get("ext","png")}" alt="{g["title"]} cover art" loading="lazy">'
     return '<div class="ph"><span>☁️ 🏝️ ☁️</span></div>'
 def card(g,p=''):
     return f'''<article class="card"><a href="{p}games/{g["slug"]}.html">{art(g,p)}</a><div class="cb"><span class="pill">{g["tag"]}</span>
 <h3>{g["title"]}</h3><p>{g["short"]}</p><div class="btns"><a class="btn pop" href="{g["cg"]}" target="_blank" rel="noopener">Play free</a><a class="btn" href="{p}games/{g["slug"]}.html">More</a></div></div></article>'''
 cards=''.join(card(g) for g in GAMES)
+def gal(g):
+    if not g.get('shots'): return ''
+    im=''.join(f'<img src="../img/{g["slug"]}-{s}.jpg" alt="{g["title"]} screenshot" loading="lazy">' for s in g['shots'])
+    return f'<section><h2>Screenshots</h2><div class="shots">{im}</div></section>'
 page('index.html','FABRUNE — Intelligent Business Automation',f'''
 <section class="hero"><p class="eyebrow">Intelligent business automation</p><h1>Make business<br><em>move.</em></h1>
 <p class="tri">AI <i>/</i> Automation <i>/</i> Growth</p>
@@ -67,7 +72,7 @@ for g in GAMES:
     page(f'games/{g["slug"]}.html',f'{g["title"]} — play free | Fabrune',f'''
 <section class="game"><div class="gart">{art(g,'../')}</div><div><span class="pill">{g["tag"]}</span><h1 class="pt">{g["title"]}</h1><p class="lead">{g["short"]}</p>
 <ul class="feats">{feats}</ul><div class="btns"><a class="btn pop big" href="{g["cg"]}" target="_blank" rel="noopener">▶ Play free on CrazyGames</a></div></div></section>
-<section><h2>More Fabrune Games</h2><div class="grid">{others}</div></section>''',g['short'],1)
+{gal(g)}<section><h2>More Fabrune Games</h2><div class="grid">{others}</div></section>''',g['short'],1)
 page('about.html','About — FABRUNE','''<section class="txt"><h1 class="pt">About FABRUNE</h1>
 <p class="lead">FABRUNE is a small Swedish company working at the intersection of AI, automation and growth, founded in 2026 in the north of Sweden.</p>
 <p>We believe most businesses spend too much time on work a machine could do. We build the tools, workflows and products that take that work away.</p>
