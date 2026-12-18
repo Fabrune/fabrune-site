@@ -170,10 +170,11 @@ page('about.html','About — FABRUNE','''<section class="txt"><h1 class="pt">Abo
 <p>We believe most businesses spend too much time on work a machine could do. We build the tools, workflows and products that take that work away: <a href="services/automation-ai.html">automation and AI</a>, <a href="services/game-development.html">games</a>, <a href="services/web-development.html">websites</a> and <a href="services/tech-consulting.html">the tech in between</a>.</p>
 <h2>Fabrune Games</h2><p>Fabrune Games is our in-house studio. We make bright, friendly browser games starring Pip, published on <a href="https://www.crazygames.com" target="_blank" rel="noopener">CrazyGames</a>. Every game is built with the same fast, AI-driven process we use for client work.</p>
 <h2>How we work</h2><ul><li><b>Ship fast.</b> Something working in days, not months.</li><li><b>Measure.</b> Improve with real numbers, not guesses.</li><li><b>Keep it simple.</b> Tools people actually use.</li></ul></section>''','About FABRUNE: AI, automation and growth from the north of Sweden.')
-# Enquiry form. Set FORM_KEY to a Web3Forms access key to send via Web3Forms; empty = opens a pre-filled e-mail.
-FORM_KEY=''
+# Enquiry form. FORM_ENDPOINT = URL of the fabrune-enquiry Cloudflare Worker (worker/), which mails Jesper and sends
+# the customer an automatic welcome e-mail with prices. Empty = the form opens a pre-filled e-mail instead.
+FORM_ENDPOINT=''
 def opts(): return ''.join(f'<label class="opt"><input type="checkbox" name="service" value="{v["name"]}"><span class="ob"><span class="oi" aria-hidden="true">{v["icon"]}</span><span class="ot"><b>{v["name"]}</b><small>{v["tagline"]}</small></span><span class="tick" aria-hidden="true"></span></span></label>' for v in SERVICES)
-FORMNOTE=' through the form service Web3Forms' if FORM_KEY else ''
+FORMNOTE=('. The form is handled by Cloudflare (which runs our form service) and Resend (which delivers the e-mails), both acting on our behalf. When you send an enquiry you automatically receive a confirmation e-mail with our prices and some questions about your project' if FORM_ENDPOINT else '')
 def fld(name,label,typ='text',req=False,ac='',ph='',extra=''):
     opt='' if req else ' <span class="optl">Optional</span>'
     return f'''<div class="f"><label for="f-{name}">{label}{opt}</label><input id="f-{name}" name="{name}" type="{typ}"{' required' if req else ''}{f' autocomplete="{ac}"' if ac else ''}{f' placeholder="{ph}"' if ph else ''}{extra} aria-describedby="e-{name}"><p class="ferr" id="e-{name}"></p></div>'''
@@ -194,7 +195,7 @@ CONTACT=f'''<section class="chero"><p class="eyebrow">Get a proposal</p><h1 clas
 <div id="fdone" class="fdone" hidden tabindex="-1"><span class="big-tick" aria-hidden="true"></span><h2 id="fdone-h">Thanks, we got it.</h2><p id="fdone-t">We will read your enquiry and get back to you by e-mail.</p><a class="btn" href="index.html">Back to home</a></div></div>
 <aside class="cside"><div class="tile"><h2>What happens next</h2><ol class="mini"><li><b>We read your enquiry</b><span>and ask if anything is unclear.</span></li><li><b>You get a proposal</b><span>with scope, time plan and price.</span></li><li><b>You decide</b><span>No commitment until you say yes.</span></li></ol></div>
 <div class="tile"><h2>Prefer e-mail?</h2><p><a class="mlink" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></p><p class="small">Game bugs and press questions go to the same address.</p></div></aside></section>
-<script>(function(){{var K="{FORM_KEY}",f=document.getElementById("enquiry"),st=document.getElementById("fstatus");
+<script>(function(){{var K="{FORM_ENDPOINT}",t0=Date.now(),f=document.getElementById("enquiry"),st=document.getElementById("fstatus");
 var q=new URLSearchParams(location.search).get("service");if(q)f.querySelectorAll("[name=service]").forEach(function(c){{if(c.value===q)c.checked=true}});
 var M={{name:"Please enter your name.",email:"Please enter a valid e-mail address.",message:"Please tell us a little about the project."}};
 function chk(el){{var e=document.getElementById("e-"+el.name),bad=!el.checkValidity();el.setAttribute("aria-invalid",bad);if(e)e.textContent=bad?M[el.name]:"";return !bad}}
@@ -207,9 +208,9 @@ var lines=["Name: "+d.get("name"),"Company: "+(d.get("company")||"-"),"E-mail: "
 var subj="Enquiry: "+sv+" ("+d.get("name")+")";
 if(!K){{location.href="mailto:jesper@fabrune.se?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(lines.join("\\n"));done("Almost done: press send.","Your e-mail app has opened with the enquiry filled in. Press send there and we will get back to you.");return}}
 var b=f.querySelector("button");b.disabled=true;b.textContent="Sending…";st.textContent="";
-fetch("https://api.web3forms.com/submit",{{method:"POST",headers:{{"Content-Type":"application/json",Accept:"application/json"}},body:JSON.stringify({{access_key:K,subject:subj,from_name:"fabrune.se",replyto:d.get("email"),name:d.get("name"),email:d.get("email"),company:d.get("company"),phone:d.get("phone"),services:sv,timeline:d.get("timeline"),message:d.get("message"),botcheck:false}})}})
-.then(function(r){{return r.json()}}).then(function(j){{if(!j.success)throw 0;done()}})
-.catch(function(){{st.textContent="Something went wrong. Please try again or e-mail jesper@fabrune.se.";st.className="fstatus err";b.disabled=false;b.textContent="Send enquiry"}})}})}})();</script>'''
+fetch(K,{{method:"POST",headers:{{"Content-Type":"application/json"}},body:JSON.stringify({{name:d.get("name"),email:d.get("email"),company:d.get("company"),phone:d.get("phone"),services:d.getAll("service"),timeline:d.get("timeline"),message:d.get("message"),lang:navigator.language||"",elapsed:Date.now()-t0,botcheck:false}})}})
+.then(function(r){{return r.json()}}).then(function(j){{if(!j.ok)throw j;done("Thanks, we got it.","Check your inbox: we just sent you a confirmation with our prices and a few questions about your project.")}})
+.catch(function(j){{st.textContent=j&&j.error==="rate"?"Too many enquiries in a short time. Please wait a few minutes or e-mail jesper@fabrune.se.":"Something went wrong. Please try again or e-mail jesper@fabrune.se.";st.className="fstatus err";b.disabled=false;b.textContent="Send enquiry"}})}})}})();</script>'''
 page('contact.html','Get a proposal — Fabrune',CONTACT,'Get a proposal from Fabrune: automation, AI, games, websites or other tech projects.')
 
 page('privacy.html','Privacy policy — Fabrune',f'''<section class="txt"><h1 class="pt">Privacy policy</h1><p><i>Last updated: 18 December 2026</i></p>
