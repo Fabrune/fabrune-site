@@ -24,7 +24,7 @@ GAMES=[
   feats=['5 worlds, 50 stages + endless mode','One-button controls: hold to rise','Three difficulty levels','Unlock characters, gliders and upgrades','Daily gift and missions','Progress saved to your CrazyGames account']),
 ]
 SERVICES=[
- dict(slug='automation-ai', name='Automation & AI', icon='⚙', short='Workflows and AI assistants that take the repetitive work off your plate.',
+ dict(slug='automation-ai', name='Automation & AI', tagline='Workflows, AI assistants', icon='⚙', short='Workflows and AI assistants that take the repetitive work off your plate.',
   title='Automation & AI', eyebrow='Services / Automation & AI',
   lead='If someone on your team copies, pastes, sorts, chases or reports the same thing every week, it can probably run by itself. We build the automations and AI assistants that do it.',
   what=[('Workflow automation','Move data between your systems, trigger actions on events and remove manual steps from everyday processes.'),
@@ -35,7 +35,7 @@ SERVICES=[
         ('Scheduled jobs','Things that should happen every morning, every hour or at the end of the month, done on time, every time.')],
   fit=['The same task is done by hand every day or every week','Information is typed from one system into another','Customers wait for answers that could be given at once','You know a process is slow but not where to start'],
   case=('How we use it ourselves','Fabrune runs on its own automation. Our games, this website and our release material are planned, built and packaged with AI-driven workflows and scheduled jobs that do work every day without being asked.')),
- dict(slug='game-development', name='Game development', icon='🎮', short='Browser and mobile games, from idea to published release.',
+ dict(slug='game-development', name='Game development', tagline='Browser & mobile games', icon='🎮', short='Browser and mobile games, from idea to published release.',
   title='Game development', eyebrow='Services / Game development',
   lead='We design, build and publish games that run in the browser and on phones. Our own studio, Fabrune Games, ships them to CrazyGames, so we know the whole road from idea to release.',
   what=[('Browser games','HTML5 games that load fast and run on desktop and mobile without an install.'),
@@ -46,7 +46,7 @@ SERVICES=[
         ('Updates','New levels, characters and fixes for a game that is already live.')],
   fit=['You have a game idea and want to see it playable fast','You want a game for a brand, a campaign or a classroom','You have a game that needs more levels or polish','You want to publish on a web game portal'],
   case=None),
- dict(slug='web-development', name='Web development', icon='◧', short='Fast, clean websites and landing pages that are easy to keep up to date.',
+ dict(slug='web-development', name='Web development', tagline='Sites, landing pages', icon='◧', short='Fast, clean websites and landing pages that are easy to keep up to date.',
   title='Web development', eyebrow='Services / Web development',
   lead='Websites and landing pages that load fast, look good on every screen and are easy to change. No heavy platform unless you need one.',
   what=[('Company websites','A clear site that says what you do, who you are and how to reach you.'),
@@ -57,7 +57,7 @@ SERVICES=[
         ('Content and updates','New pages, sections and text when your business changes.')],
   fit=['You need a website, or the one you have is slow or out of date','You are launching a product or a campaign','You want a small web tool instead of a spreadsheet','You want a site you can grow, not rebuild'],
   case=('This website','fabrune.se is our own work: a static, fast site generated from code, with share images, sitemap and a game section that grows with every release.')),
- dict(slug='tech-consulting', name='Tech & consulting', icon='✦', short='AI integrations, apps, scripts and advice for everything else in tech.',
+ dict(slug='tech-consulting', name='Tech & consulting', tagline='Apps, integrations, advice', icon='✦', short='AI integrations, apps, scripts and advice for everything else in tech.',
   title='Tech & consulting', eyebrow='Services / Tech & consulting',
   lead='Not every problem fits a box. If it runs on code or lives on the internet, we can help you figure it out, build it or connect it.',
   what=[('AI integrations','Add AI features to the product or service you already have, using today\'s language models.'),
@@ -172,35 +172,45 @@ page('about.html','About — FABRUNE','''<section class="txt"><h1 class="pt">Abo
 <h2>How we work</h2><ul><li><b>Ship fast.</b> Something working in days, not months.</li><li><b>Measure.</b> Improve with real numbers, not guesses.</li><li><b>Keep it simple.</b> Tools people actually use.</li></ul></section>''','About FABRUNE: AI, automation and growth from the north of Sweden.')
 # Enquiry form. Set FORM_KEY to a Web3Forms access key to send via Web3Forms; empty = opens a pre-filled e-mail.
 FORM_KEY=''
-def opts(): return ''.join(f'<label class="chk"><input type="checkbox" name="service" value="{v["name"]}"><span>{v["name"]}</span></label>' for v in SERVICES)+'<label class="chk"><input type="checkbox" name="service" value="Not sure yet"><span>Not sure yet</span></label>'
+def opts(): return ''.join(f'<label class="opt"><input type="checkbox" name="service" value="{v["name"]}"><span class="ob"><span class="oi" aria-hidden="true">{v["icon"]}</span><span class="ot"><b>{v["name"]}</b><small>{v["tagline"]}</small></span><span class="tick" aria-hidden="true"></span></span></label>' for v in SERVICES)
 FORMNOTE=' through the form service Web3Forms' if FORM_KEY else ''
-CONTACT=f'''<section class="txt wide"><h1 class="pt">Get a proposal</h1><p class="lead">Tell us what you want to get done. We read every enquiry and come back with how we would solve it.</p></section>
-<section class="contact"><form id="enquiry" class="form" novalidate>
-<div class="row"><label>Name *<input name="name" autocomplete="name" required></label><label>Company / organisation<input name="company" autocomplete="organization"></label></div>
-<div class="row"><label>E-mail *<input type="email" name="email" autocomplete="email" required></label><label>Phone<input type="tel" name="phone" autocomplete="tel"></label></div>
-<fieldset><legend>What do you need?</legend><div class="chks">{opts()}</div></fieldset>
-<div class="row"><label>When do you need it?<select name="timeline"><option value="">Choose</option><option>As soon as possible</option><option>Within a month</option><option>In 1 to 3 months</option><option>Later this year</option><option>Just exploring</option></select></label>
-<label>Website or link (if any)<input type="url" name="website" placeholder="https://"></label></div>
-<label>Tell us about the project *<textarea name="message" rows="6" required placeholder="What should be built or automated? Which tools do you use today?"></textarea></label>
+def fld(name,label,typ='text',req=False,ac='',ph='',extra=''):
+    opt='' if req else ' <span class="optl">Optional</span>'
+    return f'''<div class="f"><label for="f-{name}">{label}{opt}</label><input id="f-{name}" name="{name}" type="{typ}"{' required' if req else ''}{f' autocomplete="{ac}"' if ac else ''}{f' placeholder="{ph}"' if ph else ''}{extra} aria-describedby="e-{name}"><p class="ferr" id="e-{name}"></p></div>'''
+CONTACT=f'''<section class="chero"><p class="eyebrow">Get a proposal</p><h1 class="pt">Tell us what you want to build.</h1>
+<p class="lead">Fill in the form and we will come back with a proposal: what we would build, how long it takes and what it costs.</p></section>
+<section class="contact">
+<div class="fwrap"><form id="enquiry" class="form" novalidate>
+<div class="fsec"><h2><span class="n">1</span>What do you need?</h2><p class="hint">Choose one or more. Not sure? Leave it empty.</p><div class="opts">{opts()}</div></div>
+<div class="fsec"><h2><span class="n">2</span>About the project</h2>
+<div class="f"><label for="f-message">Describe the project</label><textarea id="f-message" name="message" rows="5" required aria-describedby="e-message" placeholder="What should be built or automated, and what tools do you use today?"></textarea><p class="ferr" id="e-message"></p></div>
+<div class="f"><label for="f-timeline">When do you need it? <span class="optl">Optional</span></label><div class="sel"><select id="f-timeline" name="timeline"><option value="">Select a time frame</option><option>As soon as possible</option><option>Within a month</option><option>In 1 to 3 months</option><option>Later this year</option><option>Just exploring</option></select></div></div></div>
+<div class="fsec"><h2><span class="n">3</span>Your details</h2><div class="row">
+{fld('name','Name',req=True,ac='name')}{fld('company','Company',ac='organization')}</div><div class="row">
+{fld('email','E-mail','email',True,'email')}{fld('phone','Phone','tel',ac='tel')}</div></div>
 <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-<p class="small">Fields marked * are required. We only use your details to answer you, see our <a href="privacy.html">privacy policy</a>.</p>
-<div class="btns"><button class="btn pop big" type="submit">Send enquiry →</button></div>
+<div class="fsend"><button class="btn pop big" type="submit">Send enquiry</button><p class="small">Used only to answer you. <a href="privacy.html">Privacy policy</a></p></div>
 <p id="fstatus" class="fstatus" role="status" aria-live="polite"></p></form>
-<aside class="tile"><b>Prefer e-mail?</b><p><a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></p>
-<b>Game bug or press?</b><p>Write to the same address. For bugs, tell us which game, which device and browser, and what happened.</p>
-<b>What we do</b><p><a href="services.html">See our services</a></p></aside></section>
+<div id="fdone" class="fdone" hidden tabindex="-1"><span class="big-tick" aria-hidden="true"></span><h2 id="fdone-h">Thanks, we got it.</h2><p id="fdone-t">We will read your enquiry and get back to you by e-mail.</p><a class="btn" href="index.html">Back to home</a></div></div>
+<aside class="cside"><div class="tile"><h2>What happens next</h2><ol class="mini"><li><b>We read your enquiry</b><span>and ask if anything is unclear.</span></li><li><b>You get a proposal</b><span>with scope, time plan and price.</span></li><li><b>You decide</b><span>No commitment until you say yes.</span></li></ol></div>
+<div class="tile"><h2>Prefer e-mail?</h2><p><a class="mlink" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></p><p class="small">Game bugs and press questions go to the same address.</p></div></aside></section>
 <script>(function(){{var K="{FORM_KEY}",f=document.getElementById("enquiry"),st=document.getElementById("fstatus");
 var q=new URLSearchParams(location.search).get("service");if(q)f.querySelectorAll("[name=service]").forEach(function(c){{if(c.value===q)c.checked=true}});
-f.addEventListener("submit",function(e){{e.preventDefault();var bad=f.querySelector(":invalid");if(bad){{st.textContent="Please fill in your name, a valid e-mail and a few words about the project.";st.className="fstatus err";bad.focus();return}}
-if(f.botcheck.checked)return;var d=new FormData(f),sv=d.getAll("service").join(", ")||"Not specified";
-var lines=["Name: "+d.get("name"),"Company: "+(d.get("company")||"-"),"E-mail: "+d.get("email"),"Phone: "+(d.get("phone")||"-"),"Services: "+sv,"Timeline: "+(d.get("timeline")||"-"),"Website: "+(d.get("website")||"-"),"","Project:",d.get("message")];
+var M={{name:"Please enter your name.",email:"Please enter a valid e-mail address.",message:"Please tell us a little about the project."}};
+function chk(el){{var e=document.getElementById("e-"+el.name),bad=!el.checkValidity();el.setAttribute("aria-invalid",bad);if(e)e.textContent=bad?M[el.name]:"";return !bad}}
+["name","email","message"].forEach(function(n){{var el=f.elements[n];el.addEventListener("blur",function(){{if(el.value)chk(el)}});el.addEventListener("input",function(){{if(el.getAttribute("aria-invalid")==="true")chk(el)}})}});
+function done(h,t){{f.hidden=true;var d=document.getElementById("fdone");if(h){{document.getElementById("fdone-h").textContent=h;document.getElementById("fdone-t").textContent=t}}d.hidden=false;d.focus();d.scrollIntoView({{block:"center"}})}}
+f.addEventListener("submit",function(e){{e.preventDefault();var first=null;["message","name","email"].forEach(function(n){{if(!chk(f.elements[n])&&!first)first=f.elements[n]}});
+if(first){{st.textContent="";first.focus();return}}if(f.botcheck.checked)return;
+var d=new FormData(f),sv=d.getAll("service").join(", ")||"Not sure yet";
+var lines=["Name: "+d.get("name"),"Company: "+(d.get("company")||"-"),"E-mail: "+d.get("email"),"Phone: "+(d.get("phone")||"-"),"Services: "+sv,"Timeline: "+(d.get("timeline")||"-"),"","Project:",d.get("message")];
 var subj="Enquiry: "+sv+" ("+d.get("name")+")";
-if(!K){{location.href="mailto:jesper@fabrune.se?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(lines.join("\\n"));st.textContent="Your e-mail app should open with the enquiry filled in. Just press send.";st.className="fstatus ok";return}}
-var b=f.querySelector("button");b.disabled=true;st.textContent="Sending…";st.className="fstatus";
-fetch("https://api.web3forms.com/submit",{{method:"POST",headers:{{"Content-Type":"application/json",Accept:"application/json"}},body:JSON.stringify({{access_key:K,subject:subj,from_name:"fabrune.se",replyto:d.get("email"),name:d.get("name"),email:d.get("email"),company:d.get("company"),phone:d.get("phone"),services:sv,timeline:d.get("timeline"),website:d.get("website"),message:d.get("message"),botcheck:false}})}})
-.then(function(r){{return r.json()}}).then(function(j){{if(!j.success)throw 0;f.reset();st.textContent="Thanks! Your enquiry is sent. We'll get back to you soon.";st.className="fstatus ok"}})
-.catch(function(){{st.textContent="Something went wrong. Please e-mail jesper@fabrune.se instead.";st.className="fstatus err"}}).finally(function(){{b.disabled=false}})}})}})();</script>'''
-page('contact.html','Contact — Fabrune',CONTACT,'Contact Fabrune: send an enquiry about automation, AI, games, websites or other tech projects.')
+if(!K){{location.href="mailto:jesper@fabrune.se?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(lines.join("\\n"));done("Almost done: press send.","Your e-mail app has opened with the enquiry filled in. Press send there and we will get back to you.");return}}
+var b=f.querySelector("button");b.disabled=true;b.textContent="Sending…";st.textContent="";
+fetch("https://api.web3forms.com/submit",{{method:"POST",headers:{{"Content-Type":"application/json",Accept:"application/json"}},body:JSON.stringify({{access_key:K,subject:subj,from_name:"fabrune.se",replyto:d.get("email"),name:d.get("name"),email:d.get("email"),company:d.get("company"),phone:d.get("phone"),services:sv,timeline:d.get("timeline"),message:d.get("message"),botcheck:false}})}})
+.then(function(r){{return r.json()}}).then(function(j){{if(!j.success)throw 0;done()}})
+.catch(function(){{st.textContent="Something went wrong. Please try again or e-mail jesper@fabrune.se.";st.className="fstatus err";b.disabled=false;b.textContent="Send enquiry"}})}})}})();</script>'''
+page('contact.html','Get a proposal — Fabrune',CONTACT,'Get a proposal from Fabrune: automation, AI, games, websites or other tech projects.')
 
 page('privacy.html','Privacy policy — Fabrune',f'''<section class="txt"><h1 class="pt">Privacy policy</h1><p><i>Last updated: 18 December 2026</i></p>
 <h2>This website</h2><p>fabrune.se does not use cookies, analytics or tracking, and does not ask you for any personal data. Our web host may keep standard server logs (such as IP address and time of visit) for security and operation.</p>
