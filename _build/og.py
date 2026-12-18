@@ -37,6 +37,16 @@ for i,c in enumerate(covers):
     im.paste(t,(x,y),m)
 d.text((W-80,H-50),'fabrune.se/games',font=f('SemiBold',26),fill=LIME,anchor='rm')
 save(im,'games')
+# Services
+im,d=grid(); logo(d,80,70)
+d.text((80,190),'Everything that',font=f('ExtraBold',84),fill=INK)
+d.text((80,286),'runs on code.',font=f('ExtraBold',84),fill=LIME)
+x=82
+for t in ['Automation & AI','Games','Web','Tech & consulting']:
+    fo=f('SemiBold',28); tw=d.textlength(t,font=fo)
+    d.rounded_rectangle([x,440,x+tw+44,496],28,outline=(58,64,74),width=2,fill=(20,23,28)); d.text((x+22,468),t,font=fo,fill=INK,anchor='lm'); x+=tw+60
+d.text((W-80,H-60),'fabrune.se/services',font=f('SemiBold',26),fill=LIME,anchor='rm')
+save(im,'services')
 # Per game: full-bleed cover + badge
 for slug,src in [('pips-sky-islands','pips-sky-islands-landscape.jpg'),('pips-run','pips-run-landscape.png'),('pips-glide','pips-glide-landscape.png')]:
     im=cover(f'{OUT}/img/{src}',(W,H),top=slug=='pips-sky-islands'); d=ImageDraw.Draw(im,'RGBA')

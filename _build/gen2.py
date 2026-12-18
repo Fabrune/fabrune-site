@@ -1,6 +1,6 @@
 import os, shutil, sys
 OUT = sys.argv[1]
-os.makedirs(OUT+'/games', exist_ok=True); os.makedirs(OUT+'/img', exist_ok=True); os.makedirs(OUT+'/fonts', exist_ok=True)
+os.makedirs(OUT+'/games', exist_ok=True); os.makedirs(OUT+'/services', exist_ok=True); os.makedirs(OUT+'/img', exist_ok=True); os.makedirs(OUT+'/fonts', exist_ok=True)
 PF='/mnt/project-files/'
 for w in ('400','600','700'):
     shutil.copy(f'{PF}pips-run/fonts/fredoka-latin-{w}-normal.woff2', f'{OUT}/fonts/')
@@ -22,7 +22,56 @@ GAMES=[
   shots=['shot1','shot2','shot3','shot4'],
   feats=['5 worlds, 50 stages + endless mode','One-button controls: hold to rise','Three difficulty levels','Unlock characters, gliders and upgrades','Daily gift and missions','Progress saved to your CrazyGames account']),
 ]
-NAV=[('index.html','Home'),('index.html#what','What we do'),('games.html','Games'),('about.html','About'),('contact.html','Contact')]
+SERVICES=[
+ dict(slug='automation-ai', name='Automation & AI', icon='⚙', short='Workflows and AI assistants that take the repetitive work off your plate.',
+  title='Automation & AI', eyebrow='Services / Automation & AI',
+  lead='If someone on your team copies, pastes, sorts, chases or reports the same thing every week, it can probably run by itself. We build the automations and AI assistants that do it.',
+  what=[('Workflow automation','Move data between your systems, trigger actions on events and remove manual steps from everyday processes.'),
+        ('AI assistants and agents','Assistants that read, write, summarise and answer, connected to your documents, inbox and tools.'),
+        ('Documents and e-mail','Sort incoming mail, pull data out of invoices and forms, draft replies and file everything in the right place.'),
+        ('Reports and dashboards','Numbers collected from your systems and sent out automatically, daily or weekly, without anyone building a spreadsheet.'),
+        ('Integrations','Connect tools that do not talk to each other today: CRM, accounting, e-commerce, calendars and spreadsheets.'),
+        ('Scheduled jobs','Things that should happen every morning, every hour or at the end of the month, done on time, every time.')],
+  fit=['The same task is done by hand every day or every week','Information is typed from one system into another','Customers wait for answers that could be given at once','You know a process is slow but not where to start'],
+  case=('How we use it ourselves','Fabrune runs on its own automation. Our games, this website and our release material are planned, built and packaged with AI-driven workflows and scheduled jobs that do work every day without being asked.')),
+ dict(slug='game-development', name='Game development', icon='🎮', short='Browser and mobile games, from idea to published release.',
+  title='Game development', eyebrow='Services / Game development',
+  lead='We design, build and publish games that run in the browser and on phones. Our own studio, Fabrune Games, ships them to CrazyGames, so we know the whole road from idea to release.',
+  what=[('Browser games','HTML5 games that load fast and run on desktop and mobile without an install.'),
+        ('Branded and campaign games','A short, fun game for your brand, campaign or event that people actually want to play and share.'),
+        ('Prototypes','A playable version of your idea in days, so you can test it before you invest more.'),
+        ('Progression and retention','Levels, unlockable characters, upgrades, missions and daily rewards that bring players back.'),
+        ('Publishing','Covers, screenshots, descriptions and packaging for game portals such as CrazyGames.'),
+        ('Updates','New levels, characters and fixes for a game that is already live.')],
+  fit=['You have a game idea and want to see it playable fast','You want a game for a brand, a campaign or a classroom','You have a game that needs more levels or polish','You want to publish on a web game portal'],
+  case=None),
+ dict(slug='web-development', name='Web development', icon='◧', short='Fast, clean websites and landing pages that are easy to keep up to date.',
+  title='Web development', eyebrow='Services / Web development',
+  lead='Websites and landing pages that load fast, look good on every screen and are easy to change. No heavy platform unless you need one.',
+  what=[('Company websites','A clear site that says what you do, who you are and how to reach you.'),
+        ('Landing pages','One page for one product, offer or campaign, built to make people act.'),
+        ('Web apps and tools','Calculators, booking flows, internal tools and small apps that run in the browser.'),
+        ('Speed and SEO basics','Fast pages, correct metadata, share images, sitemaps and the basics search engines look for.'),
+        ('Hosting and domains','Set up hosting, domains and e-mail records so everything just works.'),
+        ('Content and updates','New pages, sections and text when your business changes.')],
+  fit=['You need a website, or the one you have is slow or out of date','You are launching a product or a campaign','You want a small web tool instead of a spreadsheet','You want a site you can grow, not rebuild'],
+  case=('This website','fabrune.se is our own work: a static, fast site generated from code, with share images, sitemap and a game section that grows with every release.')),
+ dict(slug='tech-consulting', name='Tech & consulting', icon='✦', short='AI integrations, apps, scripts and advice for everything else in tech.',
+  title='Tech & consulting', eyebrow='Services / Tech & consulting',
+  lead='Not every problem fits a box. If it runs on code or lives on the internet, we can help you figure it out, build it or connect it.',
+  what=[('AI integrations','Add AI features to the product or service you already have, using today\'s language models.'),
+        ('Apps','Small mobile and web apps for a clear purpose, built and shipped fast.'),
+        ('Scripts and data','One-off scripts, data clean-ups, migrations and imports that would take days by hand.'),
+        ('Technical advice','A second opinion on tools, platforms and costs before you buy or build.'),
+        ('APIs and connectors','Connect services through their APIs, set up keys and keep them working.'),
+        ('Prototypes','Try an idea as working software before you commit to a big project.')],
+  fit=['You have an idea and are not sure what it takes to build','You want to use AI but do not know where it fits','You need something technical done once, done right','You want help choosing tools'],
+  case=None),
+]
+def svc_tiles(p):
+    return ''.join(f'<a class="tile svc" href="{p}services/{v["slug"]}.html"><span class="ico" aria-hidden="true">{v["icon"]}</span><b>{v["name"]}</b><p>{v["short"]}</p><span class="more">Read more →</span></a>' for v in SERVICES)
+
+NAV=[('index.html','Home'),('services.html','Services'),('games.html','Games'),('about.html','About'),('contact.html','Contact')]
 SITE='https://fabrune.se/'
 def page(fn, title, body, desc, depth=0, og='fabrune', alt='FABRUNE: Make business move. AI, automation and growth.'):
     p='../'*depth
@@ -32,7 +81,7 @@ def page(fn, title, body, desc, depth=0, og='fabrune', alt='FABRUNE: Make busine
 <meta property="og:site_name" content="FABRUNE"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{alt}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{desc}"><meta name="twitter:image" content="{img}"><meta name="twitter:image:alt" content="{alt}">'''
-    nav=''.join(f'<a href="{p}{h}"{" aria-current=page" if h==fn else ""}>{t}</a>' for h,t in NAV)
+    nav=''.join(f'<a href="{p}{h}"{" aria-current=page" if h==fn or (h=="services.html" and fn.startswith("services/")) or (h=="games.html" and fn.startswith("games/")) else ""}>{t}</a>' for h,t in NAV)
     html=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}">
@@ -43,7 +92,8 @@ def page(fn, title, body, desc, depth=0, og='fabrune', alt='FABRUNE: Make busine
 <button class="burger" aria-label="Menu" aria-expanded="false" onclick="var n=document.querySelector('.top nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">☰</button>
 <nav>{nav}</nav></header>
 <main id="main">{body}</main>
-<footer><div class="fcols"><div><b>FABRUNE</b><br>Intelligent business automation. AI, automation and growth, plus games built in-house. Northern Sweden, 2026.</div>
+<footer><div class="fcols"><div><b>FABRUNE</b><br>Automation, AI, games, websites and the tech in between. Built and shipped fast. Northern Sweden, 2026.</div>
+<div><b>Services</b><br>{"<br>".join(f'<a href="{p}services/{v["slug"]}.html">{v["name"]}</a>' for v in SERVICES)}</div>
 <div><b>Games</b><br>{"<br>".join(f'<a href="{p}games/{g["slug"]}.html">{g["title"]}</a>' for g in GAMES)}</div>
 <div><b>Studio</b><br><a href="{p}about.html">About</a><br><a href="{p}contact.html">Contact</a><br><a href="{p}privacy.html">Privacy</a><br><a href="{p}terms.html">Terms</a></div></div>
 <p class="copy">© 2026 FABRUNE</p></footer></body></html>'''
@@ -62,18 +112,16 @@ def gal(g):
 page('index.html','FABRUNE — Intelligent Business Automation',f'''
 <section class="hero"><p class="eyebrow">Intelligent business automation</p><h1>Make business<br><em>move.</em></h1>
 <p class="tri">AI <i>/</i> Automation <i>/</i> Growth</p>
-<p class="lead">We build AI tools, automations and digital products that do the repetitive work, so people can do the rest.</p>
-<div class="btns"><a class="btn pop big" href="contact.html">Get in touch →</a><a class="btn big" href="games.html">See what we build</a></div></section>
-<section id="what"><h2>What we do</h2><div class="three">
-<div class="tile"><b>AI</b><p>Assistants and agents that read, write, sort and answer, wired into the tools you already use.</p></div>
-<div class="tile"><b>Automation</b><p>Workflows that move data between systems, send the reports and handle the busywork without anyone pressing a button.</p></div>
-<div class="tile"><b>Growth</b><p>Websites, products and campaigns built and shipped fast, then improved with real numbers.</p></div></div></section>
+<p class="lead">We build automations, AI tools, games and websites that do the work, so people can do the rest.</p>
+<div class="btns"><a class="btn pop big" href="contact.html">Get in touch →</a><a class="btn big" href="services.html">Our services</a></div></section>
+<section id="what"><div class="ghead"><div><p class="eyebrow">Services</p><h2>What we do</h2><p class="lead">One small team for everything that runs on code. Tell us the problem, we build the thing that solves it.</p></div>
+<a class="btn" href="services.html">All services →</a></div><div class="four">{svc_tiles('')}</div></section>
 <section class="gband"><div class="ghead"><div><p class="eyebrow">Fabrune Games</p><h2>We build products, too.</h2>
 <p>Our in-house studio makes bright, addictive browser games starring Pip. Designed, built and shipped with the same AI-driven workflow we use for clients.</p></div>
 <a class="btn" href="games.html">All games →</a></div><div class="grid">{cards}</div></section>
 <section class="cta"><h2>Have something that should run by itself?</h2><p>Tell us what eats your time. We'll tell you what can be automated.</p>
 <div class="btns center"><a class="btn pop big" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></div></section>
-''','FABRUNE builds AI tools, automations and digital products, including the Pip browser games. Make business move.')
+''','FABRUNE builds automations, AI tools, websites and games, including the Pip browser games. Make business move.')
 page('games.html','Games — Fabrune',f'<section><h1 class="pt">Fabrune Games</h1><p class="lead">Bright, addictive browser games starring Pip. Free to play on CrazyGames.</p><div class="grid">{cards}</div></section>','Fabrune Games: Pip\'s Run, Pip\'s Glide and Pip\'s Sky Islands.',og='games',alt='Fabrune Games: Pip\'s Sky Islands, Pip\'s Run and Pip\'s Glide.')
 for g in GAMES:
     feats=''.join(f'<li>{f}</li>' for f in g['feats'])
@@ -82,12 +130,47 @@ for g in GAMES:
 <section class="game"><div class="gart">{art(g,'../')}</div><div><span class="pill">{g["tag"]}</span><h1 class="pt">{g["title"]}</h1><p class="lead">{g["short"]}</p>
 <ul class="feats">{feats}</ul><div class="btns"><a class="btn pop big" href="{g["cg"]}" target="_blank" rel="noopener">▶ Play free on CrazyGames</a></div></div></section>
 {gal(g)}<section><h2>More Fabrune Games</h2><div class="grid">{others}</div></section>''',g['short'],1,og=g['slug'],alt=f'{g["title"]} cover art with Pip.')
+STEPS='''<ol class="steps"><li><b>Tell us the problem</b><span>Write a few lines about what you want done. No forms, no sales calls you did not ask for.</span></li>
+<li><b>Get a clear proposal</b><span>We come back with what we would build, how long it takes and what it costs.</span></li>
+<li><b>We build and ship</b><span>You see something working early, often within days, and give feedback as we go.</span></li>
+<li><b>Improve</b><span>Once it runs, we measure and make it better, or hand it over to you.</span></li></ol>'''
+def mail(subj): return 'mailto:jesper@fabrune.se?subject='+subj.replace(' ','%20').replace('&','%26')
+page('services.html','Services — FABRUNE',f'''
+<section class="txt wide"><p class="eyebrow">Services</p><h1 class="pt">Everything that runs on code.</h1>
+<p class="lead">Automation, AI, games, websites and the tech in between. One small team that builds and ships fast, and talks to you in plain language.</p></section>
+<section><div class="four">{svc_tiles('')}</div></section>
+<section><h2>How a project works</h2>{STEPS}</section>
+<section class="cta"><h2>Not sure where your idea fits?</h2><p>Describe it in a few lines. We'll tell you how we would solve it.</p>
+<div class="btns center"><a class="btn pop big" href="{mail('Project enquiry')}">jesper@fabrune.se</a></div></section>
+''','FABRUNE services: automation and AI, game development, web development, and tech consulting.',og='services',alt='FABRUNE services: automation, AI, games and web.')
+for v in SERVICES:
+    tiles=''.join(f'<div class="tile"><b>{a}</b><p>{b}</p></div>' for a,b in v['what'])
+    fit=''.join(f'<li>{x}</li>' for x in v['fit'])
+    if v['slug']=='game-development':
+        case=f'''<section class="gband"><div class="ghead"><div><p class="eyebrow">Our work</p><h2>Fabrune Games</h2>
+<p>Our own studio has built and published three games on CrazyGames, each with levels, unlockable characters, upgrades and daily rewards. The same team and process is available for your project.</p></div>
+<a class="btn" href="../games.html">All games →</a></div><div class="grid">{''.join(card(g,'../') for g in GAMES)}</div></section>'''
+    elif v['case']:
+        case=f'<section class="tile case"><p class="eyebrow">Our work</p><h2>{v["case"][0]}</h2><p>{v["case"][1]}</p></section>'
+    else: case=''
+    others=''.join(f'<a class="tile svc" href="{o["slug"]}.html"><span class="ico" aria-hidden="true">{o["icon"]}</span><b>{o["name"]}</b><p>{o["short"]}</p><span class="more">Read more →</span></a>' for o in SERVICES if o is not v)
+    page(f'services/{v["slug"]}.html',f'{v["title"]} — FABRUNE',f'''
+<section class="txt wide"><p class="eyebrow"><a href="../services.html">Services</a> / {v["name"]}</p><h1 class="pt">{v["title"]}</h1><p class="lead">{v["lead"]}</p>
+<div class="btns"><a class="btn pop big" href="{mail(v['name']+' enquiry')}">Talk to us →</a></div></section>
+<section><h2>What we build</h2><div class="three">{tiles}</div></section>
+<section class="split"><div><h2>A good fit if</h2><ul class="feats">{fit}</ul></div><div><h2>How it works</h2>{STEPS}</div></section>
+{case}
+<section class="cta"><h2>Have a project in mind?</h2><p>Tell us what you want to get done. We'll get back to you quickly.</p>
+<div class="btns center"><a class="btn pop big" href="{mail(v['name']+' enquiry')}">jesper@fabrune.se</a></div></section>
+<section><h2>Other services</h2><div class="three">{others}</div></section>''',f'{v["short"]} {v["name"]} from FABRUNE.',1,og='services',alt=f'FABRUNE services: {v["name"]}.')
+
 page('about.html','About — FABRUNE','''<section class="txt"><h1 class="pt">About FABRUNE</h1>
 <p class="lead">FABRUNE is a small Swedish company working at the intersection of AI, automation and growth, founded in 2026 in the north of Sweden.</p>
-<p>We believe most businesses spend too much time on work a machine could do. We build the tools, workflows and products that take that work away.</p>
+<p>We believe most businesses spend too much time on work a machine could do. We build the tools, workflows and products that take that work away: <a href="services/automation-ai.html">automation and AI</a>, <a href="services/game-development.html">games</a>, <a href="services/web-development.html">websites</a> and <a href="services/tech-consulting.html">the tech in between</a>.</p>
 <h2>Fabrune Games</h2><p>Fabrune Games is our in-house studio. We make bright, friendly browser games starring Pip, published on <a href="https://www.crazygames.com" target="_blank" rel="noopener">CrazyGames</a>. Every game is built with the same fast, AI-driven process we use for client work.</p>
 <h2>How we work</h2><ul><li><b>Ship fast.</b> Something working in days, not months.</li><li><b>Measure.</b> Improve with real numbers, not guesses.</li><li><b>Keep it simple.</b> Tools people actually use.</li></ul></section>''','About FABRUNE: AI, automation and growth from the north of Sweden.')
 page('contact.html','Contact — Fabrune','''<section class="txt"><h1 class="pt">Contact</h1><p class="lead">Projects, questions, game bug reports or press? Write to us.</p>
+<p>Starting a project? Tell us what you want to get done, what tools you use today and when you need it. See <a href="services.html">our services</a> for what we take on.</p>
 <p class="btns"><a class="btn pop big" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></p>
 <p>When reporting a bug, tell us which game, which device and browser, and what happened.</p></section>''','Contact Fabrune.')
 page('privacy.html','Privacy policy — Fabrune','''<section class="txt"><h1 class="pt">Privacy policy</h1><p><i>Last updated: 17 December 2026</i></p>
@@ -104,6 +187,6 @@ page('terms.html','Terms of use — Fabrune','''<section class="txt"><h1 class="
 page('404.html','Page not found — Fabrune','<section class="txt center"><h1 class="pt">Page not found</h1><p class="lead">That page does not exist.</p><p class="btns"><a class="btn pop big" href="/index.html">Back home</a></p></section>','Page not found.')
 open(f'{OUT}/img/fmark.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#15181d"/><path d="M20 14h26v9H30v7h13v9H30v11H20z" fill="#d8ff4f"/></svg>')
 open(f'{OUT}/img/favicon.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#5db8ff"/><circle cx="32" cy="38" r="15" fill="#ffd0a8"/><path d="M15 33q2-17 17-17t17 17z" fill="#e8332a"/><rect x="40" y="29" width="16" height="5" rx="2.5" fill="#e8332a"/><circle cx="27" cy="39" r="2.2" fill="#1d2350"/><circle cx="37" cy="39" r="2.2" fill="#1d2350"/><circle cx="23" cy="44" r="2.5" fill="#ff9aa8"/><circle cx="41" cy="44" r="2.5" fill="#ff9aa8"/></svg>')
-urls=['','games.html','about.html','contact.html','privacy.html','terms.html']+[f'games/{g["slug"]}.html' for g in GAMES]
+urls=['','services.html']+[f'services/{v["slug"]}.html' for v in SERVICES]+['games.html','about.html','contact.html','privacy.html','terms.html']+[f'games/{g["slug"]}.html' for g in GAMES]
 open(f'{OUT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://fabrune.se/{u}</loc></url>' for u in urls)+'</urlset>\n')
 open(f'{OUT}/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: https://fabrune.se/sitemap.xml\n')
