@@ -15,19 +15,28 @@ GAMES=[
   feats=['20 hand-built stages + tutorial','Travel through the eras: from Primordial Dawn to Neon Tomorrow','Push and grab crates, hit switches, team up with your own echo','Play as Pip, Mochi or Bolt, each with a power: glide, super jump, dash','Collect stars to unlock hats in the wardrobe','Adjustable difficulty and colour themes']),
  dict(slug='pips-run', title="Pip's Run", tag='Auto-runner', img='pips-run', cg=CG+'pip%27s+run',
   short="Run, jump and glide with Pip through 5 colourful worlds. Grab seeds to fill your Rush meter and smash through everything!",
+  shots=['shot1','shot2','shot3','shot4'],
   feats=['5 worlds, 50 stages + endless mode','Tap to jump, double jump, hold to glide','Rush mode: fill the meter and become unstoppable','Unlock characters, shoes and upgrades','Daily gift and missions','Plays great on mobile']),
  dict(slug='pips-glide', title="Pip's Glide", tag='One-button flyer', img='pips-glide', cg=CG+'pip%27s+glide',
   short="Glide with Pip across floating sky islands. Hold to rise, release to dive, and land to bank your seeds.",
+  shots=['shot1','shot2','shot3','shot4'],
   feats=['5 worlds, 50 stages + endless mode','One-button controls: hold to rise','Three difficulty levels','Unlock characters, gliders and upgrades','Daily gift and missions','Progress saved to your CrazyGames account']),
 ]
 NAV=[('index.html','Home'),('index.html#what','What we do'),('games.html','Games'),('about.html','About'),('contact.html','Contact')]
-def page(fn, title, body, desc, depth=0):
+SITE='https://fabrune.se/'
+def page(fn, title, body, desc, depth=0, og='fabrune', alt='FABRUNE: Make business move. AI, automation and growth.'):
     p='../'*depth
+    url=SITE+('' if fn=='index.html' else fn)
+    img=f'{SITE}img/og/{og}.jpg'
+    meta=f'''<link rel="canonical" href="{url}">
+<meta property="og:site_name" content="FABRUNE"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
+<meta property="og:url" content="{url}"><meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{alt}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{desc}"><meta name="twitter:image" content="{img}"><meta name="twitter:image:alt" content="{alt}">'''
     nav=''.join(f'<a href="{p}{h}"{" aria-current=page" if h==fn else ""}>{t}</a>' for h,t in NAV)
     html=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}">
-<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
+{meta}
 <link rel="stylesheet" href="{p}style.css"><link rel="icon" href="{p}img/fmark.svg"></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="logo" href="{p}index.html"><span class="mark">F</span>FABRUNE</a>
@@ -65,14 +74,14 @@ page('index.html','FABRUNE — Intelligent Business Automation',f'''
 <section class="cta"><h2>Have something that should run by itself?</h2><p>Tell us what eats your time. We'll tell you what can be automated.</p>
 <div class="btns center"><a class="btn pop big" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></div></section>
 ''','FABRUNE builds AI tools, automations and digital products, including the Pip browser games. Make business move.')
-page('games.html','Games — Fabrune',f'<section><h1 class="pt">Fabrune Games</h1><p class="lead">Bright, addictive browser games starring Pip. Free to play on CrazyGames.</p><div class="grid">{cards}</div></section>','Fabrune Games: Pip\'s Run, Pip\'s Glide and Pip\'s Sky Islands.')
+page('games.html','Games — Fabrune',f'<section><h1 class="pt">Fabrune Games</h1><p class="lead">Bright, addictive browser games starring Pip. Free to play on CrazyGames.</p><div class="grid">{cards}</div></section>','Fabrune Games: Pip\'s Run, Pip\'s Glide and Pip\'s Sky Islands.',og='games',alt='Fabrune Games: Pip\'s Sky Islands, Pip\'s Run and Pip\'s Glide.')
 for g in GAMES:
     feats=''.join(f'<li>{f}</li>' for f in g['feats'])
     others=''.join(card(o,'../') for o in GAMES if o is not g)
     page(f'games/{g["slug"]}.html',f'{g["title"]} — play free | Fabrune',f'''
 <section class="game"><div class="gart">{art(g,'../')}</div><div><span class="pill">{g["tag"]}</span><h1 class="pt">{g["title"]}</h1><p class="lead">{g["short"]}</p>
 <ul class="feats">{feats}</ul><div class="btns"><a class="btn pop big" href="{g["cg"]}" target="_blank" rel="noopener">▶ Play free on CrazyGames</a></div></div></section>
-{gal(g)}<section><h2>More Fabrune Games</h2><div class="grid">{others}</div></section>''',g['short'],1)
+{gal(g)}<section><h2>More Fabrune Games</h2><div class="grid">{others}</div></section>''',g['short'],1,og=g['slug'],alt=f'{g["title"]} cover art with Pip.')
 page('about.html','About — FABRUNE','''<section class="txt"><h1 class="pt">About FABRUNE</h1>
 <p class="lead">FABRUNE is a small Swedish company working at the intersection of AI, automation and growth, founded in 2026 in the north of Sweden.</p>
 <p>We believe most businesses spend too much time on work a machine could do. We build the tools, workflows and products that take that work away.</p>
