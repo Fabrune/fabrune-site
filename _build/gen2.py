@@ -1,4 +1,5 @@
 import os, shutil, sys
+from urllib.parse import quote
 OUT = sys.argv[1]
 os.makedirs(OUT+'/games', exist_ok=True); os.makedirs(OUT+'/services', exist_ok=True); os.makedirs(OUT+'/img', exist_ok=True); os.makedirs(OUT+'/fonts', exist_ok=True)
 PF='/mnt/project-files/'
@@ -120,7 +121,7 @@ page('index.html','FABRUNE — Intelligent Business Automation',f'''
 <p>Our in-house studio makes bright, addictive browser games starring Pip. Designed, built and shipped with the same AI-driven workflow we use for clients.</p></div>
 <a class="btn" href="games.html">All games →</a></div><div class="grid">{cards}</div></section>
 <section class="cta"><h2>Have something that should run by itself?</h2><p>Tell us what eats your time. We'll tell you what can be automated.</p>
-<div class="btns center"><a class="btn pop big" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></div></section>
+<div class="btns center"><a class="btn pop big" href="contact.html#enquiry">Send an enquiry →</a><a class="btn big" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></div></section>
 ''','FABRUNE builds automations, AI tools, websites and games, including the Pip browser games. Make business move.')
 page('games.html','Games — Fabrune',f'<section><h1 class="pt">Fabrune Games</h1><p class="lead">Bright, addictive browser games starring Pip. Free to play on CrazyGames.</p><div class="grid">{cards}</div></section>','Fabrune Games: Pip\'s Run, Pip\'s Glide and Pip\'s Sky Islands.',og='games',alt='Fabrune Games: Pip\'s Sky Islands, Pip\'s Run and Pip\'s Glide.')
 for g in GAMES:
@@ -141,7 +142,7 @@ page('services.html','Services — FABRUNE',f'''
 <section><div class="four">{svc_tiles('')}</div></section>
 <section><h2>How a project works</h2>{STEPS}</section>
 <section class="cta"><h2>Not sure where your idea fits?</h2><p>Describe it in a few lines. We'll tell you how we would solve it.</p>
-<div class="btns center"><a class="btn pop big" href="{mail('Project enquiry')}">jesper@fabrune.se</a></div></section>
+<div class="btns center"><a class="btn pop big" href="contact.html#enquiry">Send an enquiry →</a><a class="btn big" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></div></section>
 ''','FABRUNE services: automation and AI, game development, web development, and tech consulting.',og='services',alt='FABRUNE services: automation, AI, games and web.')
 for v in SERVICES:
     tiles=''.join(f'<div class="tile"><b>{a}</b><p>{b}</p></div>' for a,b in v['what'])
@@ -156,12 +157,12 @@ for v in SERVICES:
     others=''.join(f'<a class="tile svc" href="{o["slug"]}.html"><span class="ico" aria-hidden="true">{o["icon"]}</span><b>{o["name"]}</b><p>{o["short"]}</p><span class="more">Read more →</span></a>' for o in SERVICES if o is not v)
     page(f'services/{v["slug"]}.html',f'{v["title"]} — FABRUNE',f'''
 <section class="txt wide"><p class="eyebrow"><a href="../services.html">Services</a> / {v["name"]}</p><h1 class="pt">{v["title"]}</h1><p class="lead">{v["lead"]}</p>
-<div class="btns"><a class="btn pop big" href="{mail(v['name']+' enquiry')}">Talk to us →</a></div></section>
+<div class="btns"><a class="btn pop big" href="../contact.html?service={quote(v['name'])}#enquiry">Get a proposal →</a></div></section>
 <section><h2>What we build</h2><div class="three">{tiles}</div></section>
 <section class="split"><div><h2>A good fit if</h2><ul class="feats">{fit}</ul></div><div><h2>How it works</h2>{STEPS}</div></section>
 {case}
 <section class="cta"><h2>Have a project in mind?</h2><p>Tell us what you want to get done. We'll get back to you quickly.</p>
-<div class="btns center"><a class="btn pop big" href="{mail(v['name']+' enquiry')}">jesper@fabrune.se</a></div></section>
+<div class="btns center"><a class="btn pop big" href="../contact.html?service={quote(v['name'])}#enquiry">Send an enquiry →</a><a class="btn big" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></div></section>
 <section><h2>Other services</h2><div class="three">{others}</div></section>''',f'{v["short"]} {v["name"]} from FABRUNE.',1,og='services',alt=f'FABRUNE services: {v["name"]}.')
 
 page('about.html','About — FABRUNE','''<section class="txt"><h1 class="pt">About FABRUNE</h1>
@@ -169,14 +170,42 @@ page('about.html','About — FABRUNE','''<section class="txt"><h1 class="pt">Abo
 <p>We believe most businesses spend too much time on work a machine could do. We build the tools, workflows and products that take that work away: <a href="services/automation-ai.html">automation and AI</a>, <a href="services/game-development.html">games</a>, <a href="services/web-development.html">websites</a> and <a href="services/tech-consulting.html">the tech in between</a>.</p>
 <h2>Fabrune Games</h2><p>Fabrune Games is our in-house studio. We make bright, friendly browser games starring Pip, published on <a href="https://www.crazygames.com" target="_blank" rel="noopener">CrazyGames</a>. Every game is built with the same fast, AI-driven process we use for client work.</p>
 <h2>How we work</h2><ul><li><b>Ship fast.</b> Something working in days, not months.</li><li><b>Measure.</b> Improve with real numbers, not guesses.</li><li><b>Keep it simple.</b> Tools people actually use.</li></ul></section>''','About FABRUNE: AI, automation and growth from the north of Sweden.')
-page('contact.html','Contact — Fabrune','''<section class="txt"><h1 class="pt">Contact</h1><p class="lead">Projects, questions, game bug reports or press? Write to us.</p>
-<p>Starting a project? Tell us what you want to get done, what tools you use today and when you need it. See <a href="services.html">our services</a> for what we take on.</p>
-<p class="btns"><a class="btn pop big" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></p>
-<p>When reporting a bug, tell us which game, which device and browser, and what happened.</p></section>''','Contact Fabrune.')
-page('privacy.html','Privacy policy — Fabrune','''<section class="txt"><h1 class="pt">Privacy policy</h1><p><i>Last updated: 17 December 2026</i></p>
+# Enquiry form. Set FORM_KEY to a Web3Forms access key to send via Web3Forms; empty = opens a pre-filled e-mail.
+FORM_KEY=''
+def opts(): return ''.join(f'<label class="chk"><input type="checkbox" name="service" value="{v["name"]}"><span>{v["name"]}</span></label>' for v in SERVICES)+'<label class="chk"><input type="checkbox" name="service" value="Not sure yet"><span>Not sure yet</span></label>'
+FORMNOTE=' through the form service Web3Forms' if FORM_KEY else ''
+CONTACT=f'''<section class="txt wide"><h1 class="pt">Get a proposal</h1><p class="lead">Tell us what you want to get done. We read every enquiry and come back with how we would solve it.</p></section>
+<section class="contact"><form id="enquiry" class="form" novalidate>
+<div class="row"><label>Name *<input name="name" autocomplete="name" required></label><label>Company / organisation<input name="company" autocomplete="organization"></label></div>
+<div class="row"><label>E-mail *<input type="email" name="email" autocomplete="email" required></label><label>Phone<input type="tel" name="phone" autocomplete="tel"></label></div>
+<fieldset><legend>What do you need?</legend><div class="chks">{opts()}</div></fieldset>
+<div class="row"><label>When do you need it?<select name="timeline"><option value="">Choose</option><option>As soon as possible</option><option>Within a month</option><option>In 1 to 3 months</option><option>Later this year</option><option>Just exploring</option></select></label>
+<label>Website or link (if any)<input type="url" name="website" placeholder="https://"></label></div>
+<label>Tell us about the project *<textarea name="message" rows="6" required placeholder="What should be built or automated? Which tools do you use today?"></textarea></label>
+<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="small">Fields marked * are required. We only use your details to answer you, see our <a href="privacy.html">privacy policy</a>.</p>
+<div class="btns"><button class="btn pop big" type="submit">Send enquiry →</button></div>
+<p id="fstatus" class="fstatus" role="status" aria-live="polite"></p></form>
+<aside class="tile"><b>Prefer e-mail?</b><p><a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></p>
+<b>Game bug or press?</b><p>Write to the same address. For bugs, tell us which game, which device and browser, and what happened.</p>
+<b>What we do</b><p><a href="services.html">See our services</a></p></aside></section>
+<script>(function(){{var K="{FORM_KEY}",f=document.getElementById("enquiry"),st=document.getElementById("fstatus");
+var q=new URLSearchParams(location.search).get("service");if(q)f.querySelectorAll("[name=service]").forEach(function(c){{if(c.value===q)c.checked=true}});
+f.addEventListener("submit",function(e){{e.preventDefault();var bad=f.querySelector(":invalid");if(bad){{st.textContent="Please fill in your name, a valid e-mail and a few words about the project.";st.className="fstatus err";bad.focus();return}}
+if(f.botcheck.checked)return;var d=new FormData(f),sv=d.getAll("service").join(", ")||"Not specified";
+var lines=["Name: "+d.get("name"),"Company: "+(d.get("company")||"-"),"E-mail: "+d.get("email"),"Phone: "+(d.get("phone")||"-"),"Services: "+sv,"Timeline: "+(d.get("timeline")||"-"),"Website: "+(d.get("website")||"-"),"","Project:",d.get("message")];
+var subj="Enquiry: "+sv+" ("+d.get("name")+")";
+if(!K){{location.href="mailto:jesper@fabrune.se?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(lines.join("\\n"));st.textContent="Your e-mail app should open with the enquiry filled in. Just press send.";st.className="fstatus ok";return}}
+var b=f.querySelector("button");b.disabled=true;st.textContent="Sending…";st.className="fstatus";
+fetch("https://api.web3forms.com/submit",{{method:"POST",headers:{{"Content-Type":"application/json",Accept:"application/json"}},body:JSON.stringify({{access_key:K,subject:subj,from_name:"fabrune.se",replyto:d.get("email"),name:d.get("name"),email:d.get("email"),company:d.get("company"),phone:d.get("phone"),services:sv,timeline:d.get("timeline"),website:d.get("website"),message:d.get("message"),botcheck:false}})}})
+.then(function(r){{return r.json()}}).then(function(j){{if(!j.success)throw 0;f.reset();st.textContent="Thanks! Your enquiry is sent. We'll get back to you soon.";st.className="fstatus ok"}})
+.catch(function(){{st.textContent="Something went wrong. Please e-mail jesper@fabrune.se instead.";st.className="fstatus err"}}).finally(function(){{b.disabled=false}})}})}})();</script>'''
+page('contact.html','Contact — Fabrune',CONTACT,'Contact Fabrune: send an enquiry about automation, AI, games, websites or other tech projects.')
+
+page('privacy.html','Privacy policy — Fabrune',f'''<section class="txt"><h1 class="pt">Privacy policy</h1><p><i>Last updated: 18 December 2026</i></p>
 <h2>This website</h2><p>fabrune.se does not use cookies, analytics or tracking, and does not ask you for any personal data. Our web host may keep standard server logs (such as IP address and time of visit) for security and operation.</p>
 <h2>Our games</h2><p>Our games are played on CrazyGames. Game progress is saved in your browser (local storage) and, if you are logged in, in your CrazyGames account. CrazyGames' own <a href="https://www.crazygames.com/privacy-policy" target="_blank" rel="noopener">privacy policy</a> applies when you play there. Our games do not collect names, e-mail addresses or other personal data.</p>
-<h2>E-mail</h2><p>If you e-mail us, we use your address and message only to answer you, and delete it when it is no longer needed.</p>
+<h2>E-mail and the enquiry form</h2><p>If you e-mail us or send an enquiry through the form on our contact page, we use your name, contact details and message only to answer you and to handle a possible project, and delete them when they are no longer needed. Enquiries from the form are delivered to us by e-mail{FORMNOTE}.</p>
 <h2>Your rights</h2><p>Under the GDPR you can ask what data we hold about you, and ask us to correct or delete it. Contact <a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a>. You may also complain to the Swedish Authority for Privacy Protection (IMY).</p></section>''','Fabrune privacy policy.')
 page('terms.html','Terms of use — Fabrune','''<section class="txt"><h1 class="pt">Terms of use</h1><p><i>Last updated: 17 December 2026</i></p>
 <h2>Use of the site</h2><p>You may browse fabrune.se and share links to it freely. Please do not copy, re-host or sell our games, artwork or text without written permission.</p>

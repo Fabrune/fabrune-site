@@ -1,19 +1,41 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Contact — Fabrune</title><meta name="description" content="Contact Fabrune.">
+<title>Contact — Fabrune</title><meta name="description" content="Contact Fabrune: send an enquiry about automation, AI, games, websites or other tech projects.">
 <link rel="canonical" href="https://fabrune.se/contact.html">
-<meta property="og:site_name" content="FABRUNE"><meta property="og:title" content="Contact — Fabrune"><meta property="og:description" content="Contact Fabrune."><meta property="og:type" content="website">
+<meta property="og:site_name" content="FABRUNE"><meta property="og:title" content="Contact — Fabrune"><meta property="og:description" content="Contact Fabrune: send an enquiry about automation, AI, games, websites or other tech projects."><meta property="og:type" content="website">
 <meta property="og:url" content="https://fabrune.se/contact.html"><meta property="og:image" content="https://fabrune.se/img/og/fabrune.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="FABRUNE: Make business move. AI, automation and growth.">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Contact — Fabrune"><meta name="twitter:description" content="Contact Fabrune."><meta name="twitter:image" content="https://fabrune.se/img/og/fabrune.jpg"><meta name="twitter:image:alt" content="FABRUNE: Make business move. AI, automation and growth.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Contact — Fabrune"><meta name="twitter:description" content="Contact Fabrune: send an enquiry about automation, AI, games, websites or other tech projects."><meta name="twitter:image" content="https://fabrune.se/img/og/fabrune.jpg"><meta name="twitter:image:alt" content="FABRUNE: Make business move. AI, automation and growth.">
 <link rel="stylesheet" href="style.css"><link rel="icon" href="img/fmark.svg"></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="logo" href="index.html"><span class="mark">F</span>FABRUNE</a>
 <button class="burger" aria-label="Menu" aria-expanded="false" onclick="var n=document.querySelector('.top nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">☰</button>
 <nav><a href="index.html">Home</a><a href="services.html">Services</a><a href="games.html">Games</a><a href="about.html">About</a><a href="contact.html" aria-current=page>Contact</a></nav></header>
-<main id="main"><section class="txt"><h1 class="pt">Contact</h1><p class="lead">Projects, questions, game bug reports or press? Write to us.</p>
-<p>Starting a project? Tell us what you want to get done, what tools you use today and when you need it. See <a href="services.html">our services</a> for what we take on.</p>
-<p class="btns"><a class="btn pop big" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></p>
-<p>When reporting a bug, tell us which game, which device and browser, and what happened.</p></section></main>
+<main id="main"><section class="txt wide"><h1 class="pt">Get a proposal</h1><p class="lead">Tell us what you want to get done. We read every enquiry and come back with how we would solve it.</p></section>
+<section class="contact"><form id="enquiry" class="form" novalidate>
+<div class="row"><label>Name *<input name="name" autocomplete="name" required></label><label>Company / organisation<input name="company" autocomplete="organization"></label></div>
+<div class="row"><label>E-mail *<input type="email" name="email" autocomplete="email" required></label><label>Phone<input type="tel" name="phone" autocomplete="tel"></label></div>
+<fieldset><legend>What do you need?</legend><div class="chks"><label class="chk"><input type="checkbox" name="service" value="Automation & AI"><span>Automation & AI</span></label><label class="chk"><input type="checkbox" name="service" value="Game development"><span>Game development</span></label><label class="chk"><input type="checkbox" name="service" value="Web development"><span>Web development</span></label><label class="chk"><input type="checkbox" name="service" value="Tech & consulting"><span>Tech & consulting</span></label><label class="chk"><input type="checkbox" name="service" value="Not sure yet"><span>Not sure yet</span></label></div></fieldset>
+<div class="row"><label>When do you need it?<select name="timeline"><option value="">Choose</option><option>As soon as possible</option><option>Within a month</option><option>In 1 to 3 months</option><option>Later this year</option><option>Just exploring</option></select></label>
+<label>Website or link (if any)<input type="url" name="website" placeholder="https://"></label></div>
+<label>Tell us about the project *<textarea name="message" rows="6" required placeholder="What should be built or automated? Which tools do you use today?"></textarea></label>
+<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="small">Fields marked * are required. We only use your details to answer you, see our <a href="privacy.html">privacy policy</a>.</p>
+<div class="btns"><button class="btn pop big" type="submit">Send enquiry →</button></div>
+<p id="fstatus" class="fstatus" role="status" aria-live="polite"></p></form>
+<aside class="tile"><b>Prefer e-mail?</b><p><a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></p>
+<b>Game bug or press?</b><p>Write to the same address. For bugs, tell us which game, which device and browser, and what happened.</p>
+<b>What we do</b><p><a href="services.html">See our services</a></p></aside></section>
+<script>(function(){var K="",f=document.getElementById("enquiry"),st=document.getElementById("fstatus");
+var q=new URLSearchParams(location.search).get("service");if(q)f.querySelectorAll("[name=service]").forEach(function(c){if(c.value===q)c.checked=true});
+f.addEventListener("submit",function(e){e.preventDefault();var bad=f.querySelector(":invalid");if(bad){st.textContent="Please fill in your name, a valid e-mail and a few words about the project.";st.className="fstatus err";bad.focus();return}
+if(f.botcheck.checked)return;var d=new FormData(f),sv=d.getAll("service").join(", ")||"Not specified";
+var lines=["Name: "+d.get("name"),"Company: "+(d.get("company")||"-"),"E-mail: "+d.get("email"),"Phone: "+(d.get("phone")||"-"),"Services: "+sv,"Timeline: "+(d.get("timeline")||"-"),"Website: "+(d.get("website")||"-"),"","Project:",d.get("message")];
+var subj="Enquiry: "+sv+" ("+d.get("name")+")";
+if(!K){location.href="mailto:jesper@fabrune.se?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(lines.join("\n"));st.textContent="Your e-mail app should open with the enquiry filled in. Just press send.";st.className="fstatus ok";return}
+var b=f.querySelector("button");b.disabled=true;st.textContent="Sending…";st.className="fstatus";
+fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:K,subject:subj,from_name:"fabrune.se",replyto:d.get("email"),name:d.get("name"),email:d.get("email"),company:d.get("company"),phone:d.get("phone"),services:sv,timeline:d.get("timeline"),website:d.get("website"),message:d.get("message"),botcheck:false})})
+.then(function(r){return r.json()}).then(function(j){if(!j.success)throw 0;f.reset();st.textContent="Thanks! Your enquiry is sent. We'll get back to you soon.";st.className="fstatus ok"})
+.catch(function(){st.textContent="Something went wrong. Please e-mail jesper@fabrune.se instead.";st.className="fstatus err"}).finally(function(){b.disabled=false})})})();</script></main>
 <footer><div class="fcols"><div><b>FABRUNE</b><br>Automation, AI, games, websites and the tech in between. Built and shipped fast. Northern Sweden, 2026.</div>
 <div><b>Services</b><br><a href="services/automation-ai.html">Automation & AI</a><br><a href="services/game-development.html">Game development</a><br><a href="services/web-development.html">Web development</a><br><a href="services/tech-consulting.html">Tech & consulting</a></div>
 <div><b>Games</b><br><a href="games/pips-sky-islands.html">Pip's Sky Islands</a><br><a href="games/pips-run.html">Pip's Run</a><br><a href="games/pips-glide.html">Pip's Glide</a></div>
