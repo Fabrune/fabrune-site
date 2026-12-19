@@ -96,6 +96,11 @@ create policy "read own updates" on public.updates for select to authenticated
 create policy "read own invoices" on public.invoices for select to authenticated using (client_id in (select public.my_client_ids()));
 create policy "read own documents" on public.documents for select to authenticated using (client_id in (select public.my_client_ids()));
 
+-- Explicit read access for logged-in users (rows are still filtered by the policies above).
+grant usage on schema public to authenticated;
+grant select on public.clients, public.client_members, public.projects, public.tasks, public.updates, public.invoices, public.documents to authenticated;
+grant execute on function public.my_client_ids() to authenticated;
+
 -- Private file bucket. Files go in a folder named after the client id: '<client id>/file.pdf'.
 insert into storage.buckets (id, name, public) values ('portal', 'portal', false) on conflict (id) do nothing;
 create policy "read own files" on storage.objects for select to authenticated

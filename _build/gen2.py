@@ -233,8 +233,8 @@ open(f'{OUT}/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: https://f
 
 # Client portal (portal/). Set PORTAL_URL + PORTAL_KEY to the Supabase project URL and anon (public) key.
 # Empty = the login page shows a notice; the demo is always available at portal/?demo
-PORTAL_URL=''
-PORTAL_KEY=''
+PORTAL_URL='https://gcbjcbqatnjcgkkzdakm.supabase.co'
+PORTAL_KEY='sb_publishable_GVhog1C2MBh00k6PIwuGjg_ztWJraki'
 import json as _json
 open(f'{OUT}/portal/config.js','w').write('window.FAB_PORTAL='+_json.dumps({'url':PORTAL_URL,'key':PORTAL_KEY})+';\n')
 shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)),'portal.js'), f'{OUT}/portal/portal.js')
