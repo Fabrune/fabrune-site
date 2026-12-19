@@ -1,5 +1,5 @@
 // node worker/test/run.mjs [outdir]  -> runs checks and writes preview e-mails as HTML
-import worker, { clean, welcome } from "../src/index.js";
+import worker, { clean, welcome, notify } from "../src/index.js";
 import { writeFileSync, mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
 
@@ -52,4 +52,11 @@ if (out) {
   const g = welcome(clean({ ...base, services: [], message: "Vad har ni för priser?" }));
   assert.doesNotMatch(g.text, /Tävling och e-post:/); assert.match(g.text, /Kort samtal \(20–30 min/);
   console.log("journey checks passed");
+}
+
+{
+  const d = clean({ ...base, services: ["Web development"] }), w = welcome(d);
+  assert.doesNotMatch(w.text, /(^|[^1])9 900|Introerbjudande/); assert.match(notify(d, w).text, /Hemsida 9 900 kr/);
+  assert.doesNotMatch(notify(clean({ ...base, services: ["Tech & consulting"] }), w).text, /Introerbjudande/);
+  console.log("intro offer checks passed");
 }

@@ -180,3 +180,11 @@ export const GENERAL_NEXT = {
   en: ["A short call (20–30 min, free) about what you want to achieve.", "A proposal with a fixed price and time plan within 2–3 working days.",
        "We build and show you something working early, often within days.", "Hand-over and support, or ongoing care if you like."],
 };
+
+// Intro offers for the first customers (intakter/1-introerbjudande.md). Jesper 2026-12-19: NOT in the welcome e-mail,
+// only offered in his follow-up once the customer shows interest. Shown to Jesper in the enquiry notification.
+export const INTRO = {
+  "Automation & AI": ["AI-koll 4 900 kr (ord. AI-kartläggning 24 900): 60 min möte, rapport om vad som går att automatisera, en quick win ingår, klart på 5 arbetsdagar. Avdras om de beställer automation inom 30 dagar.",
+                      "Automationsstart light 14 900 kr (ord. 59 900): ett färdigt flöde i verktyg de redan har, dokumentation + 30 dagars support."],
+  "Web development": ["Hemsida 9 900 kr (ord. Landningssida 19 900): mobilanpassad sida med 1–4 sektioner och kontaktformulär, gratis hosting, klar på 7 arbetsdagar. Förvaltning 490 kr/mån (ord. 1 490)."],
+};

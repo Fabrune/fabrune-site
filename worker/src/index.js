@@ -1,7 +1,7 @@
 // Fabrune enquiry worker: receives the form on fabrune.se/contact.html,
 // sends an automatic welcome e-mail (prices + tailored questions) from jesper@fabrune.se
 // and forwards the enquiry to jesper@fabrune.se. E-mail is sent through Resend.
-import { SERVICES, KEYWORDS, TIMELINE, GENERAL, NOTES, NEXT, GENERAL_NEXT } from "./content.js";
+import { SERVICES, KEYWORDS, TIMELINE, GENERAL, NOTES, NEXT, GENERAL_NEXT, INTRO } from "./content.js";
 
 const ORIGINS = ["https://fabrune.se", "https://www.fabrune.se"];
 const LIMIT = { name: 120, company: 160, email: 200, phone: 60, message: 5000, timeline: 60 };
@@ -123,7 +123,9 @@ export function notify(d, w) {
   const rows = [["Name", d.name], ["Company", d.company || "-"], ["E-mail", d.email], ["Phone", d.phone || "-"],
     ["Services", d.services.join(", ") || "Not sure yet"], ["Timeline", d.timeline || "-"], ["Language", d.lang]];
   const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n") + `\n\nProject:\n${d.message}\n\n--- Welcome e-mail sent automatically: "${w.subject}" ---\nReply to this e-mail to answer the customer directly.\n\nNästa steg: svara inom en arbetsdag och boka ett kort samtal. Mallar för offert, uppdragsbekräftelse, NDA och portal-SQL finns i Claude-projektets mapp kundresa/.`;
-  return { subject: `Enquiry: ${d.services.join(", ") || "Not sure yet"} (${d.name})`, text };
+  const intro = d.services.flatMap((s) => INTRO[s] ?? []);
+  const offer = intro.length ? `\n\nIntroerbjudande att nämna i uppföljningen om kunden visar intresse (inte i välkomstmejlet, gäller de 5 första kunderna eller till 31 mars 2027):\n${intro.map((x) => "- " + x).join("\n")}` : "";
+  return { subject: `Enquiry: ${d.services.join(", ") || "Not sure yet"} (${d.name})`, text: text + offer };
 }
 
 async function send(env, msg) {
