@@ -93,8 +93,8 @@ export const KEYWORDS = [
     sv: "Ungefär hur många produkter har ni, och vilka betal- och fraktsätt behövs?",
     en: "Roughly how many products, and which payment and shipping options do you need?" },
   { re: /chat ?bot|chatt|assistent|assistant|gpt|claude|\bllm\b|\bai\b/i,
-    sv: "Vilka källor ska AI-lösningen svara utifrån (dokument, webbsida, ärendesystem)?",
-    en: "Which sources should the AI answer from (documents, website, ticket system)?" },
+    sv: "Om AI ska ingå: vilka data eller källor ska den arbeta utifrån (dokument, databas, webbsida, ärendesystem)?",
+    en: "If AI is part of it: which data or sources should it work from (documents, database, website, ticket system)?" },
   { re: /\bapp\b|iphone|android|ios/i,
     sv: "Ska det vara en app i App Store/Google Play, eller räcker en webbapp?",
     en: "Should it be an app in the App Store/Google Play, or is a web app enough?" },
@@ -111,10 +111,72 @@ export const TIMELINE = {
   "Within a month": { sv: "Inom en månad går bra. Ju snabbare vi får svar på frågorna nedan, desto snabbare kan vi starta.", en: "Within a month works. The sooner we have answers to the questions below, the sooner we can start." },
   "In 1 to 3 months": { sv: "Med 1–3 månader har vi gott om tid att planera det ordentligt.", en: "With 1 to 3 months we have good time to plan it properly." },
   "Later this year": { sv: "Det är smart att börja i god tid. Vi kan boka in en start redan nu.", en: "Starting early is smart. We can book a start date already now." },
-  "Just exploring": { sv: "Helt okej att bara utforska. Priserna nedan ger dig en första bild, utan förpliktelser.", en: "Just exploring is fine. The prices below give you a first idea, with no commitment." },
+  "Just exploring": { sv: "Helt okej att bara utforska. Ett kort samtal reder ofta ut mycket, och det kostar ingenting.", en: "Just exploring is fine. A short call often clears up a lot, and it costs nothing." },
 };
 
 export const GENERAL = {
   sv: ["Vad vill ni uppnå, och varför just nu?", "Vilka verktyg och system använder ni i dag?", "Finns det en tidsplan eller en budgetram?"],
   en: ["What do you want to achieve, and why now?", "Which tools and systems do you use today?", "Is there a time plan or a budget range?"],
+};
+
+// Short answers added when the project description raises these topics (statements, not questions).
+export const NOTES = [
+  { re: /\bnda\b|sekretess|confidential|non-disclosure/i,
+    sv: "Sekretess: ja, vi skriver gärna på ett sekretessavtal (NDA) innan du delar känsliga detaljer. Skicka ert, eller svara så skickar jag vårt.",
+    en: "Confidentiality: yes, we are happy to sign an NDA before you share sensitive details. Send yours, or reply and I will send ours." },
+  { re: /budget|billig|kostnad|dyrt|cheap|afford|small budget/i,
+    sv: "Budget: berätta gärna ungefär vilken ram ni har. Då föreslår jag ett upplägg som ryms, till exempel en mindre första version som kan byggas ut senare.",
+    en: "Budget: feel free to tell me roughly what you have in mind. I will suggest a scope that fits, for example a smaller first version that can grow later." },
+  { re: /tävling|vinst|veckopris|prize|contest|giveaway|e-?mail sign|lämna(r)? (sin |sina |er )?e-?post|leave (their|your) e-?mail/i,
+    sv: "Tävling och e-post: vi bygger det så att vinnare avgörs av skicklighet (poäng), inte slump, och så att e-post bara samlas in med tydligt samtycke enligt GDPR.",
+    en: "Contests and e-mail: we build it so winners are decided by skill (score), not chance, and e-mail is only collected with clear GDPR consent." },
+  { re: /personuppgift|gdpr|kunddata|patient|customer data|personal data/i,
+    sv: "Personuppgifter: när vi hanterar personuppgifter åt er skriver vi ett personuppgiftsbiträdesavtal, och vi väljer tjänster med lagring inom EU.",
+    en: "Personal data: when we handle personal data for you we sign a data processing agreement, and we pick services that store data in the EU." },
+];
+
+// "What happens next": shown in the welcome e-mail. One list per service; GENERAL_NEXT when several or none are picked.
+export const NEXT = {
+  "Automation & AI": {
+    sv: ["Kort samtal (20–30 min, kostnadsfritt) där du visar hur flödet går till i dag.",
+         "Offert med fast pris och tidsplan inom 2 arbetsdagar efter samtalet.",
+         "Vi bygger med era riktiga verktyg. Första flödet brukar vara i drift inom 1–3 veckor, och du testar det med riktiga data.",
+         "Överlämning med enkel dokumentation och 30 dagars support. Vill ni kan vi sedan sköta drift och förbättringar."],
+    en: ["A short call (20–30 min, free) where you show how the workflow runs today.",
+         "A proposal with a fixed price and time plan within 2 working days of the call.",
+         "We build it with your real tools. The first workflow is usually running within 1–3 weeks, and you test it with real data.",
+         "Hand-over with simple documentation and 30 days of support. If you like, we then run and improve it for you."] },
+  "Web development": {
+    sv: ["Kort samtal eller mejl om mål, innehåll och funktioner.",
+         "Offert med fast pris och tidsplan inom 2 arbetsdagar.",
+         "En första version att klicka runt i inom 1 vecka för en landningssida och 2–3 veckor för en företagssajt. Två feedbackrundor ingår.",
+         "Lansering på er domän med mobilanpassning, SEO-grund och delningsbilder. Sedan sköter ni den själva, eller så tar vi förvaltningen."],
+    en: ["A short call or e-mail about goals, content and features.",
+         "A proposal with a fixed price and time plan within 2 working days.",
+         "A first version to click through within 1 week for a landing page and 2–3 weeks for a company site. Two feedback rounds are included.",
+         "Launch on your domain with mobile layout, SEO basics and share images. Then you run it yourselves, or we take care of it."] },
+  "Game development": {
+    sv: ["Samtal om mål, målgrupp och datum.",
+         "Offert med en kort spelidé, fast pris och tidsplan inom 3 arbetsdagar.",
+         "En spelbar prototyp inom 1–2 veckor, sedan en ny spelbar version varje vecka som du testar i mobilen.",
+         "Lansering på er sajt, kampanjsida eller en spelportal, med statistik. Räkna med 4–6 veckor totalt för ett kampanjspel."],
+    en: ["A call about goals, audience and dates.",
+         "A proposal with a short game concept, fixed price and time plan within 3 working days.",
+         "A playable prototype within 1–2 weeks, then a new playable build every week that you test on your phone.",
+         "Launch on your site, campaign page or a game portal, with stats. Plan for 4–6 weeks in total for a campaign game."] },
+  "Tech & consulting": {
+    sv: ["Kort samtal (30 min, kostnadsfritt) om frågan ni vill ha svar på.",
+         "Förslag på upplägg och fast pris inom 2 arbetsdagar.",
+         "Genomlysningen tar normalt 1–2 veckor och avslutas med en skriftlig rapport och en genomgång.",
+         "Därefter bestämmer ni: ni bygger själva, vi bygger, eller vi fortsätter som deltids-CTO."],
+    en: ["A short call (30 min, free) about the question you need answered.",
+         "A suggested approach and fixed price within 2 working days.",
+         "A review normally takes 1–2 weeks and ends with a written report and a walkthrough.",
+         "Then you decide: you build it yourselves, we build it, or we stay on as part-time CTO."] },
+};
+export const GENERAL_NEXT = {
+  sv: ["Kort samtal (20–30 min, kostnadsfritt) om vad ni vill uppnå.", "Offert med fast pris och tidsplan inom 2–3 arbetsdagar.",
+       "Vi bygger och visar något som fungerar tidigt, ofta inom dagar.", "Överlämning och support, eller fortsatt förvaltning om ni vill."],
+  en: ["A short call (20–30 min, free) about what you want to achieve.", "A proposal with a fixed price and time plan within 2–3 working days.",
+       "We build and show you something working early, often within days.", "Hand-over and support, or ongoing care if you like."],
 };

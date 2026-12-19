@@ -131,10 +131,47 @@ for g in GAMES:
 <section class="game"><div class="gart">{art(g,'../')}</div><div><span class="pill">{g["tag"]}</span><h1 class="pt">{g["title"]}</h1><p class="lead">{g["short"]}</p>
 <ul class="feats">{feats}</ul><div class="btns"><a class="btn pop big" href="{g["cg"]}" target="_blank" rel="noopener">▶ Play free on CrazyGames</a></div></div></section>
 {gal(g)}<section><h2>More Fabrune Games</h2><div class="grid">{others}</div></section>''',g['short'],1,og=g['slug'],alt=f'{g["title"]} cover art with Pip.')
-STEPS='''<ol class="steps"><li><b>Tell us the problem</b><span>Write a few lines about what you want done. No forms, no sales calls you did not ask for.</span></li>
+STEPS='''<ol class="steps"><li><b>Tell us the problem</b><span>Write a few lines about what you want done. Short is fine, and no sales calls you did not ask for.</span></li>
 <li><b>Get a clear proposal</b><span>We come back with what we would build, how long it takes and what it costs.</span></li>
 <li><b>We build and ship</b><span>You see something working early, often within days, and give feedback as we go.</span></li>
 <li><b>Improve</b><span>Once it runs, we measure and make it better, or hand it over to you.</span></li></ol>'''
+# Per-service process (concrete steps + typical times) and FAQ. Keep in line with NEXT in worker/src/content.js.
+FLOW={
+ 'automation-ai':[('Free 20–30 min call','You show us how the workflow runs today and where the time goes.'),
+   ('Fixed-price proposal in 2 working days','What we automate, which tools we use, what it costs and when it runs.'),
+   ('First workflow live in 1–3 weeks','Built on the tools you already have where possible, and tested with your real data.'),
+   ('Hand-over and 30 days of support','Simple documentation for your team. If you like, we then run and improve it monthly.')],
+ 'game-development':[('Call about goals and dates','Audience, platform, campaign period and what success looks like.'),
+   ('Concept and fixed price in 3 working days','A short game idea, scope, time plan and price.'),
+   ('Playable in 1–2 weeks, then weekly builds','You test every new version on your own phone and give feedback.'),
+   ('Launch with stats','On your site, a campaign page or a game portal. A campaign game takes 4–6 weeks in total.')],
+ 'web-development':[('Short call or e-mail','Goals, pages, features and what material you already have.'),
+   ('Fixed-price proposal in 2 working days','Pages, features, time plan and price. Hosting costs explained up front.'),
+   ('First version in 1–3 weeks','About 1 week for a landing page, 2–3 weeks for a company site. Two feedback rounds included.'),
+   ('Launch on your domain','Mobile layout, SEO basics and share images. You run it yourselves, or we take care of it.')],
+ 'tech-consulting':[('Free 30 min call','The decision or problem you need help with, and by when.'),
+   ('Approach and fixed price in 2 working days','What we will look at, what you get and what it costs.'),
+   ('Review in 1–2 weeks','We go through your tech and end with a written report and a walkthrough.'),
+   ('You decide the next step','Build it yourselves, let us build it, or keep us on as part-time CTO.')],
+}
+FAQ_ALL=[('Who owns what you build?','You do. When the work is paid, the code, content and accounts made for you are yours. We only keep general tools and know-how we use in every project.'),
+ ('What will it cost after launch?','We tell you before you say yes. We prefer tools you already pay for and free tiers, so there are often no new monthly costs. Ongoing care is optional.')]
+FAQ={
+ 'automation-ai':[('Is our data safe?','We use tools that store data in the EU where possible, give access only to what the workflow needs, and sign a data processing agreement when we handle personal data for you.'),
+   ('Do we need new software?','Usually not. Most workflows are built on what you have, such as Microsoft 365, Google Workspace or your accounting system.'),
+   ('What if it breaks?','You get 30 days of support after hand-over. After that, our monthly plan covers monitoring and fixes, or we help at the hourly rate.')],
+ 'game-development':[('Can the game have prizes and collect e-mail?','Yes. We build contests so winners are decided by skill (score), not chance, and collect e-mail only with clear GDPR consent.'),
+   ('Where will people play it?','On your own website or campaign page, embedded or on its own address. It works in the phone browser, no app store needed.'),
+   ('Can we see it before it is done?','Yes. You get a playable link within 1–2 weeks and a new build every week after that.')],
+ 'web-development':[('Can we update the site ourselves?','Yes, if you want to. We set it up so texts and images are easy to change, or we make the changes for you on a care plan.'),
+   ('Can it connect to our booking or shop system?','Yes. We connect to tools such as booking systems, payment providers and newsletters instead of building them again.'),
+   ('What do we need to provide?','Logo, texts and photos if you have them. If not, we help you write and find what is missing.')],
+ 'tech-consulting':[('Will you sign an NDA?','Yes. We are happy to sign a confidentiality agreement before you share any details.'),
+   ('Do you sell tools or licences?','No. We are independent and get no commission, so the advice is only about what suits you.'),
+   ('Can you build what you recommend?','Yes, but you are free to take the report to anyone. Many clients keep us on as part-time CTO.')],
+}
+def flow(slug): return '<ol class="steps">'+''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a,b in FLOW[slug])+'</ol>'
+def faq(slug): return '<section class="faq"><h2>Questions clients ask</h2>'+''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q,a in FAQ[slug]+FAQ_ALL)+'</section>'
 def mail(subj): return 'mailto:jesper@fabrune.se?subject='+subj.replace(' ','%20').replace('&','%26')
 page('services.html','Services — FABRUNE',f'''
 <section class="txt wide"><p class="eyebrow">Services</p><h1 class="pt">Everything that runs on code.</h1>
@@ -159,8 +196,9 @@ for v in SERVICES:
 <section class="txt wide"><p class="eyebrow"><a href="../services.html">Services</a> / {v["name"]}</p><h1 class="pt">{v["title"]}</h1><p class="lead">{v["lead"]}</p>
 <div class="btns"><a class="btn pop big" href="../contact.html?service={quote(v['name'])}#enquiry">Get a proposal →</a></div></section>
 <section><h2>What we build</h2><div class="three">{tiles}</div></section>
-<section class="split"><div><h2>A good fit if</h2><ul class="feats">{fit}</ul></div><div><h2>How it works</h2>{STEPS}</div></section>
+<section class="split"><div><h2>A good fit if</h2><ul class="feats">{fit}</ul></div><div><h2>How it works</h2>{flow(v["slug"])}</div></section>
 {case}
+{faq(v["slug"])}
 <section class="cta"><h2>Have a project in mind?</h2><p>Tell us what you want to get done. We'll get back to you quickly.</p>
 <div class="btns center"><a class="btn pop big" href="../contact.html?service={quote(v['name'])}#enquiry">Send an enquiry →</a><a class="btn big" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></div></section>
 <section><h2>Other services</h2><div class="three">{others}</div></section>''',f'{v["short"]} {v["name"]} from FABRUNE.',1,og='services',alt=f'FABRUNE services: {v["name"]}.')
@@ -219,12 +257,23 @@ page('privacy.html','Privacy policy — Fabrune',f'''<section class="txt"><h1 cl
 <h2>E-mail and the enquiry form</h2><p>If you e-mail us or send an enquiry through the form on our contact page, we use your name, contact details and message only to answer you and to handle a possible project, and delete them when they are no longer needed. Enquiries from the form are delivered to us by e-mail{FORMNOTE}.</p>
 <h2>Client portal</h2><p>Clients who log in to the <a href="portal/">client portal</a> are identified by their e-mail address. The portal shows project status, invoices and documents for the client\'s own company only. Data and login are handled by our database provider Supabase, hosted in the EU. When you are logged in, a login token is kept in your browser\'s local storage until you log out; no tracking cookies are used.</p>
 <h2>Your rights</h2><p>Under the GDPR you can ask what data we hold about you, and ask us to correct or delete it. Contact <a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a>. You may also complain to the Swedish Authority for Privacy Protection (IMY).</p></section>''','Fabrune privacy policy.')
-page('terms.html','Terms of use — Fabrune','''<section class="txt"><h1 class="pt">Terms of use</h1><p><i>Last updated: 17 December 2026</i></p>
+page('terms.html','Terms — Fabrune','''<section class="txt"><h1 class="pt">Terms</h1><p><i>Last updated: 19 December 2026</i></p>
 <h2>Use of the site</h2><p>You may browse fabrune.se and share links to it freely. Please do not copy, re-host or sell our games, artwork or text without written permission.</p>
 <h2>Games</h2><p>Our games are free to play on CrazyGames, and CrazyGames' terms apply there. Games are provided "as is". We work hard to keep them fun and bug-free, but cannot guarantee they are always available or free of errors.</p>
 <h2>Intellectual property</h2><p>Pip, Mochi, Bolt, the FABRUNE name and all game content belong to Fabrune. Fonts and other third-party assets are used under their own licences.</p>
-<h2>Changes</h2><p>We may update these terms. The date above shows the latest version.</p>
-<h2>Contact</h2><p><a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></p></section>''','Fabrune terms of use.')
+<h2 id="client-projects">Client projects</h2><p>These general terms apply to work we do for clients, unless the proposal or a separate agreement says otherwise.</p>
+<ul><li><b>Proposal and start.</b> Each project starts from a written proposal with scope, time plan and price. A proposal is valid for 30 days. Work starts when you accept it in writing; an e-mail is enough.</li>
+<li><b>Price and changes.</b> Fixed prices cover the scope in the proposal. Extra work is agreed in writing before we do it, as a fixed price or at the hourly rate in the proposal. All prices are excl. VAT.</li>
+<li><b>Invoicing.</b> Payment terms are 30 days. Projects over 20,000 SEK are invoiced 50% at start and 50% at delivery, and monthly services are invoiced in advance each month, unless the proposal says otherwise.</li>
+<li><b>Third-party costs.</b> Domains, hosting, licences and usage-based services (such as AI APIs) are paid by you, preferably on your own accounts. We tell you about them before you accept the proposal.</li>
+<li><b>Ownership.</b> When the invoice is paid, you own the results made specifically for you, such as code, design and content. We keep the right to our general tools, components and know-how, and may reuse them. We may mention you as a client only if you agree.</li>
+<li><b>Confidentiality and personal data.</b> We keep your information confidential and gladly sign an NDA. When we handle personal data on your behalf we sign a data processing agreement.</li>
+<li><b>Acceptance and support.</b> You test the delivery and tell us about faults within 14 days; we fix faults in what we delivered at no cost. Support after that is covered by a care plan or the hourly rate.</li>
+<li><b>Liability.</b> Our liability is limited to the price paid for the part of the work that caused the damage, and does not cover indirect loss such as lost profit or data, except in cases of gross negligence.</li>
+<li><b>Cancellation.</b> You can stop a project at any time and pay for the work done so far. Monthly services can be cancelled with one month's notice.</li>
+<li><b>Law.</b> Swedish law applies. We first try to solve any disagreement together.</li></ul>
+<h2>Changes</h2><p>We may update these terms. The date above shows the latest version. A signed proposal keeps the terms that applied when it was accepted.</p>
+<h2>Contact</h2><p><a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></p></section>''','Fabrune terms: site, games and client projects.')
 page('404.html','Page not found — Fabrune','<section class="txt center"><h1 class="pt">Page not found</h1><p class="lead">That page does not exist.</p><p class="btns"><a class="btn pop big" href="/index.html">Back home</a></p></section>','Page not found.')
 open(f'{OUT}/img/fmark.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#15181d"/><path d="M20 14h26v9H30v7h13v9H30v11H20z" fill="#d8ff4f"/></svg>')
 open(f'{OUT}/img/favicon.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#5db8ff"/><circle cx="32" cy="38" r="15" fill="#ffd0a8"/><path d="M15 33q2-17 17-17t17 17z" fill="#e8332a"/><rect x="40" y="29" width="16" height="5" rx="2.5" fill="#e8332a"/><circle cx="27" cy="39" r="2.2" fill="#1d2350"/><circle cx="37" cy="39" r="2.2" fill="#1d2350"/><circle cx="23" cy="44" r="2.5" fill="#ff9aa8"/><circle cx="41" cy="44" r="2.5" fill="#ff9aa8"/></svg>')
