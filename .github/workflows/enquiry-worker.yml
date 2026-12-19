@@ -22,6 +22,23 @@ jobs:
         env: { T: "${{ secrets.CLOUDFLARE_API_TOKEN }}", R: "${{ secrets.RESEND_API_KEY }}" }
         run: |
           if [ -n "$T" ] && [ -n "$R" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "::notice::Secrets not set yet, skipping deploy."; fi
+      - name: Ensure workers.dev subdomain
+        if: steps.s.outputs.ok == 'true'
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/subdomain"
+          cur=$(curl -s -H "Authorization: Bearer $CF_TOKEN" "$api" | jq -r '.result.subdomain // empty')
+          if [ -z "$cur" ]; then
+            for name in fabrune fabrune-se fabrune-site fabrune-$RANDOM; do
+              res=$(curl -s -X PUT -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" --data "{\"subdomain\":\"$name\"}" "$api")
+              if [ "$(echo "$res" | jq -r .success)" = "true" ]; then cur=$name; break; fi
+              echo "Could not register $name: $(echo "$res" | jq -c .errors)"
+            done
+          fi
+          [ -n "$cur" ] || { echo "::error::No workers.dev subdomain could be registered"; exit 1; }
+          echo "::notice::Worker URL: https://fabrune-enquiry.$cur.workers.dev"
       - name: Deploy
         if: steps.s.outputs.ok == 'true'
         uses: cloudflare/wrangler-action@v3
