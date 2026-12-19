@@ -1,0 +1,9 @@
+name = "fabrune-enquiry"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+OWNER_EMAIL = "jesper@fabrune.se"
+FROM = "Jesper på Fabrune <jesper@fabrune.se>"
+# RESEND_API_KEY is a secret, set by the GitHub workflow from the repo secret.

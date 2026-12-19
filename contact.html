@@ -27,7 +27,7 @@
 <div id="fdone" class="fdone" hidden tabindex="-1"><span class="big-tick" aria-hidden="true"></span><h2 id="fdone-h">Thanks, we got it.</h2><p id="fdone-t">We will read your enquiry and get back to you by e-mail.</p><a class="btn" href="index.html">Back to home</a></div></div>
 <aside class="cside"><div class="tile"><h2>What happens next</h2><ol class="mini"><li><b>We read your enquiry</b><span>and ask if anything is unclear.</span></li><li><b>You get a proposal</b><span>with scope, time plan and price.</span></li><li><b>You decide</b><span>No commitment until you say yes.</span></li></ol></div>
 <div class="tile"><h2>Prefer e-mail?</h2><p><a class="mlink" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></p><p class="small">Game bugs and press questions go to the same address.</p></div></aside></section>
-<script>(function(){var K="",f=document.getElementById("enquiry"),st=document.getElementById("fstatus");
+<script>(function(){var K="",t0=Date.now(),f=document.getElementById("enquiry"),st=document.getElementById("fstatus");
 var q=new URLSearchParams(location.search).get("service");if(q)f.querySelectorAll("[name=service]").forEach(function(c){if(c.value===q)c.checked=true});
 var M={name:"Please enter your name.",email:"Please enter a valid e-mail address.",message:"Please tell us a little about the project."};
 function chk(el){var e=document.getElementById("e-"+el.name),bad=!el.checkValidity();el.setAttribute("aria-invalid",bad);if(e)e.textContent=bad?M[el.name]:"";return !bad}
@@ -40,9 +40,9 @@ var lines=["Name: "+d.get("name"),"Company: "+(d.get("company")||"-"),"E-mail: "
 var subj="Enquiry: "+sv+" ("+d.get("name")+")";
 if(!K){location.href="mailto:jesper@fabrune.se?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(lines.join("\n"));done("Almost done: press send.","Your e-mail app has opened with the enquiry filled in. Press send there and we will get back to you.");return}
 var b=f.querySelector("button");b.disabled=true;b.textContent="Sending…";st.textContent="";
-fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:K,subject:subj,from_name:"fabrune.se",replyto:d.get("email"),name:d.get("name"),email:d.get("email"),company:d.get("company"),phone:d.get("phone"),services:sv,timeline:d.get("timeline"),message:d.get("message"),botcheck:false})})
-.then(function(r){return r.json()}).then(function(j){if(!j.success)throw 0;done()})
-.catch(function(){st.textContent="Something went wrong. Please try again or e-mail jesper@fabrune.se.";st.className="fstatus err";b.disabled=false;b.textContent="Send enquiry"})})})();</script></main>
+fetch(K,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:d.get("name"),email:d.get("email"),company:d.get("company"),phone:d.get("phone"),services:d.getAll("service"),timeline:d.get("timeline"),message:d.get("message"),lang:navigator.language||"",elapsed:Date.now()-t0,botcheck:false})})
+.then(function(r){return r.json()}).then(function(j){if(!j.ok)throw j;done("Thanks, we got it.","Check your inbox: we just sent you a confirmation with our prices and a few questions about your project.")})
+.catch(function(j){st.textContent=j&&j.error==="rate"?"Too many enquiries in a short time. Please wait a few minutes or e-mail jesper@fabrune.se.":"Something went wrong. Please try again or e-mail jesper@fabrune.se.";st.className="fstatus err";b.disabled=false;b.textContent="Send enquiry"})})})();</script></main>
 <footer><div class="fcols"><div><b>FABRUNE</b><br>Automation, AI, games, websites and the tech in between. Built and shipped fast. Northern Sweden, 2026.</div>
 <div><b>Services</b><br><a href="services/automation-ai.html">Automation & AI</a><br><a href="services/game-development.html">Game development</a><br><a href="services/web-development.html">Web development</a><br><a href="services/tech-consulting.html">Tech & consulting</a></div>
 <div><b>Games</b><br><a href="games/pips-sky-islands.html">Pip's Sky Islands</a><br><a href="games/pips-run.html">Pip's Run</a><br><a href="games/pips-glide.html">Pip's Glide</a></div>
