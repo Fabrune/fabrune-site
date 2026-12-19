@@ -56,7 +56,7 @@ if (out) {
 
 {
   const d = clean({ ...base, services: ["Web development"] }), w = welcome(d);
-  assert.doesNotMatch(w.text, /(^|[^1])9 900|Introerbjudande/); assert.match(notify(d, w).text, /Hemsida 9 900 kr/);
+  assert.doesNotMatch(w.text, /Hemsida 9 900|Introerbjudande|AI-koll/); assert.match(notify(d, w).text, /Hemsida 9 900 kr/);
   assert.doesNotMatch(notify(clean({ ...base, services: ["Tech & consulting"] }), w).text, /Introerbjudande/);
   console.log("intro offer checks passed");
 }
