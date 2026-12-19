@@ -1,7 +1,7 @@
 import os, shutil, sys
 from urllib.parse import quote
 OUT = sys.argv[1]
-os.makedirs(OUT+'/games', exist_ok=True); os.makedirs(OUT+'/services', exist_ok=True); os.makedirs(OUT+'/img', exist_ok=True); os.makedirs(OUT+'/fonts', exist_ok=True)
+os.makedirs(OUT+'/games', exist_ok=True); os.makedirs(OUT+'/services', exist_ok=True); os.makedirs(OUT+'/img', exist_ok=True); os.makedirs(OUT+'/fonts', exist_ok=True); os.makedirs(OUT+'/portal', exist_ok=True)
 PF='/mnt/project-files/'
 for w in ('400','600','700'):
     shutil.copy(f'{PF}pips-run/fonts/fredoka-latin-{w}-normal.woff2', f'{OUT}/fonts/')
@@ -74,14 +74,14 @@ def svc_tiles(p):
 
 NAV=[('index.html','Home'),('services.html','Services'),('games.html','Games'),('about.html','About'),('contact.html','Contact')]
 SITE='https://fabrune.se/'
-def page(fn, title, body, desc, depth=0, og='fabrune', alt='FABRUNE: Make business move. AI, automation and growth.'):
+def page(fn, title, body, desc, depth=0, og='fabrune', alt='FABRUNE: Make business move. AI, automation and growth.', head=''):
     p='../'*depth
     url=SITE+('' if fn=='index.html' else fn)
     img=f'{SITE}img/og/{og}.jpg'
     meta=f'''<link rel="canonical" href="{url}">
 <meta property="og:site_name" content="FABRUNE"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{alt}">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{desc}"><meta name="twitter:image" content="{img}"><meta name="twitter:image:alt" content="{alt}">'''
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{desc}"><meta name="twitter:image" content="{img}"><meta name="twitter:image:alt" content="{alt}">'''+head
     nav=''.join(f'<a href="{p}{h}"{" aria-current=page" if h==fn or (h=="services.html" and fn.startswith("services/")) or (h=="games.html" and fn.startswith("games/")) else ""}>{t}</a>' for h,t in NAV)
     html=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -91,12 +91,12 @@ def page(fn, title, body, desc, depth=0, og='fabrune', alt='FABRUNE: Make busine
 <body><a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="logo" href="{p}index.html"><span class="mark">F</span>FABRUNE</a>
 <button class="burger" aria-label="Menu" aria-expanded="false" onclick="var n=document.querySelector('.top nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">☰</button>
-<nav>{nav}</nav></header>
+<nav>{nav}<a class="plink" href="{p}portal/"{" aria-current=page" if fn.startswith("portal/") else ""}>Client login</a></nav></header>
 <main id="main">{body}</main>
 <footer><div class="fcols"><div><b>FABRUNE</b><br>Automation, AI, games, websites and the tech in between. Built and shipped fast. Northern Sweden, 2026.</div>
 <div><b>Services</b><br>{"<br>".join(f'<a href="{p}services/{v["slug"]}.html">{v["name"]}</a>' for v in SERVICES)}</div>
 <div><b>Games</b><br>{"<br>".join(f'<a href="{p}games/{g["slug"]}.html">{g["title"]}</a>' for g in GAMES)}</div>
-<div><b>Studio</b><br><a href="{p}about.html">About</a><br><a href="{p}contact.html">Contact</a><br><a href="{p}privacy.html">Privacy</a><br><a href="{p}terms.html">Terms</a></div></div>
+<div><b>Studio</b><br><a href="{p}about.html">About</a><br><a href="{p}contact.html">Contact</a><br><a href="{p}portal/">Client login</a><br><a href="{p}privacy.html">Privacy</a><br><a href="{p}terms.html">Terms</a></div></div>
 <p class="copy">© 2026 FABRUNE</p></footer></body></html>'''
     open(f'{OUT}/{fn}','w').write(html)
 def art(g,p):
@@ -213,9 +213,10 @@ fetch("https://api.web3forms.com/submit",{{method:"POST",headers:{{"Content-Type
 page('contact.html','Get a proposal — Fabrune',CONTACT,'Get a proposal from Fabrune: automation, AI, games, websites or other tech projects.')
 
 page('privacy.html','Privacy policy — Fabrune',f'''<section class="txt"><h1 class="pt">Privacy policy</h1><p><i>Last updated: 18 December 2026</i></p>
-<h2>This website</h2><p>fabrune.se does not use cookies, analytics or tracking, and does not ask you for any personal data. Our web host may keep standard server logs (such as IP address and time of visit) for security and operation.</p>
+<h2>This website</h2><p>fabrune.se does not use cookies, analytics or tracking. The public pages do not ask you for any personal data. Our web host may keep standard server logs (such as IP address and time of visit) for security and operation.</p>
 <h2>Our games</h2><p>Our games are played on CrazyGames. Game progress is saved in your browser (local storage) and, if you are logged in, in your CrazyGames account. CrazyGames' own <a href="https://www.crazygames.com/privacy-policy" target="_blank" rel="noopener">privacy policy</a> applies when you play there. Our games do not collect names, e-mail addresses or other personal data.</p>
 <h2>E-mail and the enquiry form</h2><p>If you e-mail us or send an enquiry through the form on our contact page, we use your name, contact details and message only to answer you and to handle a possible project, and delete them when they are no longer needed. Enquiries from the form are delivered to us by e-mail{FORMNOTE}.</p>
+<h2>Client portal</h2><p>Clients who log in to the <a href="portal/">client portal</a> are identified by their e-mail address. The portal shows project status, invoices and documents for the client\'s own company only. Data and login are handled by our database provider Supabase, hosted in the EU. When you are logged in, a login token is kept in your browser\'s local storage until you log out; no tracking cookies are used.</p>
 <h2>Your rights</h2><p>Under the GDPR you can ask what data we hold about you, and ask us to correct or delete it. Contact <a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a>. You may also complain to the Swedish Authority for Privacy Protection (IMY).</p></section>''','Fabrune privacy policy.')
 page('terms.html','Terms of use — Fabrune','''<section class="txt"><h1 class="pt">Terms of use</h1><p><i>Last updated: 17 December 2026</i></p>
 <h2>Use of the site</h2><p>You may browse fabrune.se and share links to it freely. Please do not copy, re-host or sell our games, artwork or text without written permission.</p>
@@ -229,3 +230,15 @@ open(f'{OUT}/img/favicon.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg
 urls=['','services.html']+[f'services/{v["slug"]}.html' for v in SERVICES]+['games.html','about.html','contact.html','privacy.html','terms.html']+[f'games/{g["slug"]}.html' for g in GAMES]
 open(f'{OUT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://fabrune.se/{u}</loc></url>' for u in urls)+'</urlset>\n')
 open(f'{OUT}/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: https://fabrune.se/sitemap.xml\n')
+
+# Client portal (portal/). Set PORTAL_URL + PORTAL_KEY to the Supabase project URL and anon (public) key.
+# Empty = the login page shows a notice; the demo is always available at portal/?demo
+PORTAL_URL='https://gcbjcbqatnjcgkkzdakm.supabase.co'
+PORTAL_KEY='sb_publishable_GVhog1C2MBh00k6PIwuGjg_ztWJraki'
+import json as _json
+open(f'{OUT}/portal/config.js','w').write('window.FAB_PORTAL='+_json.dumps({'url':PORTAL_URL,'key':PORTAL_KEY})+';\n')
+shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)),'portal.js'), f'{OUT}/portal/portal.js')
+page('portal/index.html','Client portal — FABRUNE','''<section class="portal" id="portal" aria-live="polite"><p class="pload">Loading…</p></section>
+<noscript><p class="txt">The client portal needs JavaScript.</p></noscript>
+<script src="config.js"></script><script src="portal.js"></script>''','Log in to follow your project with Fabrune: progress, next steps, invoices and documents.',1,
+ head='\n<meta name="robots" content="noindex">')
