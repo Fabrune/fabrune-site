@@ -172,7 +172,7 @@ page('about.html','About — FABRUNE','''<section class="txt"><h1 class="pt">Abo
 <h2>How we work</h2><ul><li><b>Ship fast.</b> Something working in days, not months.</li><li><b>Measure.</b> Improve with real numbers, not guesses.</li><li><b>Keep it simple.</b> Tools people actually use.</li></ul></section>''','About FABRUNE: AI, automation and growth from the north of Sweden.')
 # Enquiry form. FORM_ENDPOINT = URL of the fabrune-enquiry Cloudflare Worker (worker/), which mails Jesper and sends
 # the customer an automatic welcome e-mail with prices. Empty = the form opens a pre-filled e-mail instead.
-FORM_ENDPOINT=''
+FORM_ENDPOINT='https://fabrune-enquiry.fabrune.workers.dev/'
 def opts(): return ''.join(f'<label class="opt"><input type="checkbox" name="service" value="{v["name"]}"><span class="ob"><span class="oi" aria-hidden="true">{v["icon"]}</span><span class="ot"><b>{v["name"]}</b><small>{v["tagline"]}</small></span><span class="tick" aria-hidden="true"></span></span></label>' for v in SERVICES)
 FORMNOTE=('. The form is handled by Cloudflare (which runs our form service) and Resend (which delivers the e-mails), both acting on our behalf. When you send an enquiry you automatically receive a confirmation e-mail with our prices and some questions about your project' if FORM_ENDPOINT else '')
 def fld(name,label,typ='text',req=False,ac='',ph='',extra=''):
