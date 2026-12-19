@@ -142,3 +142,8 @@ a.tile.svc{display:flex;flex-direction:column;text-decoration:none;color:var(--i
 .pdocs b,.ptime b{font-size:17px}
 @media(max-width:600px){.ptable thead{display:none}.ptable table,.ptable tbody,.ptable tr,.ptable td{display:block}.ptable tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
 .ptable td{border:0;padding:0;white-space:normal}.ptable td[data-l]:before{content:attr(data-l)": ";color:var(--mute)}.ptable td:first-child{grid-column:1/-1;font-weight:600}.ptable .r{text-align:left}.ptable td:last-child:empty{display:none}}
+.faq details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 20px;margin:0 0 10px}
+.faq summary{cursor:pointer;font-weight:700;padding:16px 28px 16px 0;list-style:none;position:relative}.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";position:absolute;right:0;top:12px;color:var(--lime);font-size:22px;font-weight:800}.faq details[open] summary:after{content:"–"}
+.faq summary:focus-visible{outline:2px solid var(--lime);outline-offset:4px;border-radius:6px}.faq details p{color:var(--mute);margin:0 0 16px}
+.txt ul li{margin:0 0 10px}

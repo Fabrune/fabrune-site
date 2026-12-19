@@ -41,3 +41,15 @@ if (out) {
   }
   console.log("previews written to", out);
 }
+
+// Customer-journey checks (2026-12-19): next steps, notes, name casing.
+{
+  const w = welcome(clean({ ...base, name: "maria lindqvist", services: ["Game development"], message: "Kampanjspel med topplista och veckopriser, budget är liten. Kan ni skriva på NDA?" }));
+  assert.match(w.subject, /Maria!/);
+  assert.match(w.text, /SÅ GÅR DET TILL/); assert.match(w.text, /4–6 veckor/);
+  assert.match(w.text, /Sekretess:/); assert.match(w.text, /Budget:/); assert.match(w.text, /Tävling och e-post:/);
+  assert.match(w.html, /fabrune\.se\/portal\//);
+  const g = welcome(clean({ ...base, services: [], message: "Vad har ni för priser?" }));
+  assert.doesNotMatch(g.text, /Tävling och e-post:/); assert.match(g.text, /Kort samtal \(20–30 min/);
+  console.log("journey checks passed");
+}
