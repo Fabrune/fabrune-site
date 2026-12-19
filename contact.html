@@ -27,7 +27,7 @@
 <div id="fdone" class="fdone" hidden tabindex="-1"><span class="big-tick" aria-hidden="true"></span><h2 id="fdone-h">Thanks, we got it.</h2><p id="fdone-t">We will read your enquiry and get back to you by e-mail.</p><a class="btn" href="index.html">Back to home</a></div></div>
 <aside class="cside"><div class="tile"><h2>What happens next</h2><ol class="mini"><li><b>We read your enquiry</b><span>and ask if anything is unclear.</span></li><li><b>You get a proposal</b><span>with scope, time plan and price.</span></li><li><b>You decide</b><span>No commitment until you say yes.</span></li></ol></div>
 <div class="tile"><h2>Prefer e-mail?</h2><p><a class="mlink" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></p><p class="small">Game bugs and press questions go to the same address.</p></div></aside></section>
-<script>(function(){var K="",t0=Date.now(),f=document.getElementById("enquiry"),st=document.getElementById("fstatus");
+<script>(function(){var K="https://fabrune-enquiry.fabrune.workers.dev/",t0=Date.now(),f=document.getElementById("enquiry"),st=document.getElementById("fstatus");
 var q=new URLSearchParams(location.search).get("service");if(q)f.querySelectorAll("[name=service]").forEach(function(c){if(c.value===q)c.checked=true});
 var M={name:"Please enter your name.",email:"Please enter a valid e-mail address.",message:"Please tell us a little about the project."};
 function chk(el){var e=document.getElementById("e-"+el.name),bad=!el.checkValidity();el.setAttribute("aria-invalid",bad);if(e)e.textContent=bad?M[el.name]:"";return !bad}
