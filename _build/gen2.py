@@ -14,6 +14,10 @@ GAMES=[
   short="A 3D puzzle platformer for grown-ups with gravity issues. Push crates, press switches and hop across floating islands through the ages of time.",
   shots=['shot1','shot2','shot3','shot4'],
   feats=['20 hand-built stages + tutorial','Travel through the eras: from Primordial Dawn to Neon Tomorrow','Push and grab crates, hit switches, team up with your own echo','Play as Pip, Mochi or Bolt, each with a power: glide, super jump, dash','Collect stars to unlock hats in the wardrobe','Adjustable difficulty and colour themes']),
+ dict(slug='pips-swarm', title="Pip's Swarm", tag='Survival arena', img='pips-swarm', ext='jpg', cg=CG+'pip%27s+swarm', soon=True,
+  short="Survive the weed swarm with Pip! Your weapons fire on their own, so glide-dash through danger, level up and combine weapons into powerful evolutions.",
+  shots=['shot1','shot2','shot3','shot4'],
+  feats=['6 arenas, each with its own weeds and its own boss','8 weapons and 9 items that combine into evolutions','Glide-dash through danger, then pick 1 of 3 powers on every level up','Easy, Normal and Hard, plus an Endless mode','Unlock Mochi, Bolt, Luna, Fern and Sunny and 12 permanent upgrades','Missions, a daily gift and progress saved to your CrazyGames account']),
  dict(slug='pips-run', title="Pip's Run", tag='Auto-runner', img='pips-run', cg=CG+'pip%27s+run',
   short="Run, jump and glide with Pip through 5 colourful worlds. Grab seeds to fill your Rush meter and smash through everything!",
   shots=['shot1','shot2','shot3','shot4'],
@@ -104,7 +108,7 @@ def art(g,p):
     return '<div class="ph"><span>☁️ 🏝️ ☁️</span></div>'
 def card(g,p=''):
     return f'''<article class="card"><a href="{p}games/{g["slug"]}.html">{art(g,p)}</a><div class="cb"><span class="pill">{g["tag"]}</span>
-<h3>{g["title"]}</h3><p>{g["short"]}</p><div class="btns"><a class="btn pop" href="{g["cg"]}" target="_blank" rel="noopener">Play free</a><a class="btn" href="{p}games/{g["slug"]}.html">More</a></div></div></article>'''
+<h3>{g["title"]}</h3><p>{g["short"]}</p><div class="btns">{'<span class="btn soon">Coming soon</span>' if g.get('soon') else f'<a class="btn pop" href="{g["cg"]}" target="_blank" rel="noopener">Play free</a>'}<a class="btn" href="{p}games/{g["slug"]}.html">More</a></div></div></article>'''
 cards=''.join(card(g) for g in GAMES)
 def gal(g):
     if not g.get('shots'): return ''
@@ -123,13 +127,13 @@ page('index.html','FABRUNE — Intelligent Business Automation',f'''
 <section class="cta"><h2>Have something that should run by itself?</h2><p>Tell us what eats your time. We'll tell you what can be automated.</p>
 <div class="btns center"><a class="btn pop big" href="contact.html#enquiry">Send an enquiry →</a><a class="btn big" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></div></section>
 ''','FABRUNE builds automations, AI tools, websites and games, including the Pip browser games. Make business move.')
-page('games.html','Games — Fabrune',f'<section><h1 class="pt">Fabrune Games</h1><p class="lead">Bright, addictive browser games starring Pip. Free to play on CrazyGames.</p><div class="grid">{cards}</div></section>','Fabrune Games: Pip\'s Run, Pip\'s Glide and Pip\'s Sky Islands.',og='games',alt='Fabrune Games: Pip\'s Sky Islands, Pip\'s Run and Pip\'s Glide.')
+page('games.html','Games — Fabrune',f'<section><h1 class="pt">Fabrune Games</h1><p class="lead">Bright, addictive browser games starring Pip. Free to play on CrazyGames.</p><div class="grid">{cards}</div></section>','Fabrune Games: Pip\'s Sky Islands, Pip\'s Swarm, Pip\'s Run and Pip\'s Glide.',og='games',alt='Fabrune Games: Pip\'s Sky Islands, Pip\'s Run and Pip\'s Glide.')
 for g in GAMES:
     feats=''.join(f'<li>{f}</li>' for f in g['feats'])
     others=''.join(card(o,'../') for o in GAMES if o is not g)
     page(f'games/{g["slug"]}.html',f'{g["title"]} — play free | Fabrune',f'''
 <section class="game"><div class="gart">{art(g,'../')}</div><div><span class="pill">{g["tag"]}</span><h1 class="pt">{g["title"]}</h1><p class="lead">{g["short"]}</p>
-<ul class="feats">{feats}</ul><div class="btns"><a class="btn pop big" href="{g["cg"]}" target="_blank" rel="noopener">▶ Play free on CrazyGames</a></div></div></section>
+<ul class="feats">{feats}</ul><div class="btns">{'<span class="btn big soon">Coming soon to CrazyGames</span>' if g.get('soon') else f'<a class="btn pop big" href="{g["cg"]}" target="_blank" rel="noopener">▶ Play free on CrazyGames</a>'}</div></div></section>
 {gal(g)}<section><h2>More Fabrune Games</h2><div class="grid">{others}</div></section>''',g['short'],1,og=g['slug'],alt=f'{g["title"]} cover art with Pip.')
 STEPS='''<ol class="steps"><li><b>Tell us the problem</b><span>Write a few lines about what you want done. No forms, no sales calls you did not ask for.</span></li>
 <li><b>Get a clear proposal</b><span>We come back with what we would build, how long it takes and what it costs.</span></li>
@@ -149,7 +153,7 @@ for v in SERVICES:
     fit=''.join(f'<li>{x}</li>' for x in v['fit'])
     if v['slug']=='game-development':
         case=f'''<section class="gband"><div class="ghead"><div><p class="eyebrow">Our work</p><h2>Fabrune Games</h2>
-<p>Our own studio has built and published three games on CrazyGames, each with levels, unlockable characters, upgrades and daily rewards. The same team and process is available for your project.</p></div>
+<p>Our own studio has built four games and published three of them on CrazyGames, each with levels, unlockable characters, upgrades and daily rewards. The same team and process is available for your project.</p></div>
 <a class="btn" href="../games.html">All games →</a></div><div class="grid">{''.join(card(g,'../') for g in GAMES)}</div></section>'''
     elif v['case']:
         case=f'<section class="tile case"><p class="eyebrow">Our work</p><h2>{v["case"][0]}</h2><p>{v["case"][1]}</p></section>'

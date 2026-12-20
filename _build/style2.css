@@ -142,3 +142,4 @@ a.tile.svc{display:flex;flex-direction:column;text-decoration:none;color:var(--i
 .pdocs b,.ptime b{font-size:17px}
 @media(max-width:600px){.ptable thead{display:none}.ptable table,.ptable tbody,.ptable tr,.ptable td{display:block}.ptable tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
 .ptable td{border:0;padding:0;white-space:normal}.ptable td[data-l]:before{content:attr(data-l)": ";color:var(--mute)}.ptable td:first-child{grid-column:1/-1;font-weight:600}.ptable .r{text-align:left}.ptable td:last-child:empty{display:none}}
+.btn.soon{border-style:dashed;cursor:default;opacity:.85}.btn.soon:hover{border-color:#3a404a;color:var(--ink)}.card .btn.soon:hover{border-color:#1d2350;color:#1d2350}
