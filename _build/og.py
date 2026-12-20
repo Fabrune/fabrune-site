@@ -48,8 +48,8 @@ for t in ['Automation & AI','Games','Web','Tech & consulting']:
 d.text((W-80,H-60),'fabrune.se/services',font=f('SemiBold',26),fill=LIME,anchor='rm')
 save(im,'services')
 # Per game: full-bleed cover + badge
-for slug,src in [('pips-sky-islands','pips-sky-islands-landscape.jpg'),('pips-run','pips-run-landscape.png'),('pips-glide','pips-glide-landscape.png'),('pips-swarm','pips-swarm-landscape.jpg')]:
+for slug,src in [('pips-sky-islands','pips-sky-islands-landscape.jpg'),('pips-run','pips-run-landscape.png'),('pips-glide','pips-glide-landscape.png'),('pips-swarm','pips-swarm-landscape.jpg'),('pips-kart-hills','pips-kart-hills-landscape.jpg')]:
     im=cover(f'{OUT}/img/{src}',(W,H),top=slug=='pips-sky-islands'); d=ImageDraw.Draw(im,'RGBA')
-    txt='Coming soon  ·  fabrune.se' if slug=='pips-swarm' else 'Play free  ·  fabrune.se'; fo=f('Bold',26); tw=d.textlength(txt,font=fo)
+    txt='Coming soon  ·  fabrune.se' if slug in ('pips-swarm','pips-kart-hills') else 'Play free  ·  fabrune.se'; fo=f('Bold',26); tw=d.textlength(txt,font=fo)
     d.rounded_rectangle([W-60-tw-40,H-100,W-60,H-44],28,fill=(13,15,19,225)); d.text((W-80,H-72),txt,font=fo,fill=LIME,anchor='rm')
     save(im,slug)
