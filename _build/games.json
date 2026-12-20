@@ -1,0 +1,110 @@
+[
+  {
+    "slug": "pips-sky-islands",
+    "title": "Pip's Sky Islands",
+    "tag": "3D puzzle platformer",
+    "status": "live",
+    "play_url": "https://www.crazygames.com/search?q=pip%27s+sky+islands",
+    "short": "A 3D puzzle platformer for grown-ups with gravity issues. Push crates, press switches and hop across floating islands through the ages of time.",
+    "features": [
+      "20 hand-built stages + tutorial",
+      "Travel through the eras: from Primordial Dawn to Neon Tomorrow",
+      "Push and grab crates, hit switches, team up with your own echo",
+      "Play as Pip, Mochi or Bolt, each with a power: glide, super jump, dash",
+      "Collect stars to unlock hats in the wardrobe",
+      "Adjustable difficulty and colour themes"
+    ],
+    "cover": "pips-sky-islands-landscape.jpg",
+    "og_crop": "top",
+    "shots": 4
+  },
+  {
+    "slug": "pips-run",
+    "title": "Pip's Run",
+    "tag": "Auto-runner",
+    "status": "live",
+    "play_url": "https://www.crazygames.com/search?q=pip%27s+run",
+    "short": "Run, jump and glide with Pip through 5 colourful worlds. Grab seeds to fill your Rush meter and smash through everything!",
+    "features": [
+      "5 worlds, 50 stages + endless mode",
+      "Tap to jump, double jump, hold to glide",
+      "Rush mode: fill the meter and become unstoppable",
+      "Unlock characters, shoes and upgrades",
+      "Daily gift and missions",
+      "Plays great on mobile"
+    ],
+    "cover": "pips-run-landscape.png",
+    "shots": 4
+  },
+  {
+    "slug": "pips-glide",
+    "title": "Pip's Glide",
+    "tag": "One-button flyer",
+    "status": "live",
+    "play_url": "https://www.crazygames.com/search?q=pip%27s+glide",
+    "short": "Glide with Pip across floating sky islands. Hold to rise, release to dive, and land to bank your seeds.",
+    "features": [
+      "5 worlds, 50 stages + endless mode",
+      "One-button controls: hold to rise",
+      "Three difficulty levels",
+      "Unlock characters, gliders and upgrades",
+      "Daily gift and missions",
+      "Progress saved to your CrazyGames account"
+    ],
+    "cover": "pips-glide-landscape.png",
+    "shots": 4
+  },
+  {
+    "slug": "pips-swarm",
+    "title": "Pip's Swarm",
+    "tag": "Survival arena",
+    "status": "soon",
+    "short": "Survive the weed swarm with Pip! Your weapons fire on their own, so glide-dash through danger, level up and combine weapons into powerful evolutions.",
+    "features": [
+      "6 arenas, each with its own weeds and its own boss",
+      "8 weapons and 9 items that combine into evolutions",
+      "Glide-dash through danger, then pick 1 of 3 powers on every level up",
+      "Easy, Normal and Hard, plus an Endless mode",
+      "Unlock Mochi, Bolt, Luna, Fern and Sunny and 12 permanent upgrades",
+      "Missions, a daily gift and progress saved to your CrazyGames account"
+    ],
+    "cover": "pips-swarm-landscape.jpg",
+    "shots": 4
+  },
+  {
+    "slug": "pips-garden-defense",
+    "title": "Pip's Garden Defense",
+    "tag": "Tower defense",
+    "status": "soon",
+    "short": "Hungry pests are marching to Pip's seed barn! Plant pea slingers, boom shrooms, bee hives and sun beams to stop them.",
+    "features": [
+      "5 worlds, 50 stages + the Endless Garden",
+      "7 garden towers, each with 3 levels: from Pea Slinger to Sun Beam",
+      "Wasps, armored beetles, digging moles, healing ladybugs and a Giant Caterpillar boss",
+      "6 heroes with their own power: Seed Storm, Bunny Stomp, Overclock and more",
+      "Permanent upgrades, flower-pot paints, missions and a daily gift",
+      "Easy, Normal or Hard, and up to 3x game speed"
+    ],
+    "cover": "pips-garden-defense-landscape.jpg",
+    "shots": 4,
+    "source": "/mnt/project-files/pips-garden-defense/dist/covers"
+  },
+  {
+    "slug": "pips-kart-hills",
+    "title": "Pip's Kart Hills",
+    "tag": "Hill-climb driver",
+    "status": "soon",
+    "short": "Drive Pip's kart over wild hills, flip through the air and grab the stars before your fuel runs out. Upgrade your ride and unlock 6 crazy vehicles!",
+    "features": [
+      "5 worlds, 50 stages: meadows, canyons, mushroom woods, icy peaks and the Moon",
+      "Endless Road, where the world changes every 800 metres",
+      "Flip in the air for bonus coins, grab fuel cans before the tank runs dry",
+      "6 vehicles to unlock, from Mochi's Bunny Buggy to Sunny's Sun Rocket",
+      "Upgrade engine, tyres, suspension, fuel tank, air control and coin magnet",
+      "Easy, Normal or Hard, missions and a growing daily gift"
+    ],
+    "cover": "pips-kart-hills-landscape.jpg",
+    "shots": 4,
+    "source": "/mnt/project-files/pips-kart-hills/dist/covers"
+  }
+]

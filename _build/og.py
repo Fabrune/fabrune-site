@@ -1,6 +1,10 @@
-# Builds 1200x630 Open Graph images into <OUT>/img/og/. Usage: python3 og.py <OUT>
+# Builds 1200x630 Open Graph images into <OUT>/img/og/ (site, games overview, services, one per game in games.json).
+# Usage: python3 og.py <OUT>  (run after gen2.py, which imports the game covers)
 import sys, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import games as _games
+GAMES=_games.load()
 OUT=sys.argv[1]; D=f'{OUT}/img/og'; os.makedirs(D,exist_ok=True)
 W,H=1200,630; LIME=(216,255,79); BG=(13,15,19); LINE=(35,39,46); INK=(238,240,243); MUTE=(154,161,171)
 F='/usr/share/fonts/opentype/inter/'
@@ -29,7 +33,7 @@ save(im,'fabrune')
 im,d=grid(); logo(d,80,60)
 d.text((80,150),'Fabrune Games',font=f('ExtraBold',64),fill=INK)
 d.text((82,232),'Free browser games starring Pip',font=f('Medium',30),fill=MUTE)
-covers=['pips-sky-islands-landscape.jpg','pips-run-landscape.png','pips-glide-landscape.png']
+covers=[g['cover'] for g in GAMES[:3]]
 cw,ch=330,186
 for i,c in enumerate(covers):
     x=80+i*(cw+25); y=330
@@ -48,8 +52,9 @@ for t in ['Automation & AI','Games','Web','Tech & consulting']:
 d.text((W-80,H-60),'fabrune.se/services',font=f('SemiBold',26),fill=LIME,anchor='rm')
 save(im,'services')
 # Per game: full-bleed cover + badge
-for slug,src in [('pips-sky-islands','pips-sky-islands-landscape.jpg'),('pips-run','pips-run-landscape.png'),('pips-glide','pips-glide-landscape.png'),('pips-swarm','pips-swarm-landscape.jpg')]:
-    im=cover(f'{OUT}/img/{src}',(W,H),top=slug=='pips-sky-islands'); d=ImageDraw.Draw(im,'RGBA')
-    txt='Coming soon  ·  fabrune.se' if slug=='pips-swarm' else 'Play free  ·  fabrune.se'; fo=f('Bold',26); tw=d.textlength(txt,font=fo)
+for g in GAMES:
+    slug=g['slug']
+    im=cover(f'{OUT}/img/{g["cover"]}',(W,H),top=g.get('og_crop')=='top'); d=ImageDraw.Draw(im,'RGBA')
+    txt='Coming soon  ·  fabrune.se' if g['soon'] else 'Play free  ·  fabrune.se'; fo=f('Bold',26); tw=d.textlength(txt,font=fo)
     d.rounded_rectangle([W-60-tw-40,H-100,W-60,H-44],28,fill=(13,15,19,225)); d.text((W-80,H-72),txt,font=fo,fill=LIME,anchor='rm')
     save(im,slug)
