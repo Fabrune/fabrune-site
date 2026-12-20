@@ -18,6 +18,10 @@ GAMES=[
   short="Survive the weed swarm with Pip! Your weapons fire on their own, so glide-dash through danger, level up and combine weapons into powerful evolutions.",
   shots=['shot1','shot2','shot3','shot4'],
   feats=['6 arenas, each with its own weeds and its own boss','8 weapons and 9 items that combine into evolutions','Glide-dash through danger, then pick 1 of 3 powers on every level up','Easy, Normal and Hard, plus an Endless mode','Unlock Mochi, Bolt, Luna, Fern and Sunny and 12 permanent upgrades','Missions, a daily gift and progress saved to your CrazyGames account']),
+ dict(slug='pips-kart-hills', title="Pip's Kart Hills", tag='Physics driving', img='pips-kart-hills', ext='jpg', cg=CG+'pip%27s+kart+hills', soon=True,
+  short="Drive Pip's kart over wild hills, flip through the air and grab the stars before your fuel runs out. Upgrade your ride and unlock 6 crazy vehicles!",
+  shots=['shot1','shot2','shot3','shot4'],
+  feats=['50 stages in 5 worlds: meadows, canyons, mushroom woods, icy peaks and the Moon','3 stars in every stage, the best ones floating high above the ramps','Tilt in the air, land on your wheels and do flips for bonus coins','6 vehicles to unlock, from the Go-Kart to the Sun Rocket, plus 7 paint jobs','Upgrade engine, tyres, suspension, fuel tank, air control and coin magnet','Endless Road, Easy/Normal/Hard, missions and a daily gift']),
  dict(slug='pips-run', title="Pip's Run", tag='Auto-runner', img='pips-run', cg=CG+'pip%27s+run',
   short="Run, jump and glide with Pip through 5 colourful worlds. Grab seeds to fill your Rush meter and smash through everything!",
   shots=['shot1','shot2','shot3','shot4'],
@@ -127,7 +131,7 @@ page('index.html','FABRUNE — Intelligent Business Automation',f'''
 <section class="cta"><h2>Have something that should run by itself?</h2><p>Tell us what eats your time. We'll tell you what can be automated.</p>
 <div class="btns center"><a class="btn pop big" href="contact.html#enquiry">Send an enquiry →</a><a class="btn big" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></div></section>
 ''','FABRUNE builds automations, AI tools, websites and games, including the Pip browser games. Make business move.')
-page('games.html','Games — Fabrune',f'<section><h1 class="pt">Fabrune Games</h1><p class="lead">Bright, addictive browser games starring Pip. Free to play on CrazyGames.</p><div class="grid">{cards}</div></section>','Fabrune Games: Pip\'s Sky Islands, Pip\'s Swarm, Pip\'s Run and Pip\'s Glide.',og='games',alt='Fabrune Games: Pip\'s Sky Islands, Pip\'s Run and Pip\'s Glide.')
+page('games.html','Games — Fabrune',f'<section><h1 class="pt">Fabrune Games</h1><p class="lead">Bright, addictive browser games starring Pip. Free to play on CrazyGames.</p><div class="grid">{cards}</div></section>','Fabrune Games: Pip\'s Sky Islands, Pip\'s Swarm, Pip\'s Kart Hills, Pip\'s Run and Pip\'s Glide.',og='games',alt='Fabrune Games: Pip\'s Sky Islands, Pip\'s Run and Pip\'s Glide.')
 for g in GAMES:
     feats=''.join(f'<li>{f}</li>' for f in g['feats'])
     others=''.join(card(o,'../') for o in GAMES if o is not g)
@@ -153,7 +157,7 @@ for v in SERVICES:
     fit=''.join(f'<li>{x}</li>' for x in v['fit'])
     if v['slug']=='game-development':
         case=f'''<section class="gband"><div class="ghead"><div><p class="eyebrow">Our work</p><h2>Fabrune Games</h2>
-<p>Our own studio has built four games and published three of them on CrazyGames, each with levels, unlockable characters, upgrades and daily rewards. The same team and process is available for your project.</p></div>
+<p>Our own studio has built five games and published three of them on CrazyGames, each with levels, unlockable characters, upgrades and daily rewards. The same team and process is available for your project.</p></div>
 <a class="btn" href="../games.html">All games →</a></div><div class="grid">{''.join(card(g,'../') for g in GAMES)}</div></section>'''
     elif v['case']:
         case=f'<section class="tile case"><p class="eyebrow">Our work</p><h2>{v["case"][0]}</h2><p>{v["case"][1]}</p></section>'
