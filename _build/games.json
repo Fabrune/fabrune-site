@@ -27,32 +27,6 @@
     "play_url": "https://www.crazygames.com/search?q=pip%27s+sky+islands"
   },
   {
-    "slug": "pips-run",
-    "title": "Pip's Run",
-    "tag": "Auto-runner",
-    "status": "live",
-    "short": "Run, jump and glide with Pip through 5 colourful worlds. Grab seeds to fill your Rush meter and smash through everything!",
-    "features": [
-      "5 worlds, 50 stages + endless mode",
-      "Tap to jump, double jump, hold to glide",
-      "Rush mode: fill the meter and become unstoppable",
-      "Unlock characters, shoes and upgrades",
-      "Daily gift and missions",
-      "Plays great on mobile"
-    ],
-    "cover": "pips-run-landscape.png",
-    "shots": 4,
-    "genre": "Auto-runner",
-    "controls": [
-      "Click, Space or Up arrow: jump",
-      "Press again in the air: double jump",
-      "Hold: jump higher and glide",
-      "Mobile: tap to jump, hold to glide"
-    ],
-    "orientation": "Landscape",
-    "play_url": "https://www.crazygames.com/search?q=pip%27s+run"
-  },
-  {
     "slug": "pips-glide",
     "title": "Pip's Glide",
     "tag": "One-button flyer",
@@ -78,18 +52,44 @@
     "play_url": "https://www.crazygames.com/search?q=pip%27s+glide"
   },
   {
+    "slug": "pips-run",
+    "title": "Pip's Run",
+    "tag": "Auto-runner",
+    "status": "soon",
+    "short": "Run, jump and glide with Pip through 70 stages! Fill the Rush meter to smash through everything, ride ziplines and outrun Grumble the monster.",
+    "features": [
+      "7 worlds, 70 stages + Endless, from crumbling bridges in Sunset Canyon to geysers and meteors in Ember Volcano",
+      "Tap to jump, double jump, hold to glide",
+      "Rush: fill the meter with seeds and smash through everything",
+      "Outrun Grumble, the grumpy monster that wakes up at the end of every world",
+      "8 friends with their own talents, like Mochi's triple jump, plus shoes and upgrades",
+      "Daily stage with a new twist every day, medals, missions, a free gift chest and Easy, Normal or Hard"
+    ],
+    "cover": "pips-run-landscape.jpg",
+    "shots": 4,
+    "genre": "Auto-runner",
+    "controls": [
+      "Click, tap or Space: jump",
+      "Press again in the air: double jump",
+      "Hold: jump higher and glide",
+      "P: pause, M: mute"
+    ],
+    "orientation": "Landscape and portrait",
+    "source": "/mnt/project-files/uppladdning-crazygames/run"
+  },
+  {
     "slug": "pips-swarm",
     "title": "Pip's Swarm",
     "tag": "Survival arena",
     "status": "soon",
-    "short": "Survive the weed swarm with Pip! Your weapons fire on their own, so glide-dash through danger, level up and combine weapons into powerful evolutions.",
+    "short": "Survive the weed swarm with Pip! Your weapons fire on their own, so dash through danger, level up and combine 11 weapons into powerful evolutions.",
     "features": [
-      "6 arenas, each with its own weeds and its own boss",
-      "8 weapons and 9 items that combine into evolutions",
-      "Glide-dash through danger, then pick 1 of 3 powers on every level up",
-      "Easy, Normal and Hard, plus an Endless mode",
-      "Unlock Mochi, Bolt, Luna, Fern and Sunny and 12 permanent upgrades",
-      "Missions, a daily gift and progress saved to your CrazyGames account"
+      "8 arenas, from Meadow to Candy Kingdom and Ember Volcano, each with its own weeds and its own boss",
+      "11 weapons and 11 items that combine into powerful evolutions",
+      "Glide-dash through danger, then pick a new power on every level up",
+      "Smash flower pots, open treasure chests and chase the golden weed, or see how long you last in Endless",
+      "8 characters who all start with a different weapon, and 12 permanent upgrades",
+      "Daily run with a new twist every day, medals, missions, a free gift chest and Easy, Normal or Hard"
     ],
     "cover": "pips-swarm-landscape.jpg",
     "shots": 4,
@@ -101,25 +101,26 @@
       "Weapons fire on their own",
       "1/2/3 or click: pick an upgrade, R: reroll"
     ],
-    "orientation": "Landscape"
+    "orientation": "Landscape",
+    "source": "/mnt/project-files/uppladdning-crazygames/swarm"
   },
   {
     "slug": "pips-garden-defense",
     "title": "Pip's Garden Defense",
     "tag": "Tower defense",
     "status": "soon",
-    "short": "Hungry pests are marching to Pip's seed barn! Plant pea slingers, boom shrooms, bee hives and sun beams to stop them.",
+    "short": "Hungry pests are marching to Pip's seed barn! Plant 9 kinds of garden towers, upgrade them to Master level and beat 7 giant bosses in 70 stages.",
     "features": [
-      "5 worlds, 50 stages + the Endless Garden",
-      "7 garden towers, each with 3 levels: from Pea Slinger to Sun Beam",
-      "Wasps, armored beetles, digging moles, healing ladybugs and a Giant Caterpillar boss",
-      "6 heroes with their own power: Seed Storm, Bunny Stomp, Overclock and more",
-      "Permanent upgrades, flower-pot paints, missions and a daily gift",
-      "Easy, Normal or Hard, and up to 3x game speed"
+      "7 worlds, 70 stages + the Endless Garden",
+      "9 garden towers, from Pea Slinger to Sun Beam, Glide Fan and Pumpkin Roller, each with a special power at Master level",
+      "7 giant bosses with their own tricks: the Hornet Queen calls for help, the Frost Worm freezes your towers",
+      "8 heroes with powers like Seed Storm, Bunny Stomp and Meteor Shower",
+      "Permanent upgrades, flower-pot paints and up to 3x game speed",
+      "Daily stage with a new twist every day, medals, missions, a free gift chest and Easy, Normal or Hard"
     ],
     "cover": "pips-garden-defense-landscape.jpg",
     "shots": 4,
-    "source": "/mnt/project-files/pips-garden-defense/dist/covers",
+    "source": "/mnt/project-files/uppladdning-crazygames/garden-defense",
     "genre": "Tower defense",
     "controls": [
       "Click or tap a grass tile: plant a tower",
@@ -136,24 +137,25 @@
     "title": "Pip's Kart Hills",
     "tag": "Hill-climb driver",
     "status": "soon",
-    "short": "Drive Pip's kart over wild hills, flip through the air and grab the stars before your fuel runs out. Upgrade your ride and unlock 6 crazy vehicles!",
+    "short": "Drive Pip's kart over wild hills, flip through the air, fire the nitro and grab the stars before your fuel runs out. 70 stages and 8 crazy vehicles!",
     "features": [
-      "5 worlds, 50 stages: meadows, canyons, mushroom woods, icy peaks and the Moon",
-      "Endless Road, where the world changes every 800 metres",
-      "Flip in the air for bonus coins, grab fuel cans before the tank runs dry",
-      "6 vehicles to unlock, from Mochi's Bunny Buggy to Sunny's Sun Rocket",
+      "7 worlds, 70 stages: meadows, canyons, mushroom woods, icy peaks, candy hills, a volcano and the Moon",
+      "Endless Road, where the world changes as you drive",
+      "Flips, perfect landings and smashed crates fill your nitro",
+      "8 vehicles to unlock, from Mochi's Bunny Buggy to Nova's Star Cruiser",
       "Upgrade engine, tyres, suspension, fuel tank, air control and coin magnet",
-      "Easy, Normal or Hard, missions and a growing daily gift"
+      "Daily stage with a new twist every day, medals, missions, a free gift chest and Easy, Normal or Hard"
     ],
     "cover": "pips-kart-hills-landscape.jpg",
     "shots": 4,
-    "source": "/mnt/project-files/pips-kart-hills/dist/covers",
+    "source": "/mnt/project-files/uppladdning-crazygames/kart-hills",
     "genre": "Physics driving (hill climb)",
     "controls": [
       "Right arrow / D: gas",
       "Left arrow / A: brake and reverse",
+      "Space or Shift: nitro",
       "In the air: gas tilts back, brake tilts forward",
-      "Mobile: hold the right side for gas, the left side for brake"
+      "Mobile: hold the GAS, BRAKE and NITRO buttons"
     ],
     "orientation": "Landscape"
   },
@@ -162,18 +164,18 @@
     "title": "Pip's Garden Merge",
     "tag": "Merge puzzle",
     "status": "soon",
-    "short": "Merge two seeds into a sprout, two sprouts into a flower, all the way up to magic trees! Clear weeds, fill the Garden Book and grow a Home Garden that earns gold while you're away.",
+    "short": "Merge two seeds into a sprout, two sprouts into a flower, all the way up to magic trees! 70 stages, 56 plants to discover and a Home Garden that earns gold while you're away.",
     "features": [
-      "5 gardens, 50 stages: Meadow, Orchard, Mushroom Woods, Frost and the Moon",
-      "40 plants to discover in the Garden Book, from daisies to the Cosmic Tree",
+      "7 gardens, 70 stages, from Meadow Garden to the Candy Garden and the glowing Ember Garden",
+      "56 plants to discover in the Garden Book, from strawberries to the Cosmic Tree and the Phoenix Tree",
       "Pull weeds, break rocks, thaw frozen plants and stop the spreading ivy",
-      "6 gardeners with their own perk: Bolt even merges for you",
       "A Home Garden that keeps earning gold while you're away",
-      "Easy, Normal or Hard, upgrades, garden beds, missions and a daily gift"
+      "8 gardeners with their own perks, permanent upgrades and new garden beds",
+      "Daily stage with a new twist every day, medals, missions, a free gift chest and Easy, Normal or Hard"
     ],
     "cover": "pips-garden-merge-landscape.jpg",
     "shots": 4,
-    "source": "/mnt/project-files/pips-garden-merge/dist/covers",
+    "source": "/mnt/project-files/uppladdning-crazygames/garden-merge",
     "genre": "Merge puzzle",
     "controls": [
       "Drag a plant onto a matching plant: merge them into the next plant",
@@ -189,22 +191,22 @@
     "title": "Pip's Powder Dash",
     "tag": "3D sledding",
     "status": "soon",
-    "short": "Sled down deep, fluffy snow in 3D! Steer Pip past tractors, snowy trees and snowmen, fly off ramps, grab coins and stars, and unlock new friends and sleds.",
+    "short": "Sled down deep, fluffy snow in 3D! Dodge tractors and snowmen, do flips off the ramps and fill the Powder Rush to smash through everything. 70 stages, 9 sleds.",
     "features": [
-      "5 cozy winter worlds, 50 stages: Frosty Farm, Pine Woods, Frozen Lake, Cozy Village and Aurora Peaks",
-      "Carve your own trail through deep powder, with real ploughed furrows in the snow",
-      "Fly off candy-striped ramps, spin for bonus coins and find 3 hidden stars on every stage",
-      "Endless Hill, where the world changes as you ride",
-      "6 friends and 6 sleds to unlock, from a wooden sled to a banana boat",
-      "Upgrades, missions, a growing daily gift and Easy, Normal or Hard"
+      "7 winter worlds, 70 stages, from Frosty Farm and Frozen Lake to the Candy Slopes and Ember Peaks",
+      "Carve your own trail through deep powder",
+      "Near misses and flips fill the Powder Rush, which smashes through everything",
+      "3 stars on every stage, plus an Endless Hill",
+      "8 friends with their own talents and 9 sleds, from the wooden classic to a rubber duck, a giant donut and a rocket",
+      "Daily stage with a new twist every day, medals, missions, a free gift chest and Easy, Normal or Hard"
     ],
     "cover": "pips-powder-dash-landscape.jpg",
     "shots": 4,
-    "source": "/mnt/project-files/pips-powder-dash/dist/covers",
+    "source": "/mnt/project-files/uppladdning-crazygames/powder-dash",
     "genre": "3D sledding / arcade",
     "controls": [
       "Left / Right arrow or A / D: steer",
-      "Space / Up arrow / W: jump (Pip: hold to glide)",
+      "Space / Up arrow / W: jump, press again in a ramp jump to flip (Pip: hold to glide)",
       "Mobile: drag left and right to steer, tap to jump"
     ],
     "orientation": "Landscape and portrait"
