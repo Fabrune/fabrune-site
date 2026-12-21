@@ -106,5 +106,23 @@
     "cover": "pips-kart-hills-landscape.jpg",
     "shots": 4,
     "source": "/mnt/project-files/pips-kart-hills/dist/covers"
+  },
+  {
+    "slug": "pips-garden-merge",
+    "title": "Pip's Garden Merge",
+    "tag": "Merge puzzle",
+    "status": "soon",
+    "short": "Merge two seeds into a sprout, two sprouts into a flower, all the way up to magic trees! Clear weeds, fill the Garden Book and grow a Home Garden that earns gold while you're away.",
+    "features": [
+      "5 gardens, 50 stages: Meadow, Orchard, Mushroom Woods, Frost and the Moon",
+      "40 plants to discover in the Garden Book, from daisies to the Cosmic Tree",
+      "Pull weeds, break rocks, thaw frozen plants and stop the spreading ivy",
+      "6 gardeners with their own perk: Bolt even merges for you",
+      "A Home Garden that keeps earning gold while you're away",
+      "Easy, Normal or Hard, upgrades, garden beds, missions and a daily gift"
+    ],
+    "cover": "pips-garden-merge-landscape.jpg",
+    "shots": 4,
+    "source": "/mnt/project-files/pips-garden-merge/dist/covers"
   }
 ]
