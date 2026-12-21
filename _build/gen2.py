@@ -17,6 +17,8 @@ def names(gs):
     t=[g['title'] for g in gs]
     return t[0] if len(t)<2 else ', '.join(t[:-1])+' and '+t[-1]
 LIVE=[g for g in GAMES if not g['soon']]
+# Texts about where to play follow the statuses in games.json: nothing says "out now" until a game is live.
+PLAY='Free to play on CrazyGames.' if LIVE else 'Free to play, coming soon to CrazyGames.'
 SERVICES=[
  dict(slug='automation-ai', name='Automation & AI', tagline='Workflows, AI assistants', icon='⚙', short='Workflows and AI assistants that take the repetitive work off your plate.',
   title='Automation & AI', eyebrow='Services / Automation & AI',
@@ -31,7 +33,7 @@ SERVICES=[
   case=('How we use it ourselves','Fabrune runs on its own automation. Our games, this website and our release material are planned, built and packaged with AI-driven workflows and scheduled jobs that do work every day without being asked.')),
  dict(slug='game-development', name='Game development', tagline='Browser & mobile games', icon='🎮', short='Browser and mobile games, from idea to published release.',
   title='Game development', eyebrow='Services / Game development',
-  lead='We design, build and publish games that run in the browser and on phones. Our own studio, Fabrune Games, ships them to CrazyGames, so we know the whole road from idea to release.',
+  lead='We design, build and publish games that run in the browser and on phones. Our own studio, Fabrune Games, '+('ships them to' if LIVE else 'builds and packages them for')+' CrazyGames, so we know the whole road from idea to release.',
   what=[('Browser games','HTML5 games that load fast and run on desktop and mobile without an install.'),
         ('Branded and campaign games','A short, fun game for your brand, campaign or event that people actually want to play and share.'),
         ('Prototypes','A playable version of your idea in days, so you can test it before you invest more.'),
@@ -106,8 +108,8 @@ def PRESS_PAGE():
     sz=_press.build(OUT,GAMES,SITE)
     chips=''.join(f'<a href="#{g["slug"]}">{g["title"]}</a>' for g in GAMES)
     facts=[('Studio','Fabrune Games, the game studio of FABRUNE'),('Based in','Northern Sweden'),('Founded','2026'),
-           ('Games',f'{num(len(GAMES)).capitalize()} Pip games, {num(len(LIVE))} out now'),('Platform','Web browser (HTML5), desktop and mobile'),
-           ('Published on','<a href="https://www.crazygames.com" target="_blank" rel="noopener">CrazyGames</a>'),('Price','Free to play'),('Language','English'),
+           ('Games',f'{num(len(GAMES)).capitalize()} Pip games, '+(f'{num(len(LIVE))} out now' if LIVE else 'coming soon')),('Platform','Web browser (HTML5), desktop and mobile'),
+           ('Published on' if LIVE else 'Coming to','<a href="https://www.crazygames.com" target="_blank" rel="noopener">CrazyGames</a>'),('Price','Free to play'),('Language','English'),
            ('Press contact','<a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a>'),('Website','<a href="https://fabrune.se/games.html">fabrune.se/games</a>')]
     dl=lambda rows:'<dl class="facts">'+''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a,b in rows)+'</dl>'
     sheets=''
@@ -126,7 +128,7 @@ def PRESS_PAGE():
 <p class="lead">Everything you need to write about, review or stream our games: fact sheets, covers, screenshots and logos. Free to use for coverage of our games.</p>
 <div class="btns"><a class="btn pop big" href="press/fabrune-games-logos.zip" download>↓ Studio logos (zip, {mb(sz["logos"])})</a><a class="btn big" href="mailto:jesper@fabrune.se?subject={quote('Press: Fabrune Games')}">Contact press</a></div></section>
 <section class="split pstudio"><div><h2>About the studio</h2>
-<p>Fabrune Games is the in-house game studio of FABRUNE, a small company from the north of Sweden working with AI, automation and the web. We make bright, friendly and addictive browser games that start in seconds, run on any phone or computer and are free to play on CrazyGames.</p>
+<p>Fabrune Games is the in-house game studio of FABRUNE, a small company from the north of Sweden working with AI, automation and the web. We make bright, friendly and addictive browser games that start in seconds, run on any phone or computer and are free to play{' on CrazyGames' if LIVE else '. They are coming soon to CrazyGames'}.</p>
 <p>Every game is built with the same fast, AI-driven workflow we use for client projects. That lets a very small team ship full games with many stages, unlockable characters, upgrades, missions and daily rewards.</p>
 <h3>Meet Pip</h3><p>All our games star <b>Pip</b>, a small adventurer in a red cap with a brown backpack whose power is to glide. Pip is joined by friends you unlock as you play: <b>Mochi</b> (super jump), <b>Bolt</b> the robot (dash and speed), <b>Luna</b>, <b>Fern</b>, <b>Sunny</b>, <b>Coco</b> the bear and <b>Nova</b> the astronaut.</p></div>
 <div class="tile"><h2>Studio facts</h2>{dl(facts)}</div></section>
@@ -153,13 +155,13 @@ page('index.html','FABRUNE — Intelligent Business Automation',f'''
 <section class="cta"><h2>Have something that should run by itself?</h2><p>Tell us what eats your time. We'll tell you what can be automated.</p>
 <div class="btns center"><a class="btn pop big" href="contact.html#enquiry">Send an enquiry →</a><a class="btn big" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></div></section>
 ''','FABRUNE builds automations, AI tools, websites and games, including the Pip browser games. Make business move.')
-page('games.html','Games — Fabrune',f'''<section><h1 class="pt">Fabrune Games</h1><p class="lead">Bright, addictive browser games starring Pip. Free to play on CrazyGames.</p><div class="grid">{cards}</div></section>
+page('games.html','Games — Fabrune',f'''<section><h1 class="pt">Fabrune Games</h1><p class="lead">Bright, addictive browser games starring Pip. {PLAY}</p><div class="grid">{cards}</div></section>
 <section class="tile pband"><div><p class="eyebrow">Press and creators</p><h2>Writing about our games or making a video?</h2><p>Fact sheets, covers, screenshots and logos for every game, ready to download.</p></div>
 <div class="btns"><a class="btn pop" href="press.html">Press kit →</a><a class="btn" href="{NEWS}">Get news about new games</a></div></section>''',f'Fabrune Games: {names(GAMES)}.',og='games',alt=f'Fabrune Games: {names(GAMES[:3])}.')
 for g in GAMES:
     feats=''.join(f'<li>{f}</li>' for f in g['features'])
     others=''.join(card(o,'../') for o in GAMES if o is not g)
-    page(f'games/{g["slug"]}.html',f'{g["title"]} — play free | Fabrune',f'''
+    page(f'games/{g["slug"]}.html',f'{g["title"]} — {"coming soon" if g["soon"] else "play free"} | Fabrune',f'''
 <section class="game"><div class="gart">{art(g,'../')}</div><div><span class="pill">{g["tag"]}</span><h1 class="pt">{g["title"]}</h1><p class="lead">{g["short"]}</p>
 <ul class="feats">{feats}</ul><div class="btns">{'<span class="btn big soon">Coming soon to CrazyGames</span>' if g.get('soon') else f'<a class="btn pop big" href="{g["play_url"]}" target="_blank" rel="noopener">▶ Play free on CrazyGames</a>'}</div></div></section>
 {gal(g)}<section><h2>More Fabrune Games</h2><div class="grid">{others}</div></section>''',g['short'],1,og=g['slug'],alt=f'{g["title"]} cover art with Pip.')
@@ -181,7 +183,7 @@ for v in SERVICES:
     fit=''.join(f'<li>{x}</li>' for x in v['fit'])
     if v['slug']=='game-development':
         case=f'''<section class="gband"><div class="ghead"><div><p class="eyebrow">Our work</p><h2>Fabrune Games</h2>
-<p>Our own studio has built {num(len(GAMES))} games and published {num(len(LIVE))} of them on CrazyGames, each with levels, unlockable characters, upgrades and daily rewards. The same team and process is available for your project.</p></div>
+<p>Our own studio has built {num(len(GAMES))} games{f' and published {num(len(LIVE))} of them on CrazyGames' if LIVE else ' that are on their way to CrazyGames'}, each with levels, unlockable characters, upgrades and daily rewards. The same team and process is available for your project.</p></div>
 <a class="btn" href="../games.html">All games →</a></div><div class="grid">{''.join(card(g,'../') for g in GAMES)}</div></section>'''
     elif v['case']:
         case=f'<section class="tile case"><p class="eyebrow">Our work</p><h2>{v["case"][0]}</h2><p>{v["case"][1]}</p></section>'
@@ -200,7 +202,7 @@ for v in SERVICES:
 page('about.html','About — FABRUNE','''<section class="txt"><h1 class="pt">About FABRUNE</h1>
 <p class="lead">FABRUNE is a small Swedish company working at the intersection of AI, automation and growth, founded in 2026 in the north of Sweden.</p>
 <p>We believe most businesses spend too much time on work a machine could do. We build the tools, workflows and products that take that work away: <a href="services/automation-ai.html">automation and AI</a>, <a href="services/game-development.html">games</a>, <a href="services/web-development.html">websites</a> and <a href="services/tech-consulting.html">the tech in between</a>.</p>
-<h2>Fabrune Games</h2><p>Fabrune Games is our in-house studio. We make bright, friendly browser games starring Pip, published on <a href="https://www.crazygames.com" target="_blank" rel="noopener">CrazyGames</a>. Every game is built with the same fast, AI-driven process we use for client work.</p>
+<h2>Fabrune Games</h2><p>Fabrune Games is our in-house studio. We make bright, friendly browser games starring Pip, '''+('published on' if LIVE else 'coming soon to')+''' <a href="https://www.crazygames.com" target="_blank" rel="noopener">CrazyGames</a>. Every game is built with the same fast, AI-driven process we use for client work.</p>
 <h2>How we work</h2><ul><li><b>Ship fast.</b> Something working in days, not months.</li><li><b>Measure.</b> Improve with real numbers, not guesses.</li><li><b>Keep it simple.</b> Tools people actually use.</li></ul></section>''','About FABRUNE: AI, automation and growth from the north of Sweden.')
 # Enquiry form. FORM_ENDPOINT = URL of the fabrune-enquiry Cloudflare Worker (worker/), which mails Jesper and sends
 # the customer an automatic welcome e-mail with prices. Empty = the form opens a pre-filled e-mail instead.
