@@ -19,3 +19,10 @@ optional `source`: the `dist/covers/` folder from `package-crazygames.js`. With 
 images are imported automatically (`img/<cover>` and `img/<slug>-shot1.jpg`...). The order of the
 rows is the order on the site. When a game goes live on CrazyGames, change `status` to `live` and
 set `play_url`.
+
+## Press kit
+
+`press.html` is built from the same `games.json` (fields `genre`, `controls`, `orientation` feed the fact
+sheets). `_build/presskit.py` (run by `gen2.py`) packs `press/<slug>-press-kit.zip` (fact sheet, covers,
+screenshots, logos) from the game's covers folder in the project files, and `press/fabrune-games-logos.zip`.
+Zips are only rewritten when their content changes. Studio logos live in `img/press/`.

@@ -4,7 +4,6 @@
     "title": "Pip's Sky Islands",
     "tag": "3D puzzle platformer",
     "status": "live",
-    "play_url": "https://www.crazygames.com/search?q=pip%27s+sky+islands",
     "short": "A 3D puzzle platformer for grown-ups with gravity issues. Push crates, press switches and hop across floating islands through the ages of time.",
     "features": [
       "20 hand-built stages + tutorial",
@@ -16,14 +15,22 @@
     ],
     "cover": "pips-sky-islands-landscape.jpg",
     "og_crop": "top",
-    "shots": 4
+    "shots": 4,
+    "genre": "Puzzle platformer (3D)",
+    "controls": [
+      "WASD or arrow keys: move, Space: jump, Shift: run",
+      "Q / E or drag: turn the camera",
+      "F: grab a crate, C: call your echo, R: restart",
+      "Mobile: on-screen stick and buttons"
+    ],
+    "orientation": "Landscape",
+    "play_url": "https://www.crazygames.com/search?q=pip%27s+sky+islands"
   },
   {
     "slug": "pips-run",
     "title": "Pip's Run",
     "tag": "Auto-runner",
     "status": "live",
-    "play_url": "https://www.crazygames.com/search?q=pip%27s+run",
     "short": "Run, jump and glide with Pip through 5 colourful worlds. Grab seeds to fill your Rush meter and smash through everything!",
     "features": [
       "5 worlds, 50 stages + endless mode",
@@ -34,14 +41,22 @@
       "Plays great on mobile"
     ],
     "cover": "pips-run-landscape.png",
-    "shots": 4
+    "shots": 4,
+    "genre": "Auto-runner",
+    "controls": [
+      "Click, Space or Up arrow: jump",
+      "Press again in the air: double jump",
+      "Hold: jump higher and glide",
+      "Mobile: tap to jump, hold to glide"
+    ],
+    "orientation": "Landscape",
+    "play_url": "https://www.crazygames.com/search?q=pip%27s+run"
   },
   {
     "slug": "pips-glide",
     "title": "Pip's Glide",
     "tag": "One-button flyer",
     "status": "live",
-    "play_url": "https://www.crazygames.com/search?q=pip%27s+glide",
     "short": "Glide with Pip across floating sky islands. Hold to rise, release to dive, and land to bank your seeds.",
     "features": [
       "5 worlds, 50 stages + endless mode",
@@ -52,7 +67,15 @@
       "Progress saved to your CrazyGames account"
     ],
     "cover": "pips-glide-landscape.png",
-    "shots": 4
+    "shots": 4,
+    "genre": "One-button flyer",
+    "controls": [
+      "Hold mouse button, Space or Up arrow: fly up",
+      "Release: glide and dive down",
+      "Mobile: touch and hold to fly up"
+    ],
+    "orientation": "Landscape",
+    "play_url": "https://www.crazygames.com/search?q=pip%27s+glide"
   },
   {
     "slug": "pips-swarm",
@@ -69,7 +92,16 @@
       "Missions, a daily gift and progress saved to your CrazyGames account"
     ],
     "cover": "pips-swarm-landscape.jpg",
-    "shots": 4
+    "shots": 4,
+    "genre": "Survival arena (survivor-like)",
+    "controls": [
+      "WASD or arrow keys: move",
+      "Space or Shift: glide-dash",
+      "Mobile: drag anywhere to move, tap Glide to dash",
+      "Weapons fire on their own",
+      "1/2/3 or click: pick an upgrade, R: reroll"
+    ],
+    "orientation": "Landscape"
   },
   {
     "slug": "pips-garden-defense",
@@ -87,7 +119,17 @@
     ],
     "cover": "pips-garden-defense-landscape.jpg",
     "shots": 4,
-    "source": "/mnt/project-files/pips-garden-defense/dist/covers"
+    "source": "/mnt/project-files/pips-garden-defense/dist/covers",
+    "genre": "Tower defense",
+    "controls": [
+      "Click or tap a grass tile: plant a tower",
+      "Click or tap a tower: upgrade or sell it",
+      "1-7: pick a tower when a tile is selected, U: upgrade, X: sell",
+      "Space: send the next wave (early = bonus seeds)",
+      "F: game speed 1x / 2x / 3x",
+      "Q: hero power"
+    ],
+    "orientation": "Landscape"
   },
   {
     "slug": "pips-kart-hills",
@@ -105,7 +147,15 @@
     ],
     "cover": "pips-kart-hills-landscape.jpg",
     "shots": 4,
-    "source": "/mnt/project-files/pips-kart-hills/dist/covers"
+    "source": "/mnt/project-files/pips-kart-hills/dist/covers",
+    "genre": "Physics driving (hill climb)",
+    "controls": [
+      "Right arrow / D: gas",
+      "Left arrow / A: brake and reverse",
+      "In the air: gas tilts back, brake tilts forward",
+      "Mobile: hold the right side for gas, the left side for brake"
+    ],
+    "orientation": "Landscape"
   },
   {
     "slug": "pips-garden-merge",
@@ -123,6 +173,40 @@
     ],
     "cover": "pips-garden-merge-landscape.jpg",
     "shots": 4,
-    "source": "/mnt/project-files/pips-garden-merge/dist/covers"
+    "source": "/mnt/project-files/pips-garden-merge/dist/covers",
+    "genre": "Merge puzzle",
+    "controls": [
+      "Drag a plant onto a matching plant: merge them into the next plant",
+      "Or tap a plant, then tap a matching one",
+      "Tap the seed bag (or Space): plant a new seed",
+      "Watering can (W): make one plant grow a level",
+      "H: show a hint"
+    ],
+    "orientation": "Landscape and portrait"
+  },
+  {
+    "slug": "pips-powder-dash",
+    "title": "Pip's Powder Dash",
+    "tag": "3D sledding",
+    "status": "soon",
+    "short": "Sled down deep, fluffy snow in 3D! Steer Pip past tractors, snowy trees and snowmen, fly off ramps, grab coins and stars, and unlock new friends and sleds.",
+    "features": [
+      "5 cozy winter worlds, 50 stages: Frosty Farm, Pine Woods, Frozen Lake, Cozy Village and Aurora Peaks",
+      "Carve your own trail through deep powder, with real ploughed furrows in the snow",
+      "Fly off candy-striped ramps, spin for bonus coins and find 3 hidden stars on every stage",
+      "Endless Hill, where the world changes as you ride",
+      "6 friends and 6 sleds to unlock, from a wooden sled to a banana boat",
+      "Upgrades, missions, a growing daily gift and Easy, Normal or Hard"
+    ],
+    "cover": "pips-powder-dash-landscape.jpg",
+    "shots": 4,
+    "source": "/mnt/project-files/pips-powder-dash/dist/covers",
+    "genre": "3D sledding / arcade",
+    "controls": [
+      "Left / Right arrow or A / D: steer",
+      "Space / Up arrow / W: jump (Pip: hold to glide)",
+      "Mobile: drag left and right to steer, tap to jump"
+    ],
+    "orientation": "Landscape and portrait"
   }
 ]
