@@ -9,6 +9,13 @@ python3 _build/og.py .     # share images in img/og/ (needs Pillow + Inter font)
 cp _build/style2.css style.css
 ```
 
+## Guides
+
+`guides.html` and `guides/<slug>.html` are built from `_build/guides/`: titles, search descriptions, product and
+sources in `guides.json`, the text in `<slug>.html` and the code readers copy in `code/`. Run
+`node _build/test_guides.mjs` after changing code. When you have checked the facts in a guide again, set `updated`
+in its row. The product box and the price follow `products.json`.
+
 ## Add a game
 
 Add one row to `_build/games.json` and run the build. That gives the game a landing page in

@@ -1,0 +1,44 @@
+<p>You have a contact form in your HTML file, a visitor presses Send, and nothing happens. A plain web page can collect what people type, but it has no way to deliver it. Something else has to receive the message and email it to you.</p>
+
+<h2>Four ways to do it</h2>
+<div class="gtable"><table>
+<tr><th>Way</th><th>Free plan</th><th>Choose it when</th></tr>
+<tr><td><b>Email link</b> (<code>mailto:</code>)</td><td>Always free</td><td>You get few messages. The visitor's own email app opens, which does not work for everybody</td></tr>
+<tr><td><b>Formspree</b></td><td>50 messages a month</td><td>You want it to work on any host in five minutes</td></tr>
+<tr><td><b>Web3Forms</b></td><td>250 messages a month</td><td>You expect more messages, on any host</td></tr>
+<tr><td><b>Netlify Forms</b></td><td>No limit on messages</td><td>Your site is already on Netlify</td></tr>
+</table></div>
+<p>If you can write a little server code, you can also receive the form yourself. Our own <a href="../contact.html">contact form</a> does that with a Cloudflare Worker. For most small sites a form service is less to look after.</p>
+
+<h2>A form you can copy</h2>
+<p>This is written for Formspree. Create a form there and put its address in <code>action</code>. It works at once, even without the script further down.</p>
+{{code:contact-form.html}}
+<p>Three details matter here:</p>
+<ul>
+<li>Every field needs a <code>name</code>. A field without one is not sent.</li>
+<li>The email field should be called <code>email</code>, so that you can press Reply and answer the visitor.</li>
+<li>The hidden <code>_gotcha</code> field is a trap. People do not see it, but simple spam robots fill it in, and Formspree then throws the message away.</li>
+</ul>
+
+<h2>Stay on the page after sending</h2>
+<p>Without more code, the visitor lands on the form service's own thank-you page. With this script they stay on yours. Put it after the form, inside <code>&lt;script&gt;</code> and <code>&lt;/script&gt;</code>.</p>
+{{code:contact-form.js}}
+<p>If something goes wrong, the visitor's text stays in the form and they get your address. Many forms say "Thank you" even when the message was lost, and then you never know. Put your real address in that line.</p>
+
+<h2>Change it for the other services</h2>
+<ul>
+<li><b>Web3Forms:</b> set <code>action</code> to <code>https://api.web3forms.com/submit</code>, add <code>&lt;input type="hidden" name="access_key" value="YOUR_KEY"&gt;</code>, and make the trap a checkbox called <code>botcheck</code>.</li>
+<li><b>Netlify Forms:</b> take away <code>action</code>, give the form a <code>name</code> and add <code>data-netlify="true"</code>. Turn on form detection under <b>Forms</b> in Netlify and publish again. Then add an email notification, or messages will only be in the dashboard. Use it without the script above, which is written for the other two.</li>
+</ul>
+
+<h2>Test it like a stranger</h2>
+<ol>
+<li>Send a message from your phone, on mobile data.</li>
+<li>Check that it arrived, and not in the spam folder.</li>
+<li>Press Reply and see that the answer goes to the visitor's address, not to the form service.</li>
+<li>Turn off the internet and press Send. You should see the error text.</li>
+<li>Do it again in a month. Forms often stop working without anyone noticing.</li>
+</ol>
+
+<h2>Ask for less</h2>
+<p>Name, email and message are enough for most businesses. Each extra field gives people a reason to stop. You are also collecting personal data, so write one line by the form about what you use it for, and name the form service in your privacy text. In the EU this is required.</p>

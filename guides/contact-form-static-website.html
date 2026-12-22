@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add a contact form to a static HTML website</title><meta name="description" content="Make a contact form work on a plain HTML website without a server of your own. Free form services compared, with code for the form, the thank-you text and spam.">
+<link rel="canonical" href="https://fabrune.se/guides/contact-form-static-website.html">
+<meta property="og:site_name" content="FABRUNE"><meta property="og:title" content="Add a contact form to a static HTML website"><meta property="og:description" content="Make a contact form work on a plain HTML website without a server of your own. Free form services compared, with code for the form, the thank-you text and spam."><meta property="og:type" content="article">
+<meta property="og:url" content="https://fabrune.se/guides/contact-form-static-website.html"><meta property="og:image" content="https://fabrune.se/img/og/guide-contact-form-static-website.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Add a contact form to a static HTML website">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Add a contact form to a static HTML website"><meta name="twitter:description" content="Make a contact form work on a plain HTML website without a server of your own. Free form services compared, with code for the form, the thank-you text and spam."><meta name="twitter:image" content="https://fabrune.se/img/og/guide-contact-form-static-website.jpg"><meta name="twitter:image:alt" content="Add a contact form to a static HTML website">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Add a contact form to a static HTML website", "description": "Make a contact form work on a plain HTML website without a server of your own. Free form services compared, with code for the form, the thank-you text and spam.", "image": "https://fabrune.se/img/og/guide-contact-form-static-website.jpg", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "mainEntityOfPage": "https://fabrune.se/guides/contact-form-static-website.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "FABRUNE", "url": "https://fabrune.se/"}, "publisher": {"@type": "Organization", "name": "FABRUNE", "url": "https://fabrune.se/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://fabrune.se/guides.html"}, {"@type": "ListItem", "position": 2, "name": "Add a contact form to a static HTML website", "item": "https://fabrune.se/guides/contact-form-static-website.html"}]}</script>
+<link rel="stylesheet" href="../style.css"><link rel="icon" href="../img/fmark.svg"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="logo" href="../index.html"><span class="mark">F</span>FABRUNE</a>
+<button class="burger" aria-label="Menu" aria-expanded="false" onclick="var n=document.querySelector('.top nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">☰</button>
+<nav><a href="../index.html">Home</a><a href="../services.html">Services</a><a href="../games.html">Games</a><a href="../shop.html">Shop</a><a href="../guides.html" aria-current=page>Guides</a><a href="../about.html">About</a><a href="../contact.html">Contact</a><a class="plink" href="../portal/">Client login</a></nav></header>
+<main id="main">
+<article class="guide"><p class="eyebrow"><a href="../guides.html">Guides</a> / Websites</p><h1 class="pt">Add a contact form to a static HTML website</h1>
+<p class="gdate">Checked and updated <time datetime="2026-12-22">22 December 2026</time></p>
+<p>You have a contact form in your HTML file, a visitor presses Send, and nothing happens. A plain web page can collect what people type, but it has no way to deliver it. Something else has to receive the message and email it to you.</p>
+
+<h2>Four ways to do it</h2>
+<div class="gtable"><table>
+<tr><th>Way</th><th>Free plan</th><th>Choose it when</th></tr>
+<tr><td><b>Email link</b> (<code>mailto:</code>)</td><td>Always free</td><td>You get few messages. The visitor's own email app opens, which does not work for everybody</td></tr>
+<tr><td><b>Formspree</b></td><td>50 messages a month</td><td>You want it to work on any host in five minutes</td></tr>
+<tr><td><b>Web3Forms</b></td><td>250 messages a month</td><td>You expect more messages, on any host</td></tr>
+<tr><td><b>Netlify Forms</b></td><td>No limit on messages</td><td>Your site is already on Netlify</td></tr>
+</table></div>
+<p>If you can write a little server code, you can also receive the form yourself. Our own <a href="../contact.html">contact form</a> does that with a Cloudflare Worker. For most small sites a form service is less to look after.</p>
+
+<h2>A form you can copy</h2>
+<p>This is written for Formspree. Create a form there and put its address in <code>action</code>. It works at once, even without the script further down.</p>
+<div class="gcode"><button type="button">Copy</button><pre tabindex="0"><code>&lt;form id="contact" action="https://formspree.io/f/YOUR_ID" method="POST"&gt;
+  &lt;label for="name"&gt;Name&lt;/label&gt;
+  &lt;input id="name" name="name" autocomplete="name" required&gt;
+
+  &lt;label for="email"&gt;Email&lt;/label&gt;
+  &lt;input id="email" name="email" type="email" autocomplete="email" required&gt;
+
+  &lt;label for="message"&gt;Message&lt;/label&gt;
+  &lt;textarea id="message" name="message" rows="6" required&gt;&lt;/textarea&gt;
+
+  &lt;div class="trap" aria-hidden="true"&gt;
+    &lt;label for="gotcha"&gt;Leave this empty&lt;/label&gt;
+    &lt;input id="gotcha" name="_gotcha" tabindex="-1" autocomplete="off"&gt;
+  &lt;/div&gt;
+
+  &lt;button&gt;Send&lt;/button&gt;
+  &lt;p id="status" role="status"&gt;&lt;/p&gt;
+&lt;/form&gt;
+
+&lt;style&gt;.trap { position: absolute; left: -9999px; }&lt;/style&gt;</code></pre></div>
+<p>Three details matter here:</p>
+<ul>
+<li>Every field needs a <code>name</code>. A field without one is not sent.</li>
+<li>The email field should be called <code>email</code>, so that you can press Reply and answer the visitor.</li>
+<li>The hidden <code>_gotcha</code> field is a trap. People do not see it, but simple spam robots fill it in, and Formspree then throws the message away.</li>
+</ul>
+
+<h2>Stay on the page after sending</h2>
+<p>Without more code, the visitor lands on the form service's own thank-you page. With this script they stay on yours. Put it after the form, inside <code>&lt;script&gt;</code> and <code>&lt;/script&gt;</code>.</p>
+<div class="gcode"><button type="button">Copy</button><pre tabindex="0"><code>const form = document.getElementById("contact");
+const note = document.getElementById("status");
+const button = form.querySelector("button");
+
+form.addEventListener("submit", async event =&gt; {
+  event.preventDefault();
+  button.disabled = true;
+  note.textContent = "Sending…";
+  try {
+    const reply = await fetch(form.action, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body: new FormData(form),
+    });
+    if (!reply.ok) throw new Error("HTTP " + reply.status);
+    form.reset();
+    note.textContent = "Thank you. We have your message.";
+  } catch (error) {
+    note.textContent = "Your message was not sent. " +
+      "Please email us at hello@example.com instead.";
+  }
+  button.disabled = false;
+});</code></pre></div>
+<p>If something goes wrong, the visitor's text stays in the form and they get your address. Many forms say "Thank you" even when the message was lost, and then you never know. Put your real address in that line.</p>
+
+<h2>Change it for the other services</h2>
+<ul>
+<li><b>Web3Forms:</b> set <code>action</code> to <code>https://api.web3forms.com/submit</code>, add <code>&lt;input type="hidden" name="access_key" value="YOUR_KEY"&gt;</code>, and make the trap a checkbox called <code>botcheck</code>.</li>
+<li><b>Netlify Forms:</b> take away <code>action</code>, give the form a <code>name</code> and add <code>data-netlify="true"</code>. Turn on form detection under <b>Forms</b> in Netlify and publish again. Then add an email notification, or messages will only be in the dashboard. Use it without the script above, which is written for the other two.</li>
+</ul>
+
+<h2>Test it like a stranger</h2>
+<ol>
+<li>Send a message from your phone, on mobile data.</li>
+<li>Check that it arrived, and not in the spam folder.</li>
+<li>Press Reply and see that the answer goes to the visitor's address, not to the form service.</li>
+<li>Turn off the internet and press Send. You should see the error text.</li>
+<li>Do it again in a month. Forms often stop working without anyone noticing.</li>
+</ol>
+
+<h2>Ask for less</h2>
+<p>Name, email and message are enough for most businesses. Each extra field gives people a reason to stop. You are also collecting personal data, so write one line by the form about what you use it for, and name the form service in your privacy text. In the EU this is required.</p>
+
+<aside class="gprod"><a href="../shop/launch-pages.html" tabindex="-1" aria-hidden="true"><img src="../img/shop/launch-pages.jpg" alt="" width="1200" height="630" loading="lazy"></a>
+<div><p class="gfrom">From our shop</p><h2>Launch Pages</h2><p>Every page in Launch Pages already has a styled contact form. Paste the address from your form service in one place and messages go there. Until you do, the form opens the visitor's email app with everything filled in.</p><p class="gprice">Not on sale yet. Planned price €29</p><div class="btns"><a class="btn pop" href="../shop/launch-pages.html">See Launch Pages</a><a class="btn" href="mailto:jesper@fabrune.se?subject=Tell%20me%20when%20Launch%20Pages%20is%20out">Tell me when it is out</a></div></div></aside>
+<section class="gsrc"><h2>Sources</h2><p>Limits and rules change. These are the pages we checked:</p><ul><li><a href="https://help.formspree.io/articles/account-management/account-limits" rel="noopener">Formspree: account limits</a></li><li><a href="https://help.formspree.io/articles/building-your-form/honeypot-spam-filtering" rel="noopener">Formspree: honeypot</a></li><li><a href="https://web3forms.com/" rel="noopener">Web3Forms</a></li><li><a href="https://docs.netlify.com/manage/forms/setup/" rel="noopener">Netlify: forms setup</a></li><li><a href="https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/" rel="noopener">Netlify: how credits work</a></li></ul>
+<p>Found a mistake? Tell us at <a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a>.</p></section></article>
+<section class="gmore"><h2>Read next</h2><div class="gcards"><a class="tile gcard" href="../guides/free-hosting-one-page-website.html"><small>Websites</small><b>Free hosting for a one-page business website</b><p>Not every free plan allows a business. Which ones do, what they limit, and how to be online in a few minutes.</p></a><a class="tile gcard" href="../guides/google-forms-auto-reply.html"><small>Google Sheets</small><b>How to send an automatic reply from Google Forms</b><p>Everyone who fills in your form gets an answer at once, in your words. Free, with 30 lines you can copy.</p></a></div></section><script>document.querySelectorAll(".gcode button").forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(b.parentNode.querySelector("code").textContent).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1600)})}})</script></main>
+<footer><div class="fcols"><div><b>FABRUNE</b><br>Automation, AI, games, websites and the tech in between. Built and shipped fast. Northern Sweden, 2026.</div>
+<div><b>Services</b><br><a href="../services/automation-ai.html">Automation & AI</a><br><a href="../services/game-development.html">Game development</a><br><a href="../services/web-development.html">Web development</a><br><a href="../services/tech-consulting.html">Tech & consulting</a></div>
+<div><b>Games</b><br><a href="../games/pips-sky-islands.html">Pip's Sky Islands</a><br><a href="../games/pips-glide.html">Pip's Glide</a><br><a href="../games/pips-run.html">Pip's Run</a><br><a href="../games/pips-swarm.html">Pip's Swarm</a><br><a href="../games/pips-garden-defense.html">Pip's Garden Defense</a><br><a href="../games/pips-kart-hills.html">Pip's Kart Hills</a><br><a href="../games/pips-garden-merge.html">Pip's Garden Merge</a><br><a href="../games/pips-powder-dash.html">Pip's Powder Dash</a></div>
+<div><b>Studio</b><br><a href="../shop.html">Shop</a><br><a href="../guides.html">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a><br><a href="../press.html">Press kit</a><br><a href="../portal/">Client login</a><br><a href="../privacy.html">Privacy</a><br><a href="../terms.html">Terms</a></div></div>
+<p class="copy">© 2026 FABRUNE</p></footer></body></html>

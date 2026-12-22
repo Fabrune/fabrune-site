@@ -1,7 +1,7 @@
 import os, shutil, sys
 from urllib.parse import quote
 OUT = sys.argv[1]
-os.makedirs(OUT+'/games', exist_ok=True); os.makedirs(OUT+'/services', exist_ok=True); os.makedirs(OUT+'/img', exist_ok=True); os.makedirs(OUT+'/fonts', exist_ok=True); os.makedirs(OUT+'/portal', exist_ok=True); os.makedirs(OUT+'/shop', exist_ok=True)
+os.makedirs(OUT+'/games', exist_ok=True); os.makedirs(OUT+'/services', exist_ok=True); os.makedirs(OUT+'/img', exist_ok=True); os.makedirs(OUT+'/fonts', exist_ok=True); os.makedirs(OUT+'/portal', exist_ok=True); os.makedirs(OUT+'/shop', exist_ok=True); os.makedirs(OUT+'/guides', exist_ok=True)
 PF='/mnt/project-files/'
 for w in ('400','600','700'):
     f=f'{PF}pips-run/fonts/fredoka-latin-{w}-normal.woff2'
@@ -19,6 +19,9 @@ def names(gs):
 # Digital products are in _build/products.json, the pages in _build/shop.py.
 import shop as _shop
 PRODUCTS=_shop.load()
+# Guides that lead to the products: _build/guides/ and _build/guides.py.
+import guides as _guides
+GUIDES=_guides.load(PRODUCTS)
 LIVE=[g for g in GAMES if not g['soon']]
 # Texts about where to play follow the statuses in games.json: nothing says "out now" until a game is live.
 PLAY='Free to play on CrazyGames.' if LIVE else 'Free to play, coming soon to CrazyGames.'
@@ -71,17 +74,17 @@ SERVICES=[
 def svc_tiles(p):
     return ''.join(f'<a class="tile svc" href="{p}services/{v["slug"]}.html"><span class="ico" aria-hidden="true">{v["icon"]}</span><b>{v["name"]}</b><p>{v["short"]}</p><span class="more">Read more →</span></a>' for v in SERVICES)
 
-NAV=[('index.html','Home'),('services.html','Services'),('games.html','Games'),('shop.html','Shop'),('about.html','About'),('contact.html','Contact')]
+NAV=[('index.html','Home'),('services.html','Services'),('games.html','Games'),('shop.html','Shop'),('guides.html','Guides'),('about.html','About'),('contact.html','Contact')]
 SITE='https://fabrune.se/'
-def page(fn, title, body, desc, depth=0, og='fabrune', alt='FABRUNE: Make business move. AI, automation and growth.', head=''):
+def page(fn, title, body, desc, depth=0, og='fabrune', alt='FABRUNE: Make business move. AI, automation and growth.', head='', ogtype='website'):
     p='../'*depth
     url=SITE+('' if fn=='index.html' else fn)
     img=f'{SITE}img/og/{og}.jpg'.replace('og/../','')
     meta=f'''<link rel="canonical" href="{url}">
-<meta property="og:site_name" content="FABRUNE"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
+<meta property="og:site_name" content="FABRUNE"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="{ogtype}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{alt}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{desc}"><meta name="twitter:image" content="{img}"><meta name="twitter:image:alt" content="{alt}">'''+head
-    nav=''.join(f'<a href="{p}{h}"{" aria-current=page" if h==fn or (h=="services.html" and fn.startswith("services/")) or (h=="games.html" and fn.startswith("games/")) or (h=="shop.html" and fn.startswith("shop/")) else ""}>{t}</a>' for h,t in NAV)
+    nav=''.join(f'<a href="{p}{h}"{" aria-current=page" if h==fn or (h=="services.html" and fn.startswith("services/")) or (h=="games.html" and fn.startswith("games/")) or (h=="shop.html" and fn.startswith("shop/")) or (h=="guides.html" and fn.startswith("guides/")) else ""}>{t}</a>' for h,t in NAV)
     html=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}">
@@ -95,7 +98,7 @@ def page(fn, title, body, desc, depth=0, og='fabrune', alt='FABRUNE: Make busine
 <footer><div class="fcols"><div><b>FABRUNE</b><br>Automation, AI, games, websites and the tech in between. Built and shipped fast. Northern Sweden, 2026.</div>
 <div><b>Services</b><br>{"<br>".join(f'<a href="{p}services/{v["slug"]}.html">{v["name"]}</a>' for v in SERVICES)}</div>
 <div><b>Games</b><br>{"<br>".join(f'<a href="{p}games/{g["slug"]}.html">{g["title"]}</a>' for g in GAMES)}</div>
-<div><b>Studio</b><br><a href="{p}shop.html">Shop</a><br><a href="{p}about.html">About</a><br><a href="{p}contact.html">Contact</a><br><a href="{p}press.html">Press kit</a><br><a href="{p}portal/">Client login</a><br><a href="{p}privacy.html">Privacy</a><br><a href="{p}terms.html">Terms</a></div></div>
+<div><b>Studio</b><br><a href="{p}shop.html">Shop</a><br><a href="{p}guides.html">Guides</a><br><a href="{p}about.html">About</a><br><a href="{p}contact.html">Contact</a><br><a href="{p}press.html">Press kit</a><br><a href="{p}portal/">Client login</a><br><a href="{p}privacy.html">Privacy</a><br><a href="{p}terms.html">Terms</a></div></div>
 <p class="copy">© 2026 FABRUNE</p></footer></body></html>'''
     open(f'{OUT}/{fn}','w').write(html)
 def art(g,p):
@@ -257,7 +260,8 @@ page('privacy.html','Privacy policy — Fabrune',f'''<section class="txt"><h1 cl
 <h2>E-mail and the enquiry form</h2><p>If you e-mail us or send an enquiry through the form on our contact page, we use your name, contact details and message only to answer you and to handle a possible project, and delete them when they are no longer needed. Enquiries from the form are delivered to us by e-mail{FORMNOTE}.</p>
 <h2>Client portal</h2><p>Clients who log in to the <a href="portal/">client portal</a> are identified by their e-mail address. The portal shows project status, invoices and documents for the client\'s own company only. Data and login are handled by our database provider Supabase, hosted in the EU. When you are logged in, a login token is kept in your browser\'s local storage until you log out; no tracking cookies are used.</p>
 {_shop.PRIVACY}<h2>Your rights</h2><p>Under the GDPR you can ask what data we hold about you, and ask us to correct or delete it. Contact <a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a>. You may also complain to the Swedish Authority for Privacy Protection (IMY).</p></section>''','Fabrune privacy policy.')
-_shop.build(page,PRODUCTS)
+_shop.build(page,PRODUCTS,lambda slug:_guides.cards(_guides.for_product(GUIDES,slug),'../'))
+_guides.build(page,GUIDES,_shop.buy)
 page('terms.html','Terms of use — Fabrune','''<section class="txt"><h1 class="pt">Terms of use</h1><p><i>Last updated: 21 December 2026</i></p>
 <h2>Use of the site</h2><p>You may browse fabrune.se and share links to it freely. Please do not copy, re-host or sell our games, artwork or text without written permission.</p>
 <h2>Games</h2><p>Our games are free to play on CrazyGames, and CrazyGames' terms apply there. Games are provided "as is". We work hard to keep them fun and bug-free, but cannot guarantee they are always available or free of errors.</p>
@@ -268,7 +272,7 @@ page('404.html','Page not found — Fabrune','<section class="txt center"><h1 cl
 open(f'{OUT}/img/fmark.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#15181d"/><path d="M20 14h26v9H30v7h13v9H30v11H20z" fill="#d8ff4f"/></svg>')
 open(f'{OUT}/img/favicon.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#5db8ff"/><circle cx="32" cy="38" r="15" fill="#ffd0a8"/><path d="M15 33q2-17 17-17t17 17z" fill="#e8332a"/><rect x="40" y="29" width="16" height="5" rx="2.5" fill="#e8332a"/><circle cx="27" cy="39" r="2.2" fill="#1d2350"/><circle cx="37" cy="39" r="2.2" fill="#1d2350"/><circle cx="23" cy="44" r="2.5" fill="#ff9aa8"/><circle cx="41" cy="44" r="2.5" fill="#ff9aa8"/></svg>')
 PRESS_PAGE()  # needs img/fmark.svg and img/favicon.svg for the logo pack
-urls=['','services.html']+[f'services/{v["slug"]}.html' for v in SERVICES]+['shop.html']+[f'shop/{x["slug"]}.html' for x in PRODUCTS]+['games.html','press.html','about.html','contact.html','privacy.html','terms.html']+[f'games/{g["slug"]}.html' for g in GAMES]
+urls=['','services.html']+[f'services/{v["slug"]}.html' for v in SERVICES]+['shop.html']+[f'shop/{x["slug"]}.html' for x in PRODUCTS]+['guides.html']+[f'guides/{g["slug"]}.html' for g in GUIDES]+['games.html','press.html','about.html','contact.html','privacy.html','terms.html']+[f'games/{g["slug"]}.html' for g in GAMES]
 open(f'{OUT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://fabrune.se/{u}</loc></url>' for u in urls)+'</urlset>\n')
 open(f'{OUT}/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: https://fabrune.se/sitemap.xml\n')
 

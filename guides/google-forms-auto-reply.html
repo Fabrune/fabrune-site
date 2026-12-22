@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to send an automatic reply from Google Forms</title><meta name="description" content="Send your own confirmation email to everyone who answers your Google Form. A short free script, step by step, and what to check when it does not work.">
+<link rel="canonical" href="https://fabrune.se/guides/google-forms-auto-reply.html">
+<meta property="og:site_name" content="FABRUNE"><meta property="og:title" content="How to send an automatic reply from Google Forms"><meta property="og:description" content="Send your own confirmation email to everyone who answers your Google Form. A short free script, step by step, and what to check when it does not work."><meta property="og:type" content="article">
+<meta property="og:url" content="https://fabrune.se/guides/google-forms-auto-reply.html"><meta property="og:image" content="https://fabrune.se/img/og/guide-google-forms-auto-reply.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="How to send an automatic reply from Google Forms">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="How to send an automatic reply from Google Forms"><meta name="twitter:description" content="Send your own confirmation email to everyone who answers your Google Form. A short free script, step by step, and what to check when it does not work."><meta name="twitter:image" content="https://fabrune.se/img/og/guide-google-forms-auto-reply.jpg"><meta name="twitter:image:alt" content="How to send an automatic reply from Google Forms">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to send an automatic reply from Google Forms", "description": "Send your own confirmation email to everyone who answers your Google Form. A short free script, step by step, and what to check when it does not work.", "image": "https://fabrune.se/img/og/guide-google-forms-auto-reply.jpg", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "mainEntityOfPage": "https://fabrune.se/guides/google-forms-auto-reply.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "FABRUNE", "url": "https://fabrune.se/"}, "publisher": {"@type": "Organization", "name": "FABRUNE", "url": "https://fabrune.se/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://fabrune.se/guides.html"}, {"@type": "ListItem", "position": 2, "name": "How to send an automatic reply from Google Forms", "item": "https://fabrune.se/guides/google-forms-auto-reply.html"}]}</script>
+<link rel="stylesheet" href="../style.css"><link rel="icon" href="../img/fmark.svg"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="logo" href="../index.html"><span class="mark">F</span>FABRUNE</a>
+<button class="burger" aria-label="Menu" aria-expanded="false" onclick="var n=document.querySelector('.top nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">☰</button>
+<nav><a href="../index.html">Home</a><a href="../services.html">Services</a><a href="../games.html">Games</a><a href="../shop.html">Shop</a><a href="../guides.html" aria-current=page>Guides</a><a href="../about.html">About</a><a href="../contact.html">Contact</a><a class="plink" href="../portal/">Client login</a></nav></header>
+<main id="main">
+<article class="guide"><p class="eyebrow"><a href="../guides.html">Guides</a> / Google Sheets</p><h1 class="pt">How to send an automatic reply from Google Forms</h1>
+<p class="gdate">Checked and updated <time datetime="2026-12-22">22 December 2026</time></p>
+<p>Google Forms can send people a copy of their answers, but you cannot change what that email says. For a reply in your own words you need a small script in the Google Sheet that collects the answers. It is free, takes about ten minutes, and you do not have to know how to code.</p>
+
+<h2>First check: is the built-in copy enough?</h2>
+<p>If people only need proof of what they sent, you can skip the script:</p>
+<ol>
+<li>In your form, open <b>Settings</b> and find <b>Responses</b>.</li>
+<li>Set <b>Collect email addresses</b> to <b>Responder input</b> or <b>Verified</b>.</li>
+<li>Set <b>Send responders a copy of their response</b> to <b>Always</b>.</li>
+</ol>
+<p>The email is a list of the answers. For a greeting, opening hours or "we will answer tomorrow", read on.</p>
+
+<h2>Set up your own reply</h2>
+<h3>1. Connect the form to a sheet</h3>
+<p>Your form needs one question for the name and one for the email address. In the example they are called <b>Name</b> and <b>Email</b>. Open the <b>Responses</b> tab of the form and click <b>Link to Sheets</b>.</p>
+<h3>2. Paste the script</h3>
+<p>In the sheet, choose <b>Extensions &gt; Apps Script</b>. Delete what is there and paste this. Change the company name and the message.</p>
+<div class="gcode"><button type="button">Copy</button><pre tabindex="0"><code>var COMPANY = "My Company";
+var NAME_QUESTION = "Name";    // exactly as written in the form
+var EMAIL_QUESTION = "Email";  // exactly as written in the form
+var SUBJECT = "Thanks for your message, {name}";
+var MESSAGE = "Hi {name},\n\n" +
+  "Thank you for getting in touch. We have your message " +
+  "and will answer within one working day.\n\n" +
+  "Best regards,\n" + COMPANY;
+
+function sendAutoReply(e) {
+  var name = answer(e, NAME_QUESTION) || "there";
+  var email = answer(e, EMAIL_QUESTION);
+  if (!/^[^\s@,;&lt;&gt;]+@[^\s@,;&lt;&gt;]+\.[^\s@,;&lt;&gt;]+$/.test(email)) {
+    console.warn("No valid email address, nothing sent. Questions: " +
+      Object.keys(e.namedValues).join(" | "));
+    return;
+  }
+  MailApp.sendEmail({
+    to: email,
+    subject: SUBJECT.replace("{name}", name),
+    body: MESSAGE.replace("{name}", name),
+    name: COMPANY
+  });
+}
+
+function answer(e, question) {
+  return (e.namedValues[question] || [""]).join(", ").trim();
+}</code></pre></div>
+<p>Click <b>Save</b>.</p>
+<h3>3. Tell Google when to run it</h3>
+<ol>
+<li>Click <b>Triggers</b> (the clock) on the left, then <b>Add Trigger</b>.</li>
+<li>Choose the function <b>sendAutoReply</b>.</li>
+<li>Event source: <b>From spreadsheet</b>. Event type: <b>On form submit</b>.</li>
+<li>Save, and give the script permission to send email as you.</li>
+</ol>
+<p>With a normal Gmail account, Google warns that the app is not verified. That is expected: the app is the script you just pasted, and Google has not reviewed it. Choose <b>Advanced</b> and go on. Do this only with code you have read or trust.</p>
+<h3>4. Test it</h3>
+<p>Open the form as a visitor, use your own address and send. The reply normally arrives within a minute.</p>
+
+<h2>When it does not work</h2>
+<p>Open <b>Executions</b> on the left in Apps Script. Every run is listed there with its error.</p>
+<div class="gtable"><table>
+<tr><th>What you see</th><th>Why, and what to do</th></tr>
+<tr><td>"Cannot read properties of undefined (reading 'namedValues')"</td><td>You pressed Run in the editor. The script needs a real form answer, so send one through the form instead.</td></tr>
+<tr><td>"No valid email address, nothing sent"</td><td>The question has another name. The message lists the names in your form. Copy the right one into <code>EMAIL_QUESTION</code>, letter for letter. If the form collects addresses by itself, the column is often called <b>Email Address</b>.</td></tr>
+<tr><td>No run in the list</td><td>The trigger is missing, or the form is linked to another sheet.</td></tr>
+<tr><td>Two emails each time</td><td>There are two triggers. Delete one.</td></tr>
+<tr><td>It ran, but nothing arrived</td><td>Look in the spam folder, and in Sent in the Gmail account that owns the script.</td></tr>
+</table></div>
+
+<h2>Good to know before you rely on it</h2>
+<ul>
+<li><b>There is a daily limit.</b> A free Gmail account can reach 100 recipients per day from scripts, a paid Workspace account 1,500. New Workspace accounts have lower limits at first.</li>
+<li><b>It is sent from your address.</b> The trigger runs as the person who created it, and replies come back to that inbox.</li>
+<li><b>Do not repeat their message in the reply.</b> Anyone can type somebody else's address in a form. If your reply includes the text they wrote, a spammer can use your form to send it.</li>
+<li><b>Say what happens next.</b> "We answer within one working day" is more useful than "Thank you for your submission". Only promise what you can keep.</li>
+</ul>
+
+<aside class="gprod"><a href="../shop/sheet-autopilot.html" tabindex="-1" aria-hidden="true"><img src="../img/shop/sheet-autopilot.jpg" alt="" width="1200" height="630" loading="lazy"></a>
+<div><p class="gfrom">From our shop</p><h2>Sheet Autopilot</h2><p>The script above answers a form. Sheet Autopilot does that too, and also keeps a list of the enquiries, makes quotes as PDF and reminds people about bookings and unpaid invoices. You change the texts in a tab instead of in the code, and it starts in draft mode so you can read every email first.</p><p class="gprice">Not on sale yet. Planned price €29</p><div class="btns"><a class="btn pop" href="../shop/sheet-autopilot.html">See Sheet Autopilot</a><a class="btn" href="mailto:jesper@fabrune.se?subject=Tell%20me%20when%20Sheet%20Autopilot%20is%20out">Tell me when it is out</a></div></div></aside>
+<section class="gsrc"><h2>Sources</h2><p>Limits and rules change. These are the pages we checked:</p><ul><li><a href="https://support.google.com/docs/answer/139706?hl=en" rel="noopener">Google: view and manage form responses</a></li><li><a href="https://developers.google.com/apps-script/guides/triggers/events" rel="noopener">Google: event objects in Apps Script</a></li><li><a href="https://developers.google.com/apps-script/guides/services/quotas" rel="noopener">Google: Apps Script quotas</a></li><li><a href="https://developers.google.com/apps-script/guides/client-verification" rel="noopener">Google: unverified apps</a></li></ul>
+<p>Found a mistake? Tell us at <a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a>.</p></section></article>
+<section class="gmore"><h2>Read next</h2><div class="gcards"><a class="tile gcard" href="../guides/google-sheets-reminder-emails.html"><small>Google Sheets</small><b>Send reminder emails from Google Sheets by date</b><p>The sheet looks at its dates every morning and emails the people who need a nudge. Once each, not every day.</p></a><a class="tile gcard" href="../guides/contact-form-static-website.html"><small>Websites</small><b>Add a contact form to a static HTML website</b><p>A plain HTML page cannot send email by itself. Four ways to solve it, and a form you can copy.</p></a></div></section><script>document.querySelectorAll(".gcode button").forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(b.parentNode.querySelector("code").textContent).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1600)})}})</script></main>
+<footer><div class="fcols"><div><b>FABRUNE</b><br>Automation, AI, games, websites and the tech in between. Built and shipped fast. Northern Sweden, 2026.</div>
+<div><b>Services</b><br><a href="../services/automation-ai.html">Automation & AI</a><br><a href="../services/game-development.html">Game development</a><br><a href="../services/web-development.html">Web development</a><br><a href="../services/tech-consulting.html">Tech & consulting</a></div>
+<div><b>Games</b><br><a href="../games/pips-sky-islands.html">Pip's Sky Islands</a><br><a href="../games/pips-glide.html">Pip's Glide</a><br><a href="../games/pips-run.html">Pip's Run</a><br><a href="../games/pips-swarm.html">Pip's Swarm</a><br><a href="../games/pips-garden-defense.html">Pip's Garden Defense</a><br><a href="../games/pips-kart-hills.html">Pip's Kart Hills</a><br><a href="../games/pips-garden-merge.html">Pip's Garden Merge</a><br><a href="../games/pips-powder-dash.html">Pip's Powder Dash</a></div>
+<div><b>Studio</b><br><a href="../shop.html">Shop</a><br><a href="../guides.html">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a><br><a href="../press.html">Press kit</a><br><a href="../portal/">Client login</a><br><a href="../privacy.html">Privacy</a><br><a href="../terms.html">Terms</a></div></div>
+<p class="copy">© 2026 FABRUNE</p></footer></body></html>

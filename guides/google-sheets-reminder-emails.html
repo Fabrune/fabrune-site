@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Send reminder emails from Google Sheets by date</title><meta name="description" content="A free Google Sheets script that emails customers when a date in the sheet is near or has passed. For unpaid invoices, bookings and renewals.">
+<link rel="canonical" href="https://fabrune.se/guides/google-sheets-reminder-emails.html">
+<meta property="og:site_name" content="FABRUNE"><meta property="og:title" content="Send reminder emails from Google Sheets by date"><meta property="og:description" content="A free Google Sheets script that emails customers when a date in the sheet is near or has passed. For unpaid invoices, bookings and renewals."><meta property="og:type" content="article">
+<meta property="og:url" content="https://fabrune.se/guides/google-sheets-reminder-emails.html"><meta property="og:image" content="https://fabrune.se/img/og/guide-google-sheets-reminder-emails.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Send reminder emails from Google Sheets by date">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Send reminder emails from Google Sheets by date"><meta name="twitter:description" content="A free Google Sheets script that emails customers when a date in the sheet is near or has passed. For unpaid invoices, bookings and renewals."><meta name="twitter:image" content="https://fabrune.se/img/og/guide-google-sheets-reminder-emails.jpg"><meta name="twitter:image:alt" content="Send reminder emails from Google Sheets by date">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Send reminder emails from Google Sheets by date", "description": "A free Google Sheets script that emails customers when a date in the sheet is near or has passed. For unpaid invoices, bookings and renewals.", "image": "https://fabrune.se/img/og/guide-google-sheets-reminder-emails.jpg", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "mainEntityOfPage": "https://fabrune.se/guides/google-sheets-reminder-emails.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "FABRUNE", "url": "https://fabrune.se/"}, "publisher": {"@type": "Organization", "name": "FABRUNE", "url": "https://fabrune.se/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://fabrune.se/guides.html"}, {"@type": "ListItem", "position": 2, "name": "Send reminder emails from Google Sheets by date", "item": "https://fabrune.se/guides/google-sheets-reminder-emails.html"}]}</script>
+<link rel="stylesheet" href="../style.css"><link rel="icon" href="../img/fmark.svg"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="logo" href="../index.html"><span class="mark">F</span>FABRUNE</a>
+<button class="burger" aria-label="Menu" aria-expanded="false" onclick="var n=document.querySelector('.top nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">☰</button>
+<nav><a href="../index.html">Home</a><a href="../services.html">Services</a><a href="../games.html">Games</a><a href="../shop.html">Shop</a><a href="../guides.html" aria-current=page>Guides</a><a href="../about.html">About</a><a href="../contact.html">Contact</a><a class="plink" href="../portal/">Client login</a></nav></header>
+<main id="main">
+<article class="guide"><p class="eyebrow"><a href="../guides.html">Guides</a> / Google Sheets</p><h1 class="pt">Send reminder emails from Google Sheets by date</h1>
+<p class="gdate">Checked and updated <time datetime="2026-12-22">22 December 2026</time></p>
+<p>You have a sheet with names, email addresses and dates. You want it to write to people by itself when a date comes near or has passed. Google Sheets has no button for that, but a short script can check the dates every morning. It costs nothing and runs even when your computer is off.</p>
+
+<h2>1. Set up the sheet</h2>
+<p>The example reminds people about unpaid invoices. Name the tab <b>Invoices</b> and use these six columns, in this order:</p>
+<div class="gtable"><table>
+<tr><th>A: Name</th><th>B: Email</th><th>C: Due date</th><th>D: What</th><th>E: Paid</th><th>F: Reminded</th></tr>
+<tr><td>Anna Berg</td><td>anna@example.com</td><td>2027-01-15</td><td>Invoice 104</td><td></td><td></td></tr>
+<tr><td>Leo Hart</td><td>leo@example.com</td><td>2027-01-10</td><td>Invoice 101</td><td>yes</td><td></td></tr>
+</table></div>
+<p>Write anything in <b>Paid</b> when the money is in. Leave <b>Reminded</b> empty, the script fills it in.</p>
+<p><b>Do you already have old rows?</b> Write something in Reminded for them first. Otherwise everyone with an old unpaid row gets an email on the first morning.</p>
+
+<h2>2. Paste the script</h2>
+<p>Choose <b>Extensions &gt; Apps Script</b>, delete what is there, paste this and save. Change the company name, the number of days and the text.</p>
+<div class="gcode"><button type="button">Copy</button><pre tabindex="0"><code>var TAB = "Invoices";
+var DAYS_AFTER = 3;            // remind when the date is this many days ago
+var COMPANY = "My Company";
+var DAY = 24 * 60 * 60 * 1000;
+
+function sendReminders() {
+  var sheet = SpreadsheetApp.getActive().getSheetByName(TAB);
+  var rows = sheet.getDataRange().getValues();
+  var today = midnight(new Date());
+
+  for (var i = 1; i &lt; rows.length; i++) {        // row 0 is the headings
+    var name = rows[i][0], email = rows[i][1], due = rows[i][2];
+    var what = rows[i][3], paid = rows[i][4], reminded = rows[i][5];
+    if (!email || paid || reminded || !(due instanceof Date)) continue;
+
+    var daysLate = Math.round((today - midnight(due)) / DAY);
+    if (daysLate &lt; DAYS_AFTER) continue;
+
+    MailApp.sendEmail({
+      to: email,
+      subject: "Reminder: " + what,
+      body: "Hi " + name + ",\n\n" +
+        "We have not seen a payment for " + what + " yet. " +
+        "If you have already paid, thank you, and please ignore this message.\n\n" +
+        "Best regards,\n" + COMPANY,
+      name: COMPANY
+    });
+    // Column F: never remind this row again
+    sheet.getRange(i + 1, 6).setValue(new Date());
+  }
+}
+
+function midnight(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}</code></pre></div>
+
+<h2>3. Test it on yourself</h2>
+<p>Add one row with your own address and a date from last week, and make sure all other rows are marked. Select <b>sendReminders</b> at the top and click <b>Run</b>. Google asks for permission the first time. With a normal Gmail account it also warns that the app is not verified, because the script is your own copy. Choose <b>Advanced</b> to go on.</p>
+<p>You should get one email and see a date in Reminded. Run it again: nothing more should be sent.</p>
+
+<h2>4. Let it run every morning</h2>
+<ol>
+<li>Click <b>Triggers</b> (the clock) on the left, then <b>Add Trigger</b>.</li>
+<li>Choose <b>sendReminders</b>, event source <b>Time-driven</b>, type <b>Day timer</b>.</li>
+<li>Pick an hour and save.</li>
+</ol>
+<p>Google picks a time within that hour. If a run fails, you get an email with the subject "Summary of failures for Apps Script".</p>
+
+<h2>Remind before a date instead</h2>
+<p>For bookings, renewals or appointments you want the email before the date. Change the setting at the top to <code>var DAYS_BEFORE = 1;</code> and replace the two <code>daysLate</code> lines with these:</p>
+<div class="gcode"><button type="button">Copy</button><pre tabindex="0"><code>    var daysLeft = Math.round((midnight(due) - today) / DAY);
+    if (daysLeft &lt; 0 || daysLeft &gt; DAYS_BEFORE) continue;</code></pre></div>
+<p>Then rewrite the message, since nobody owes you anything yet.</p>
+
+<h2>Three mistakes that send too much or nothing</h2>
+<ul>
+<li><b>Checking for exactly three days.</b> Many scripts online compare with <code>==</code>. If one morning fails, those people are never reminded. This one takes everybody who is three days late or more and marks the row, so a missed day is caught the next morning.</li>
+<li><b>Dates that are text.</b> If "15/1 2027" sits to the left in the cell, Sheets sees text, and the script skips the row. Select the column and choose <b>Format &gt; Number &gt; Date</b>. If a cell does not change, type the date again.</li>
+<li><b>Two time zones.</b> The sheet and the script each have a time zone setting. If they differ, reminders can be a day off. In the sheet it is under <b>File &gt; Settings</b>, in Apps Script under <b>Project Settings</b>.</li>
+</ul>
+
+<h2>Limits</h2>
+<p>Scripts can email 100 recipients per day from a free Gmail account and 1,500 from a paid Workspace account. That is plenty for reminders, and too little for a newsletter.</p>
+<p>Rules about payment reminders, such as fees and how long you must wait, differ between countries. The script only sends the text you write.</p>
+
+<aside class="gprod"><a href="../shop/sheet-autopilot.html" tabindex="-1" aria-hidden="true"><img src="../img/shop/sheet-autopilot.jpg" alt="" width="1200" height="630" loading="lazy"></a>
+<div><p class="gfrom">From our shop</p><h2>Sheet Autopilot</h2><p>The script above sends one kind of reminder. Sheet Autopilot handles bookings and invoices in the same list, sends a second invoice reminder if the first did not help, and writes a log for each row. It also answers enquiries and makes quotes as PDF. It starts in draft mode, so nothing goes out until you say so.</p><p class="gprice">Not on sale yet. Planned price €29</p><div class="btns"><a class="btn pop" href="../shop/sheet-autopilot.html">See Sheet Autopilot</a><a class="btn" href="mailto:jesper@fabrune.se?subject=Tell%20me%20when%20Sheet%20Autopilot%20is%20out">Tell me when it is out</a></div></div></aside>
+<section class="gsrc"><h2>Sources</h2><p>Limits and rules change. These are the pages we checked:</p><ul><li><a href="https://developers.google.com/apps-script/guides/triggers/installable" rel="noopener">Google: installable triggers</a></li><li><a href="https://developers.google.com/apps-script/guides/services/quotas" rel="noopener">Google: Apps Script quotas</a></li><li><a href="https://developers.google.com/apps-script/guides/client-verification" rel="noopener">Google: unverified apps</a></li></ul>
+<p>Found a mistake? Tell us at <a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a>.</p></section></article>
+<section class="gmore"><h2>Read next</h2><div class="gcards"><a class="tile gcard" href="../guides/google-forms-auto-reply.html"><small>Google Sheets</small><b>How to send an automatic reply from Google Forms</b><p>Everyone who fills in your form gets an answer at once, in your words. Free, with 30 lines you can copy.</p></a><a class="tile gcard" href="../guides/free-hosting-one-page-website.html"><small>Websites</small><b>Free hosting for a one-page business website</b><p>Not every free plan allows a business. Which ones do, what they limit, and how to be online in a few minutes.</p></a></div></section><script>document.querySelectorAll(".gcode button").forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(b.parentNode.querySelector("code").textContent).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1600)})}})</script></main>
+<footer><div class="fcols"><div><b>FABRUNE</b><br>Automation, AI, games, websites and the tech in between. Built and shipped fast. Northern Sweden, 2026.</div>
+<div><b>Services</b><br><a href="../services/automation-ai.html">Automation & AI</a><br><a href="../services/game-development.html">Game development</a><br><a href="../services/web-development.html">Web development</a><br><a href="../services/tech-consulting.html">Tech & consulting</a></div>
+<div><b>Games</b><br><a href="../games/pips-sky-islands.html">Pip's Sky Islands</a><br><a href="../games/pips-glide.html">Pip's Glide</a><br><a href="../games/pips-run.html">Pip's Run</a><br><a href="../games/pips-swarm.html">Pip's Swarm</a><br><a href="../games/pips-garden-defense.html">Pip's Garden Defense</a><br><a href="../games/pips-kart-hills.html">Pip's Kart Hills</a><br><a href="../games/pips-garden-merge.html">Pip's Garden Merge</a><br><a href="../games/pips-powder-dash.html">Pip's Powder Dash</a></div>
+<div><b>Studio</b><br><a href="../shop.html">Shop</a><br><a href="../guides.html">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a><br><a href="../press.html">Press kit</a><br><a href="../portal/">Client login</a><br><a href="../privacy.html">Privacy</a><br><a href="../terms.html">Terms</a></div></div>
+<p class="copy">© 2026 FABRUNE</p></footer></body></html>

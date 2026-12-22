@@ -30,7 +30,7 @@ def cards(items, p=''):
 <div class="pb"><p class="ptag">{x["tag"]}</p><h3><a href="{p}shop/{x["slug"]}.html">{x["title"]}</a></h3><p>{x["short"]}</p><p class="pprice">€{x["price"]}{"" if x["live"] else " <span>Coming soon</span>"}</p></div></article>''' for x in items)
 
 
-def build(page, items):
+def build(page, items, guides):
     anylive = any(x['live'] for x in items)
     page('shop.html', 'Shop — FABRUNE', f'''
 <section class="txt wide"><p class="eyebrow">Shop</p><h1 class="pt">Tools you download and keep.</h1>
@@ -57,6 +57,7 @@ def build(page, items):
 <section class="split"><div><h2>What it does</h2><ul class="feats">{li(x["points"])}</ul></div><div class="tile"><h2>What you get</h2><ul class="feats">{li(x["gets"])}</ul><p><strong>What you need.</strong> {x["need"]}</p></div></section>
 <section><h2>Have a look</h2><div class="pgal {s}">{shots}</div></section>
 <section class="pfaq"><h2>Good to know</h2>{faq}<details><summary>What if it does not work for me?</summary><p>If the product is broken or not what this page says, write to <a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a> and we fix it or give your money back. The products are sold without personal help, so the guide covers every step. See the <a href="../terms.html#shop">terms</a>.</p></details></section>
+<section><h2>Free guides</h2>{guides(s)}</section>
 <section class="cta"><h2>{x["title"]}, €{x["price"]}</h2><p>{"One payment, yours to keep." if x["live"] else "Not on sale yet. Send us a line and we tell you when it is."}</p><div class="btns center">{buy(x, " big")}</div></section>
 <section><h2>More from the shop</h2><div class="prods two">{cards([o for o in items if o is not x], "../")}</div></section>''',
              x['short'], 1, og=f'../shop/{s}', alt=x['title'], head=ld)

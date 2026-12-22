@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to publish an HTML5 game on CrazyGames</title><meta name="description" content="The CrazyGames requirements in the order you meet them: file size, covers, SDK code, Basic Launch, the numbers they look at, and when a game starts to earn.">
+<link rel="canonical" href="https://fabrune.se/guides/publish-html5-game-crazygames.html">
+<meta property="og:site_name" content="FABRUNE"><meta property="og:title" content="How to publish an HTML5 game on CrazyGames"><meta property="og:description" content="The CrazyGames requirements in the order you meet them: file size, covers, SDK code, Basic Launch, the numbers they look at, and when a game starts to earn."><meta property="og:type" content="article">
+<meta property="og:url" content="https://fabrune.se/guides/publish-html5-game-crazygames.html"><meta property="og:image" content="https://fabrune.se/img/og/guide-publish-html5-game-crazygames.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="How to publish an HTML5 game on CrazyGames">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="How to publish an HTML5 game on CrazyGames"><meta name="twitter:description" content="The CrazyGames requirements in the order you meet them: file size, covers, SDK code, Basic Launch, the numbers they look at, and when a game starts to earn."><meta name="twitter:image" content="https://fabrune.se/img/og/guide-publish-html5-game-crazygames.jpg"><meta name="twitter:image:alt" content="How to publish an HTML5 game on CrazyGames">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to publish an HTML5 game on CrazyGames", "description": "The CrazyGames requirements in the order you meet them: file size, covers, SDK code, Basic Launch, the numbers they look at, and when a game starts to earn.", "image": "https://fabrune.se/img/og/guide-publish-html5-game-crazygames.jpg", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "mainEntityOfPage": "https://fabrune.se/guides/publish-html5-game-crazygames.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "FABRUNE", "url": "https://fabrune.se/"}, "publisher": {"@type": "Organization", "name": "FABRUNE", "url": "https://fabrune.se/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://fabrune.se/guides.html"}, {"@type": "ListItem", "position": 2, "name": "How to publish an HTML5 game on CrazyGames", "item": "https://fabrune.se/guides/publish-html5-game-crazygames.html"}]}</script>
+<link rel="stylesheet" href="../style.css"><link rel="icon" href="../img/fmark.svg"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="logo" href="../index.html"><span class="mark">F</span>FABRUNE</a>
+<button class="burger" aria-label="Menu" aria-expanded="false" onclick="var n=document.querySelector('.top nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">☰</button>
+<nav><a href="../index.html">Home</a><a href="../services.html">Services</a><a href="../games.html">Games</a><a href="../shop.html">Shop</a><a href="../guides.html" aria-current=page>Guides</a><a href="../about.html">About</a><a href="../contact.html">Contact</a><a class="plink" href="../portal/">Client login</a></nav></header>
+<main id="main">
+<article class="guide"><p class="eyebrow"><a href="../guides.html">Guides</a> / Browser games</p><h1 class="pt">How to publish an HTML5 game on CrazyGames</h1>
+<p class="gdate">Checked and updated <time datetime="2026-12-22">22 December 2026</time></p>
+<p>CrazyGames lets anyone submit a browser game, and it does not have to be only on their site. The requirements are spread over many pages, so here they are in the order you meet them. We make browser games ourselves and go through the same list. We have no connection to CrazyGames, and their own pages always win if something has changed.</p>
+
+<h2>How it works, in short</h2>
+<ol>
+<li>You upload the game in their developer portal, and they review it.</li>
+<li>If they say yes, it gets a <b>Basic Launch</b>: a test with real players, without ads and without income.</li>
+<li>If players like it, it can get a <b>Full Launch</b>, with ads and a share of the income.</li>
+</ol>
+
+<h2>1. The game itself</h2>
+<ul>
+<li><b>It must be your own.</b> Clones and games made from bought parts with nothing new are turned down. So are names and pictures you do not own.</li>
+<li><b>English is required.</b> Other languages are welcome if they are good.</li>
+<li><b>It must suit players from 13.</b> The limit is PEGI 12.</li>
+<li><b>The same speed on every screen.</b> Many games fail this without knowing. See <a href="javascript-game-loop-fixed-timestep.html">why games run too fast on some screens</a>.</li>
+<li><b>No fullscreen button of your own.</b> The site has one.</li>
+<li><b>No links to your other games on other sites</b>, and never to app stores.</li>
+<li><b>Text people can read.</b> At least 11 pixels when the game is shown at 800 × 450, the smallest size.</li>
+</ul>
+
+<h2>2. The files</h2>
+<div class="gtable"><table>
+<tr><th>What</th><th>Limit</th></tr>
+<tr><td>Whole game</td><td>250 MB, or 50 MB if you do not use their SDK</td></tr>
+<tr><td>Download before play starts</td><td>50 MB, or 20 MB to be shown on their mobile home page</td></tr>
+<tr><td>Number of files</td><td>1,500</td></tr>
+<tr><td>Links between files</td><td>Relative only: <code>img/hero.png</code>, never <code>/img/hero.png</code></td></tr>
+<tr><td>Browsers</td><td>Chrome and Edge must work. If Safari does not, the game is turned off there</td></tr>
+</table></div>
+<p>A small game in plain JavaScript is far below this. Aim lower anyway: their top games load in under 10 seconds.</p>
+<p>For phones, choose in the form if the game is upright or on its side, and the site asks players to turn the phone. Also add <code>user-select: none</code> to <code>body</code>, or a long press brings up the text menu in the middle of the game.</p>
+
+<h2>3. The SDK</h2>
+<p>The SDK is a script that tells CrazyGames when somebody is playing. It is not needed for Basic Launch, but it raises the size limit and you need it for Full Launch. Add this to the <code>&lt;head&gt;</code>:</p>
+<div class="gcode"><button type="button">Copy</button><pre tabindex="0"><code>&lt;script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"&gt;&lt;/script&gt;</code></pre></div>
+<p>On any other website the SDK gives errors when you call it. This keeps the same game working everywhere:</p>
+<div class="gcode"><button type="button">Copy</button><pre tabindex="0"><code>let sdk = null;
+
+async function startSdk() {
+  try {
+    await window.CrazyGames.SDK.init();
+    const found = window.CrazyGames.SDK;
+    if (found.environment !== "disabled") sdk = found;
+  } catch (error) {
+    // Blocked or offline: the game runs without the SDK
+  }
+}
+
+function roundStarts() { if (sdk) sdk.game.gameplayStart(); }
+function roundStops()  { if (sdk) sdk.game.gameplayStop(); }</code></pre></div>
+<p>Wait for <code>startSdk()</code> while the game loads. Call <code>roundStarts()</code> when play begins and after every break, and <code>roundStops()</code> in menus and when a round ends. To test, run the game on <code>localhost</code>. The SDK then writes every call to the browser console.</p>
+<p>For Full Launch you also need to follow their mute setting, <code>SDK.game.settings.muteAudio</code>, save progress to the player's account if the game has any, and let new players into the game with one click at most.</p>
+
+<h2>4. Pictures and video</h2>
+<div class="gtable"><table>
+<tr><th>What</th><th>Size</th></tr>
+<tr><td>Wide cover</td><td>1920 × 1080</td></tr>
+<tr><td>Tall cover</td><td>800 × 1200</td></tr>
+<tr><td>Square cover</td><td>800 × 800</td></tr>
+<tr><td>Preview video</td><td>15 to 20 seconds, at most 50 MB, no sound, one wide and one tall</td></tr>
+</table></div>
+<p>The only text allowed on a cover is the name of the game. No "Play now", no borders, no logos. All three should look like they belong together. Work on these, because the cover decides if anyone tries the game at all, and it is one of the things they measure.</p>
+
+<h2>5. Basic Launch: the numbers they look at</h2>
+<p>The test lasts at least 7 days and until the game has 500 plays, but no longer than 21 days. These are the levels CrazyGames itself gives for strong games:</p>
+<div class="gtable"><table>
+<tr><th>Number</th><th>Strong games</th></tr>
+<tr><td>Average play time</td><td>10 minutes or more</td></tr>
+<tr><td>Players who come back the next day</td><td>10 to 15 %</td></tr>
+<tr><td>Visitors who play for at least a minute</td><td>80 % or more</td></tr>
+<tr><td>Clicks on the cover</td><td>Among the best 20 % in the category</td></tr>
+</table></div>
+<p>So before you upload, ask what a player does in minute eight, and why they would open the game tomorrow. More stages, something to save up for and a daily reward help more than better graphics. You can restart the test once, but only within its first 7 days.</p>
+
+<h2>6. Money</h2>
+<p>Basic Launch pays nothing. After a Full Launch you get a share of the ad income. It is paid out every month once you have at least €100, by bank transfer or PayPal. CrazyGames gives no figures for what a game earns, so be careful with anyone who does. You still own the game and may publish it in other places too.</p>
+
+<h2>If they say no</h2>
+<p>You get feedback, and you can send the game again after a real improvement. They say themselves that small changes usually get the same answer.</p>
+
+<h2>Checklist before you press submit</h2>
+<ul class="gcheck">
+<li>Play the uploaded version in their preview, not only the one on your computer</li>
+<li>Play it on a phone, with sound, and switch to another app and back</li>
+<li>Reload the page: is the progress still there?</li>
+<li>Block the SDK with an ad blocker: does the game still start?</li>
+<li>Let somebody who has never seen it play for five minutes, and say nothing</li>
+</ul>
+
+<aside class="gprod"><a href="../shop/arcade-kit.html" tabindex="-1" aria-hidden="true"><img src="../img/shop/arcade-kit.jpg" alt="" width="1200" height="630" loading="lazy"></a>
+<div><p class="gfrom">From our shop</p><h2>Arcade Kit</h2><p>Arcade Kit has the CrazyGames SDK built in: start and stop events, the mute setting, saves, and video breaks for the day your game gets a full launch. A small script packs your game for upload. You bring the idea, the look and the levels, because CrazyGames says no to template games uploaded unchanged.</p><p class="gprice">Not on sale yet. Planned price €39</p><div class="btns"><a class="btn pop" href="../shop/arcade-kit.html">See Arcade Kit</a><a class="btn" href="mailto:jesper@fabrune.se?subject=Tell%20me%20when%20Arcade%20Kit%20is%20out">Tell me when it is out</a></div></div></aside>
+<section class="gsrc"><h2>Sources</h2><p>Limits and rules change. These are the pages we checked:</p><ul><li><a href="https://docs.crazygames.com/requirements/intro/" rel="noopener">CrazyGames: requirements</a></li><li><a href="https://docs.crazygames.com/requirements/technical/" rel="noopener">CrazyGames: technical requirements</a></li><li><a href="https://docs.crazygames.com/requirements/gameplay/" rel="noopener">CrazyGames: gameplay requirements</a></li><li><a href="https://docs.crazygames.com/requirements/game-covers/" rel="noopener">CrazyGames: game covers</a></li><li><a href="https://docs.crazygames.com/resources/basic-launch-metrics/" rel="noopener">CrazyGames: Basic Launch metrics</a></li><li><a href="https://docs.crazygames.com/sdk/html5-v3/intro" rel="noopener">CrazyGames: HTML5 SDK</a></li><li><a href="https://docs.crazygames.com/faq/" rel="noopener">CrazyGames: FAQ</a></li></ul>
+<p>Found a mistake? Tell us at <a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a>.</p></section></article>
+<section class="gmore"><h2>Read next</h2><div class="gcards"><a class="tile gcard" href="../guides/javascript-game-loop-fixed-timestep.html"><small>Browser games</small><b>Why your JavaScript game runs too fast on some screens</b><p>Right on your screen, more than twice as fast on a gaming monitor. See it happen, then fix it with 15 lines.</p></a></div></section><script>document.querySelectorAll(".gcode button").forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(b.parentNode.querySelector("code").textContent).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1600)})}})</script></main>
+<footer><div class="fcols"><div><b>FABRUNE</b><br>Automation, AI, games, websites and the tech in between. Built and shipped fast. Northern Sweden, 2026.</div>
+<div><b>Services</b><br><a href="../services/automation-ai.html">Automation & AI</a><br><a href="../services/game-development.html">Game development</a><br><a href="../services/web-development.html">Web development</a><br><a href="../services/tech-consulting.html">Tech & consulting</a></div>
+<div><b>Games</b><br><a href="../games/pips-sky-islands.html">Pip's Sky Islands</a><br><a href="../games/pips-glide.html">Pip's Glide</a><br><a href="../games/pips-run.html">Pip's Run</a><br><a href="../games/pips-swarm.html">Pip's Swarm</a><br><a href="../games/pips-garden-defense.html">Pip's Garden Defense</a><br><a href="../games/pips-kart-hills.html">Pip's Kart Hills</a><br><a href="../games/pips-garden-merge.html">Pip's Garden Merge</a><br><a href="../games/pips-powder-dash.html">Pip's Powder Dash</a></div>
+<div><b>Studio</b><br><a href="../shop.html">Shop</a><br><a href="../guides.html">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a><br><a href="../press.html">Press kit</a><br><a href="../portal/">Client login</a><br><a href="../privacy.html">Privacy</a><br><a href="../terms.html">Terms</a></div></div>
+<p class="copy">© 2026 FABRUNE</p></footer></body></html>

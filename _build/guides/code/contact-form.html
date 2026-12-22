@@ -1,0 +1,20 @@
+<form id="contact" action="https://formspree.io/f/YOUR_ID" method="POST">
+  <label for="name">Name</label>
+  <input id="name" name="name" autocomplete="name" required>
+
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" autocomplete="email" required>
+
+  <label for="message">Message</label>
+  <textarea id="message" name="message" rows="6" required></textarea>
+
+  <div class="trap" aria-hidden="true">
+    <label for="gotcha">Leave this empty</label>
+    <input id="gotcha" name="_gotcha" tabindex="-1" autocomplete="off">
+  </div>
+
+  <button>Send</button>
+  <p id="status" role="status"></p>
+</form>
+
+<style>.trap { position: absolute; left: -9999px; }</style>
