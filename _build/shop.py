@@ -50,7 +50,7 @@ def build(page, items):
         if x['live']:
             ld = '\n<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@type': 'Product', 'name': x['title'], 'description': x['short'], 'image': f'https://fabrune.se/img/shop/{s}.jpg', 'brand': {'@type': 'Brand', 'name': 'FABRUNE'},
                 'offers': {'@type': 'Offer', 'price': x['price'], 'priceCurrency': 'EUR', 'availability': 'https://schema.org/InStock', 'url': f'https://fabrune.se/shop/{s}.html'}}, ensure_ascii=False) + '</script>'
-        price = f'<p class="bigprice">€{x["price"]}<span>{"One payment. VAT may be added for your country." if x["live"] else "Planned price. Not on sale yet."}</span></p>'
+        price = f'<p class="bigprice">€{x["price"]}<span>{"One payment, VAT included." if x["live"] else "Planned price. Not on sale yet."}</span></p>'
         page(f'shop/{s}.html', f'{x["title"]} — FABRUNE', f'''
 <section class="phero"><div><p class="eyebrow"><a href="../shop.html">Shop</a> / {x["title"]}</p><h1 class="pt">{x["title"]}</h1><p class="lead">{x["lead"]}</p>{price}<div class="btns">{buy(x, " big")}{demos}</div></div>
 <img src="../img/shop/{s}.jpg" alt="{x["title"]}" width="1200" height="630"></section>
