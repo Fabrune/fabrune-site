@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why your JavaScript game runs too fast on some screens</title><meta name="description" content="A canvas game that is right at 60 Hz runs more than twice as fast at 144 Hz. See it live, and fix it with a fixed timestep game loop in plain JavaScript.">
+<link rel="canonical" href="https://fabrune.se/guides/javascript-game-loop-fixed-timestep.html">
+<meta property="og:site_name" content="FABRUNE"><meta property="og:title" content="Why your JavaScript game runs too fast on some screens"><meta property="og:description" content="A canvas game that is right at 60 Hz runs more than twice as fast at 144 Hz. See it live, and fix it with a fixed timestep game loop in plain JavaScript."><meta property="og:type" content="article">
+<meta property="og:url" content="https://fabrune.se/guides/javascript-game-loop-fixed-timestep.html"><meta property="og:image" content="https://fabrune.se/img/og/guide-javascript-game-loop-fixed-timestep.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Why your JavaScript game runs too fast on some screens">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Why your JavaScript game runs too fast on some screens"><meta name="twitter:description" content="A canvas game that is right at 60 Hz runs more than twice as fast at 144 Hz. See it live, and fix it with a fixed timestep game loop in plain JavaScript."><meta name="twitter:image" content="https://fabrune.se/img/og/guide-javascript-game-loop-fixed-timestep.jpg"><meta name="twitter:image:alt" content="Why your JavaScript game runs too fast on some screens">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Why your JavaScript game runs too fast on some screens", "description": "A canvas game that is right at 60 Hz runs more than twice as fast at 144 Hz. See it live, and fix it with a fixed timestep game loop in plain JavaScript.", "image": "https://fabrune.se/img/og/guide-javascript-game-loop-fixed-timestep.jpg", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "mainEntityOfPage": "https://fabrune.se/guides/javascript-game-loop-fixed-timestep.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "FABRUNE", "url": "https://fabrune.se/"}, "publisher": {"@type": "Organization", "name": "FABRUNE", "url": "https://fabrune.se/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://fabrune.se/guides.html"}, {"@type": "ListItem", "position": 2, "name": "Why your JavaScript game runs too fast on some screens", "item": "https://fabrune.se/guides/javascript-game-loop-fixed-timestep.html"}]}</script>
+<link rel="stylesheet" href="../style.css"><link rel="icon" href="../img/fmark.svg"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="logo" href="../index.html"><span class="mark">F</span>FABRUNE</a>
+<button class="burger" aria-label="Menu" aria-expanded="false" onclick="var n=document.querySelector('.top nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">☰</button>
+<nav><a href="../index.html">Home</a><a href="../services.html">Services</a><a href="../games.html">Games</a><a href="../shop.html">Shop</a><a href="../guides.html" aria-current=page>Guides</a><a href="../about.html">About</a><a href="../contact.html">Contact</a><a class="plink" href="../portal/">Client login</a></nav></header>
+<main id="main">
+<article class="guide"><p class="eyebrow"><a href="../guides.html">Guides</a> / Browser games</p><h1 class="pt">Why your JavaScript game runs too fast on some screens</h1>
+<p class="gdate">Checked and updated <time datetime="2026-12-22">22 December 2026</time></p>
+<p>Your game feels right on your computer. Then a friend with a gaming monitor tries it, and everything moves at double speed. The reason is almost always the game loop, and the fix is about 15 lines.</p>
+
+<h2>See the problem</h2>
+<p>Both squares below should move 300 pixels per second. Choose another screen and see what happens to the first one.</p>
+<div class="gdemo" id="loopdemo">
+<div class="ghz" role="group" aria-label="Screen to imitate"><button type="button" data-hz="30">30 Hz</button><button type="button" data-hz="60" aria-pressed="true">60 Hz</button><button type="button" data-hz="144">144 Hz</button><button type="button" data-hz="240">240 Hz</button><button type="button" class="gstop">Stop</button></div>
+<p>Moves per frame: <b id="ld-a">300</b> pixels per second</p><canvas id="ld-ca" height="56" aria-hidden="true"></canvas>
+<p>Moves by time: <b id="ld-b">300</b> pixels per second</p><canvas id="ld-cb" height="56" aria-hidden="true"></canvas>
+</div>
+<script>(function(){
+var box=document.getElementById("loopdemo"),hz=60,run=!matchMedia("(prefers-reduced-motion:reduce)").matches,a=0,b=0,oldB=0,saved=0,frames=0,last=0,on=0,STEP=1/120;
+var cs=["ld-ca","ld-cb"].map(function(i){return document.getElementById(i)}),bs=box.querySelectorAll("[data-hz]"),stop=box.querySelector(".gstop"),lime=getComputedStyle(document.documentElement).getPropertyValue("--lime")||"#d8ff4f";
+function paint(c,x,col){var d=Math.min(devicePixelRatio||1,2),w=c.clientWidth,h=56;if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);c.height=h*d}var g=c.getContext("2d");g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.fillStyle=col;g.fillRect(x%(w+40)-40,8,40,40)}
+function show(){paint(cs[0],a,"#ff8a7a");paint(cs[1],oldB+(b-oldB)*(saved/STEP),lime)}
+function tick(now){on=0;var dt=Math.min((now-last)/1000,.1);last=now;
+frames+=dt*hz;while(frames>=1){frames--;a+=5;saved+=1/hz;while(saved>=STEP){oldB=b;b+=300*STEP;saved-=STEP}}
+show();if(run)go()}
+function go(){if(!on){on=1;requestAnimationFrame(tick)}}
+function label(){stop.textContent=run?"Stop":"Start"}
+bs.forEach(function(x){x.onclick=function(){hz=+x.dataset.hz;bs.forEach(function(y){y.setAttribute("aria-pressed",y===x)});document.getElementById("ld-a").textContent=5*hz}});
+stop.onclick=function(){run=!run;label();if(run){last=performance.now();go()}};
+addEventListener("resize",show);label();a=b=oldB=60;show();last=performance.now();if(run)go()})();</script>
+
+<h2>Why it happens</h2>
+<p>Most first game loops look like this:</p>
+<div class="gcode"><button type="button">Copy</button><pre tabindex="0"><code>function frame() {
+  player.x += 5;    // 5 pixels per frame
+  draw();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);</code></pre></div>
+<p>The browser calls <code>requestAnimationFrame</code> once for every picture the screen shows. A normal screen shows 60 per second. Many phones show 120 and gaming monitors 144 or more. Five pixels per frame is 300 pixels per second on the first and 720 on a 144 Hz screen.</p>
+<p>You may not notice it yourself, because your own screen always looks right. It also goes the other way: some browsers slow down to 30 when a phone saves battery, and then the game runs at half speed.</p>
+
+<h2>The common fix is only half right</h2>
+<p>The usual advice is to multiply every movement by the time since the last frame. Straight movement is then correct. Jumps are not. Gravity changes the speed during the jump, and a slow screen takes that change in bigger bites.</p>
+<p>With a jump speed of 900 and a gravity of 2,400, the same jump gets this high:</p>
+<div class="gtable"><table class="small"><tr><th>Screen</th><th>Jump height</th></tr>
+<tr><td>30 Hz</td><td>154 pixels</td></tr>
+<tr><td>60 Hz</td><td>161 pixels</td></tr>
+<tr><td>144 Hz</td><td>166 pixels</td></tr></table></div>
+<p>If a platform is 160 pixels up, some of your players can never reach it.</p>
+
+<h2>The fix: always move in equal steps</h2>
+<p>Let the screen draw as often as it likes, but move the game in steps that are always equally long. Save the time that has passed and spend it one step at a time.</p>
+<div class="gcode"><button type="button">Copy</button><pre tabindex="0"><code>const STEP = 1 / 120;   // the game always moves in steps of 1/120 second
+let last = 0, saved = 0;
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  // Seconds since the last frame, but never more than 0.1
+  const passed = Math.min((now - last) / 1000, 0.1);
+  last = now;
+  saved += passed;
+  while (saved &gt;= STEP) {
+    update(STEP);
+    saved -= STEP;
+  }
+  draw(saved / STEP);
+}
+requestAnimationFrame(now =&gt; { last = now; frame(now); });</code></pre></div>
+<p>On a 60 Hz screen this makes two steps per frame, and on 240 Hz one step every second frame. The game itself never knows which screen it is on.</p>
+<p>The <code>0.1</code> is important. When the player changes tab, the browser stops calling your loop. Without a limit, the game would try to catch up on ten minutes in one go when they come back.</p>
+
+<h2>Draw between the steps</h2>
+<p>There is almost always a little time left over that is not enough for a step. If you ignore it, movement looks slightly uneven. So remember the last position as well, and draw in between. That is what the number sent to <code>draw</code> is for.</p>
+<div class="gcode"><button type="button">Copy</button><pre tabindex="0"><code>const player = { x: 0, y: 0, vy: 0, oldX: 0, oldY: 0 };
+const SPEED = 300, GRAVITY = 2400;   // pixels per second, and per second squared
+
+function update(dt) {
+  player.oldX = player.x;
+  player.oldY = player.y;
+  player.x += SPEED * dt;
+  player.vy += GRAVITY * dt;
+  // 0 is the ground, up is negative
+  player.y = Math.min(0, player.y + player.vy * dt);
+  if (player.y === 0) player.vy = 0;
+}
+
+function draw(part) {
+  const x = player.oldX + (player.x - player.oldX) * part;
+  const y = player.oldY + (player.y - player.oldY) * part;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(x, 300 + y, 40, 40);
+}</code></pre></div>
+<p>The picture is up to 1/120 second behind the game, which nobody can see.</p>
+
+<h2>Check it without buying a new monitor</h2>
+<ul>
+<li>Limit your own loop. Skip every second call to <code>frame</code> and see if the game still moves at the same speed.</li>
+<li>Try a phone with a 120 Hz screen, and then turn on its battery saver.</li>
+<li>Look for numbers without time in them: <code>timer--</code>, <code>if (frameCount % 60 === 0)</code> and <code>speed *= 0.98</code> all depend on the screen. Move them into <code>update</code>, and they are right again.</li>
+</ul>
+<p>If you want to publish on a game site, this is not optional. CrazyGames, for example, requires that physics are the same on 144 Hz and 165 Hz screens. Here is <a href="publish-html5-game-crazygames.html">the rest of what they ask for</a>.</p>
+
+<aside class="gprod"><a href="../shop/arcade-kit.html" tabindex="-1" aria-hidden="true"><img src="../img/shop/arcade-kit.jpg" alt="" width="1200" height="630" loading="lazy"></a>
+<div><p class="gfrom">From our shop</p><h2>Arcade Kit</h2><p>Arcade Kit already works this way: its games move in steps of 1/120 second on every screen. Around that loop you get four complete games, a stage map, a shop, missions, saves and sound, in plain JavaScript.</p><p class="gprice">Not on sale yet. Planned price €39</p><div class="btns"><a class="btn pop" href="../shop/arcade-kit.html">See Arcade Kit</a><a class="btn" href="mailto:jesper@fabrune.se?subject=Tell%20me%20when%20Arcade%20Kit%20is%20out">Tell me when it is out</a></div></div></aside>
+<section class="gsrc"><h2>Sources</h2><p>Limits and rules change. These are the pages we checked:</p><ul><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame" rel="noopener">MDN: requestAnimationFrame</a></li><li><a href="https://docs.crazygames.com/requirements/gameplay/" rel="noopener">CrazyGames: gameplay requirements</a></li></ul>
+<p>Found a mistake? Tell us at <a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a>.</p></section></article>
+<section class="gmore"><h2>Read next</h2><div class="gcards"><a class="tile gcard" href="../guides/publish-html5-game-crazygames.html"><small>Browser games</small><b>How to publish an HTML5 game on CrazyGames</b><p>File sizes, covers, SDK code and the test launch: the requirements in the order you meet them.</p></a></div></section><script>document.querySelectorAll(".gcode button").forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(b.parentNode.querySelector("code").textContent).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1600)})}})</script></main>
+<footer><div class="fcols"><div><b>FABRUNE</b><br>Automation, AI, games, websites and the tech in between. Built and shipped fast. Northern Sweden, 2026.</div>
+<div><b>Services</b><br><a href="../services/automation-ai.html">Automation & AI</a><br><a href="../services/game-development.html">Game development</a><br><a href="../services/web-development.html">Web development</a><br><a href="../services/tech-consulting.html">Tech & consulting</a></div>
+<div><b>Games</b><br><a href="../games/pips-jar-jam.html">Pip's Jar Jam</a><br><a href="../games/pips-big-dig.html">Pip's Big Dig</a><br><a href="../games/pips-pancake-stop.html">Pip's Pancake Stop</a><br><a href="../games/pips-sky-islands.html">Pip's Sky Islands</a><br><a href="../games/pips-glide.html">Pip's Glide</a><br><a href="../games/pips-run.html">Pip's Run</a><br><a href="../games/pips-swarm.html">Pip's Swarm</a><br><a href="../games/pips-garden-defense.html">Pip's Garden Defense</a><br><a href="../games/pips-kart-hills.html">Pip's Kart Hills</a><br><a href="../games/pips-garden-merge.html">Pip's Garden Merge</a><br><a href="../games/pips-powder-dash.html">Pip's Powder Dash</a></div>
+<div><b>Studio</b><br><a href="../shop.html">Shop</a><br><a href="../guides.html">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a><br><a href="../press.html">Press kit</a><br><a href="../portal/">Client login</a><br><a href="../privacy.html">Privacy</a><br><a href="../terms.html">Terms</a></div></div>
+<p class="copy">© 2026 FABRUNE</p></footer></body></html>

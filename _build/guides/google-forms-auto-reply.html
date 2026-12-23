@@ -1,0 +1,47 @@
+<p>Google Forms can send people a copy of their answers, but you cannot change what that email says. For a reply in your own words you need a small script in the Google Sheet that collects the answers. It is free, takes about ten minutes, and you do not have to know how to code.</p>
+
+<h2>First check: is the built-in copy enough?</h2>
+<p>If people only need proof of what they sent, you can skip the script:</p>
+<ol>
+<li>In your form, open <b>Settings</b> and find <b>Responses</b>.</li>
+<li>Set <b>Collect email addresses</b> to <b>Responder input</b> or <b>Verified</b>.</li>
+<li>Set <b>Send responders a copy of their response</b> to <b>Always</b>.</li>
+</ol>
+<p>The email is a list of the answers. For a greeting, opening hours or "we will answer tomorrow", read on.</p>
+
+<h2>Set up your own reply</h2>
+<h3>1. Connect the form to a sheet</h3>
+<p>Your form needs one question for the name and one for the email address. In the example they are called <b>Name</b> and <b>Email</b>. Open the <b>Responses</b> tab of the form and click <b>Link to Sheets</b>.</p>
+<h3>2. Paste the script</h3>
+<p>In the sheet, choose <b>Extensions &gt; Apps Script</b>. Delete what is there and paste this. Change the company name and the message.</p>
+{{code:form-auto-reply.gs}}
+<p>Click <b>Save</b>.</p>
+<h3>3. Tell Google when to run it</h3>
+<ol>
+<li>Click <b>Triggers</b> (the clock) on the left, then <b>Add Trigger</b>.</li>
+<li>Choose the function <b>sendAutoReply</b>.</li>
+<li>Event source: <b>From spreadsheet</b>. Event type: <b>On form submit</b>.</li>
+<li>Save, and give the script permission to send email as you.</li>
+</ol>
+<p>With a normal Gmail account, Google warns that the app is not verified. That is expected: the app is the script you just pasted, and Google has not reviewed it. Choose <b>Advanced</b> and go on. Do this only with code you have read or trust.</p>
+<h3>4. Test it</h3>
+<p>Open the form as a visitor, use your own address and send. The reply normally arrives within a minute.</p>
+
+<h2>When it does not work</h2>
+<p>Open <b>Executions</b> on the left in Apps Script. Every run is listed there with its error.</p>
+<div class="gtable"><table>
+<tr><th>What you see</th><th>Why, and what to do</th></tr>
+<tr><td>"Cannot read properties of undefined (reading 'namedValues')"</td><td>You pressed Run in the editor. The script needs a real form answer, so send one through the form instead.</td></tr>
+<tr><td>"No valid email address, nothing sent"</td><td>The question has another name. The message lists the names in your form. Copy the right one into <code>EMAIL_QUESTION</code>, letter for letter. If the form collects addresses by itself, the column is often called <b>Email Address</b>.</td></tr>
+<tr><td>No run in the list</td><td>The trigger is missing, or the form is linked to another sheet.</td></tr>
+<tr><td>Two emails each time</td><td>There are two triggers. Delete one.</td></tr>
+<tr><td>It ran, but nothing arrived</td><td>Look in the spam folder, and in Sent in the Gmail account that owns the script.</td></tr>
+</table></div>
+
+<h2>Good to know before you rely on it</h2>
+<ul>
+<li><b>There is a daily limit.</b> A free Gmail account can reach 100 recipients per day from scripts, a paid Workspace account 1,500. New Workspace accounts have lower limits at first.</li>
+<li><b>It is sent from your address.</b> The trigger runs as the person who created it, and replies come back to that inbox.</li>
+<li><b>Do not repeat their message in the reply.</b> Anyone can type somebody else's address in a form. If your reply includes the text they wrote, a spammer can use your form to send it.</li>
+<li><b>Say what happens next.</b> "We answer within one working day" is more useful than "Thank you for your submission". Only promise what you can keep.</li>
+</ul>

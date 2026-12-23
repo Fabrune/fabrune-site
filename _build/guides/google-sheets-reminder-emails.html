@@ -1,0 +1,43 @@
+<p>You have a sheet with names, email addresses and dates. You want it to write to people by itself when a date comes near or has passed. Google Sheets has no button for that, but a short script can check the dates every morning. It costs nothing and runs even when your computer is off.</p>
+
+<h2>1. Set up the sheet</h2>
+<p>The example reminds people about unpaid invoices. Name the tab <b>Invoices</b> and use these six columns, in this order:</p>
+<div class="gtable"><table>
+<tr><th>A: Name</th><th>B: Email</th><th>C: Due date</th><th>D: What</th><th>E: Paid</th><th>F: Reminded</th></tr>
+<tr><td>Anna Berg</td><td>anna@example.com</td><td>2027-01-15</td><td>Invoice 104</td><td></td><td></td></tr>
+<tr><td>Leo Hart</td><td>leo@example.com</td><td>2027-01-10</td><td>Invoice 101</td><td>yes</td><td></td></tr>
+</table></div>
+<p>Write anything in <b>Paid</b> when the money is in. Leave <b>Reminded</b> empty, the script fills it in.</p>
+<p><b>Do you already have old rows?</b> Write something in Reminded for them first. Otherwise everyone with an old unpaid row gets an email on the first morning.</p>
+
+<h2>2. Paste the script</h2>
+<p>Choose <b>Extensions &gt; Apps Script</b>, delete what is there, paste this and save. Change the company name, the number of days and the text.</p>
+{{code:date-reminders.gs}}
+
+<h2>3. Test it on yourself</h2>
+<p>Add one row with your own address and a date from last week, and make sure all other rows are marked. Select <b>sendReminders</b> at the top and click <b>Run</b>. Google asks for permission the first time. With a normal Gmail account it also warns that the app is not verified, because the script is your own copy. Choose <b>Advanced</b> to go on.</p>
+<p>You should get one email and see a date in Reminded. Run it again: nothing more should be sent.</p>
+
+<h2>4. Let it run every morning</h2>
+<ol>
+<li>Click <b>Triggers</b> (the clock) on the left, then <b>Add Trigger</b>.</li>
+<li>Choose <b>sendReminders</b>, event source <b>Time-driven</b>, type <b>Day timer</b>.</li>
+<li>Pick an hour and save.</li>
+</ol>
+<p>Google picks a time within that hour. If a run fails, you get an email with the subject "Summary of failures for Apps Script".</p>
+
+<h2>Remind before a date instead</h2>
+<p>For bookings, renewals or appointments you want the email before the date. Change the setting at the top to <code>var DAYS_BEFORE = 1;</code> and replace the two <code>daysLate</code> lines with these:</p>
+{{code:date-reminders-before.gs}}
+<p>Then rewrite the message, since nobody owes you anything yet.</p>
+
+<h2>Three mistakes that send too much or nothing</h2>
+<ul>
+<li><b>Checking for exactly three days.</b> Many scripts online compare with <code>==</code>. If one morning fails, those people are never reminded. This one takes everybody who is three days late or more and marks the row, so a missed day is caught the next morning.</li>
+<li><b>Dates that are text.</b> If "15/1 2027" sits to the left in the cell, Sheets sees text, and the script skips the row. Select the column and choose <b>Format &gt; Number &gt; Date</b>. If a cell does not change, type the date again.</li>
+<li><b>Two time zones.</b> The sheet and the script each have a time zone setting. If they differ, reminders can be a day off. In the sheet it is under <b>File &gt; Settings</b>, in Apps Script under <b>Project Settings</b>.</li>
+</ul>
+
+<h2>Limits</h2>
+<p>Scripts can email 100 recipients per day from a free Gmail account and 1,500 from a paid Workspace account. That is plenty for reminders, and too little for a newsletter.</p>
+<p>Rules about payment reminders, such as fees and how long you must wait, differ between countries. The script only sends the text you write.</p>

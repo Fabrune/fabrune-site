@@ -1,4 +1,4 @@
-# Builds 1200x630 Open Graph images into <OUT>/img/og/ (site, games overview, services, one per game in games.json).
+# Builds 1200x630 Open Graph images into <OUT>/img/og/ (site, games overview, services, one per guide, one per game in games.json).
 # Usage: python3 og.py <OUT>  (run after gen2.py, which imports the game covers)
 import sys, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -51,6 +51,19 @@ for t in ['Automation & AI','Games','Web','Tech & consulting']:
     d.rounded_rectangle([x,440,x+tw+44,496],28,outline=(58,64,74),width=2,fill=(20,23,28)); d.text((x+22,468),t,font=fo,fill=INK,anchor='lm'); x+=tw+60
 d.text((W-80,H-60),'fabrune.se/services',font=f('SemiBold',26),fill=LIME,anchor='rm')
 save(im,'services')
+# Guides: the title as text
+import json
+for g in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'guides','guides.json'),encoding='utf-8')):
+    im,d=grid(); logo(d,80,70); fo=f('ExtraBold',68); lines=['']
+    for w in g['title'].split():
+        t=(lines[-1]+' '+w).strip()
+        if d.textlength(t,font=fo)>W-160: lines.append(w)
+        else: lines[-1]=t
+    y=350-len(lines)*41
+    for l in lines: d.text((80,y),l,font=fo,fill=INK); y+=82
+    d.text((82,H-60),g['topic'],font=f('Medium',30),fill=MUTE,anchor='lm')
+    d.text((W-80,H-60),'fabrune.se/guides',font=f('SemiBold',26),fill=LIME,anchor='rm')
+    save(im,'guide-'+g['slug'])
 # Per game: full-bleed cover + badge
 for g in GAMES:
     slug=g['slug']

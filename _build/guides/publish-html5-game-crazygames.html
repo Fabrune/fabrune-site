@@ -1,0 +1,75 @@
+<p>CrazyGames lets anyone submit a browser game, and it does not have to be only on their site. The requirements are spread over many pages, so here they are in the order you meet them. We make browser games ourselves and go through the same list. We have no connection to CrazyGames, and their own pages always win if something has changed.</p>
+
+<h2>How it works, in short</h2>
+<ol>
+<li>You upload the game in their developer portal, and they review it.</li>
+<li>If they say yes, it gets a <b>Basic Launch</b>: a test with real players, without ads and without income.</li>
+<li>If players like it, it can get a <b>Full Launch</b>, with ads and a share of the income.</li>
+</ol>
+
+<h2>1. The game itself</h2>
+<ul>
+<li><b>It must be your own.</b> Clones and games made from bought parts with nothing new are turned down. So are names and pictures you do not own.</li>
+<li><b>English is required.</b> Other languages are welcome if they are good.</li>
+<li><b>It must suit players from 13.</b> The limit is PEGI 12.</li>
+<li><b>The same speed on every screen.</b> Many games fail this without knowing. See <a href="javascript-game-loop-fixed-timestep.html">why games run too fast on some screens</a>.</li>
+<li><b>No fullscreen button of your own.</b> The site has one.</li>
+<li><b>No links to your other games on other sites</b>, and never to app stores.</li>
+<li><b>Text people can read.</b> At least 11 pixels when the game is shown at 800 × 450, the smallest size.</li>
+</ul>
+
+<h2>2. The files</h2>
+<div class="gtable"><table>
+<tr><th>What</th><th>Limit</th></tr>
+<tr><td>Whole game</td><td>250 MB, or 50 MB if you do not use their SDK</td></tr>
+<tr><td>Download before play starts</td><td>50 MB, or 20 MB to be shown on their mobile home page</td></tr>
+<tr><td>Number of files</td><td>1,500</td></tr>
+<tr><td>Links between files</td><td>Relative only: <code>img/hero.png</code>, never <code>/img/hero.png</code></td></tr>
+<tr><td>Browsers</td><td>Chrome and Edge must work. If Safari does not, the game is turned off there</td></tr>
+</table></div>
+<p>A small game in plain JavaScript is far below this. Aim lower anyway: their top games load in under 10 seconds.</p>
+<p>For phones, choose in the form if the game is upright or on its side, and the site asks players to turn the phone. Also add <code>user-select: none</code> to <code>body</code>, or a long press brings up the text menu in the middle of the game.</p>
+
+<h2>3. The SDK</h2>
+<p>The SDK is a script that tells CrazyGames when somebody is playing. It is not needed for Basic Launch, but it raises the size limit and you need it for Full Launch. Add this to the <code>&lt;head&gt;</code>:</p>
+{{code:crazygames-sdk-tag.html}}
+<p>On any other website the SDK gives errors when you call it. This keeps the same game working everywhere:</p>
+{{code:crazygames-sdk.js}}
+<p>Wait for <code>startSdk()</code> while the game loads. Call <code>roundStarts()</code> when play begins and after every break, and <code>roundStops()</code> in menus and when a round ends. To test, run the game on <code>localhost</code>. The SDK then writes every call to the browser console.</p>
+<p>For Full Launch you also need to follow their mute setting, <code>SDK.game.settings.muteAudio</code>, save progress to the player's account if the game has any, and let new players into the game with one click at most.</p>
+
+<h2>4. Pictures and video</h2>
+<div class="gtable"><table>
+<tr><th>What</th><th>Size</th></tr>
+<tr><td>Wide cover</td><td>1920 × 1080</td></tr>
+<tr><td>Tall cover</td><td>800 × 1200</td></tr>
+<tr><td>Square cover</td><td>800 × 800</td></tr>
+<tr><td>Preview video</td><td>15 to 20 seconds, at most 50 MB, no sound, one wide and one tall</td></tr>
+</table></div>
+<p>The only text allowed on a cover is the name of the game. No "Play now", no borders, no logos. All three should look like they belong together. Work on these, because the cover decides if anyone tries the game at all, and it is one of the things they measure.</p>
+
+<h2>5. Basic Launch: the numbers they look at</h2>
+<p>The test lasts at least 7 days and until the game has 500 plays, but no longer than 21 days. These are the levels CrazyGames itself gives for strong games:</p>
+<div class="gtable"><table>
+<tr><th>Number</th><th>Strong games</th></tr>
+<tr><td>Average play time</td><td>10 minutes or more</td></tr>
+<tr><td>Players who come back the next day</td><td>10 to 15 %</td></tr>
+<tr><td>Visitors who play for at least a minute</td><td>80 % or more</td></tr>
+<tr><td>Clicks on the cover</td><td>Among the best 20 % in the category</td></tr>
+</table></div>
+<p>So before you upload, ask what a player does in minute eight, and why they would open the game tomorrow. More stages, something to save up for and a daily reward help more than better graphics. You can restart the test once, but only within its first 7 days.</p>
+
+<h2>6. Money</h2>
+<p>Basic Launch pays nothing. After a Full Launch you get a share of the ad income. It is paid out every month once you have at least €100, by bank transfer or PayPal. CrazyGames gives no figures for what a game earns, so be careful with anyone who does. You still own the game and may publish it in other places too.</p>
+
+<h2>If they say no</h2>
+<p>You get feedback, and you can send the game again after a real improvement. They say themselves that small changes usually get the same answer.</p>
+
+<h2>Checklist before you press submit</h2>
+<ul class="gcheck">
+<li>Play the uploaded version in their preview, not only the one on your computer</li>
+<li>Play it on a phone, with sound, and switch to another app and back</li>
+<li>Reload the page: is the progress still there?</li>
+<li>Block the SDK with an ad blocker: does the game still start?</li>
+<li>Let somebody who has never seen it play for five minutes, and say nothing</li>
+</ul>

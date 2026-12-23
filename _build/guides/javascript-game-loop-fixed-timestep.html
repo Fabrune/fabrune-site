@@ -1,0 +1,56 @@
+<p>Your game feels right on your computer. Then a friend with a gaming monitor tries it, and everything moves at double speed. The reason is almost always the game loop, and the fix is about 15 lines.</p>
+
+<h2>See the problem</h2>
+<p>Both squares below should move 300 pixels per second. Choose another screen and see what happens to the first one.</p>
+<div class="gdemo" id="loopdemo">
+<div class="ghz" role="group" aria-label="Screen to imitate"><button type="button" data-hz="30">30 Hz</button><button type="button" data-hz="60" aria-pressed="true">60 Hz</button><button type="button" data-hz="144">144 Hz</button><button type="button" data-hz="240">240 Hz</button><button type="button" class="gstop">Stop</button></div>
+<p>Moves per frame: <b id="ld-a">300</b> pixels per second</p><canvas id="ld-ca" height="56" aria-hidden="true"></canvas>
+<p>Moves by time: <b id="ld-b">300</b> pixels per second</p><canvas id="ld-cb" height="56" aria-hidden="true"></canvas>
+</div>
+<script>(function(){
+var box=document.getElementById("loopdemo"),hz=60,run=!matchMedia("(prefers-reduced-motion:reduce)").matches,a=0,b=0,oldB=0,saved=0,frames=0,last=0,on=0,STEP=1/120;
+var cs=["ld-ca","ld-cb"].map(function(i){return document.getElementById(i)}),bs=box.querySelectorAll("[data-hz]"),stop=box.querySelector(".gstop"),lime=getComputedStyle(document.documentElement).getPropertyValue("--lime")||"#d8ff4f";
+function paint(c,x,col){var d=Math.min(devicePixelRatio||1,2),w=c.clientWidth,h=56;if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);c.height=h*d}var g=c.getContext("2d");g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.fillStyle=col;g.fillRect(x%(w+40)-40,8,40,40)}
+function show(){paint(cs[0],a,"#ff8a7a");paint(cs[1],oldB+(b-oldB)*(saved/STEP),lime)}
+function tick(now){on=0;var dt=Math.min((now-last)/1000,.1);last=now;
+frames+=dt*hz;while(frames>=1){frames--;a+=5;saved+=1/hz;while(saved>=STEP){oldB=b;b+=300*STEP;saved-=STEP}}
+show();if(run)go()}
+function go(){if(!on){on=1;requestAnimationFrame(tick)}}
+function label(){stop.textContent=run?"Stop":"Start"}
+bs.forEach(function(x){x.onclick=function(){hz=+x.dataset.hz;bs.forEach(function(y){y.setAttribute("aria-pressed",y===x)});document.getElementById("ld-a").textContent=5*hz}});
+stop.onclick=function(){run=!run;label();if(run){last=performance.now();go()}};
+addEventListener("resize",show);label();a=b=oldB=60;show();last=performance.now();if(run)go()})();</script>
+
+<h2>Why it happens</h2>
+<p>Most first game loops look like this:</p>
+{{code:loop-naive.js}}
+<p>The browser calls <code>requestAnimationFrame</code> once for every picture the screen shows. A normal screen shows 60 per second. Many phones show 120 and gaming monitors 144 or more. Five pixels per frame is 300 pixels per second on the first and 720 on a 144 Hz screen.</p>
+<p>You may not notice it yourself, because your own screen always looks right. It also goes the other way: some browsers slow down to 30 when a phone saves battery, and then the game runs at half speed.</p>
+
+<h2>The common fix is only half right</h2>
+<p>The usual advice is to multiply every movement by the time since the last frame. Straight movement is then correct. Jumps are not. Gravity changes the speed during the jump, and a slow screen takes that change in bigger bites.</p>
+<p>With a jump speed of 900 and a gravity of 2,400, the same jump gets this high:</p>
+<div class="gtable"><table class="small"><tr><th>Screen</th><th>Jump height</th></tr>
+<tr><td>30 Hz</td><td>154 pixels</td></tr>
+<tr><td>60 Hz</td><td>161 pixels</td></tr>
+<tr><td>144 Hz</td><td>166 pixels</td></tr></table></div>
+<p>If a platform is 160 pixels up, some of your players can never reach it.</p>
+
+<h2>The fix: always move in equal steps</h2>
+<p>Let the screen draw as often as it likes, but move the game in steps that are always equally long. Save the time that has passed and spend it one step at a time.</p>
+{{code:loop-fixed.js}}
+<p>On a 60 Hz screen this makes two steps per frame, and on 240 Hz one step every second frame. The game itself never knows which screen it is on.</p>
+<p>The <code>0.1</code> is important. When the player changes tab, the browser stops calling your loop. Without a limit, the game would try to catch up on ten minutes in one go when they come back.</p>
+
+<h2>Draw between the steps</h2>
+<p>There is almost always a little time left over that is not enough for a step. If you ignore it, movement looks slightly uneven. So remember the last position as well, and draw in between. That is what the number sent to <code>draw</code> is for.</p>
+{{code:loop-game.js}}
+<p>The picture is up to 1/120 second behind the game, which nobody can see.</p>
+
+<h2>Check it without buying a new monitor</h2>
+<ul>
+<li>Limit your own loop. Skip every second call to <code>frame</code> and see if the game still moves at the same speed.</li>
+<li>Try a phone with a 120 Hz screen, and then turn on its battery saver.</li>
+<li>Look for numbers without time in them: <code>timer--</code>, <code>if (frameCount % 60 === 0)</code> and <code>speed *= 0.98</code> all depend on the screen. Move them into <code>update</code>, and they are right again.</li>
+</ul>
+<p>If you want to publish on a game site, this is not optional. CrazyGames, for example, requires that physics are the same on 144 Hz and 165 Hz screens. Here is <a href="publish-html5-game-crazygames.html">the rest of what they ask for</a>.</p>

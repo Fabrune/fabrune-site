@@ -1,0 +1,48 @@
+<p>A one-page website is a folder with an HTML file and some pictures. Several large hosts will show it to the world for free, with https and your own domain. But some free plans are only for personal projects, so check that before you put your company there.</p>
+<p><b>Short answer:</b> choose Cloudflare Pages if you want to forget about limits, or Netlify if you also want a contact form that works without another service.</p>
+
+<h2>What the free plans allow</h2>
+<div class="gtable"><table>
+<tr><th>Host</th><th>For a business?</th><th>Free limit</th><th>If you pass it</th></tr>
+<tr><td><b>Cloudflare Pages</b></td><td>Yes</td><td>No limit on visits or traffic for plain pages. 20,000 files, 25 MiB per file</td><td>Does not apply to plain pages</td></tr>
+<tr><td><b>Netlify</b></td><td>Yes</td><td>300 credits a month. Publishing costs 15, one GB of traffic 20, and 10,000 requests 2</td><td>All your sites pause until next month. No bill</td></tr>
+<tr><td><b>GitHub Pages</b></td><td>Not to run an online business or a web shop</td><td>About 100 GB of traffic a month, 1 GB site</td><td>GitHub may limit the site or contact you</td></tr>
+<tr><td><b>Vercel Hobby</b></td><td>No, personal and non-commercial use only</td><td>100 GB of traffic a month</td><td>The site can be paused</td></tr>
+</table></div>
+<p>What do Netlify's credits mean in practice? A page of 1 MB seen 5,000 times is about 5 GB, or 100 credits. Each time you publish a change costs 15 more. A small company page fits well, but twenty small changes in one month use everything. Change several things at a time, and look at the page on your own computer first.</p>
+
+<h2>Before you upload</h2>
+<ul>
+<li>The main file must be called <b>index.html</b>, in small letters, at the top of the folder.</li>
+<li>Links to your own pictures should look like <code>images/van.jpg</code>, not <code>C:\Users\...</code> and not <code>/images/van.jpg</code>.</li>
+<li>Capital letters matter online. <code>Van.JPG</code> and <code>van.jpg</code> are the same file on most computers and two different files on a web server. This is the most common reason for a missing picture.</li>
+<li>Make photos small. 1,600 pixels wide and under 300 kB is enough for most pages. A photo straight from a phone is often ten times that.</li>
+</ul>
+
+<h2>Put it online with Cloudflare</h2>
+<ol>
+<li>Create a free account at cloudflare.com and open <b>Workers &amp; Pages</b>.</li>
+<li>Choose <b>Create application</b>, <b>Get started</b>, and then to drag and drop your files.</li>
+<li>Give the project a name. It becomes the address: <code>name.pages.dev</code>.</li>
+<li>Drag in the folder and click <b>Deploy site</b>.</li>
+</ol>
+<p>Drag and drop takes up to 1,000 files, far more than a one-page site has. Do you only want to see how it looks online? <a href="https://www.cloudflare.com/drop/" rel="noopener">Cloudflare Drop</a> shows a folder for one hour without an account.</p>
+
+<h2>Put it online with Netlify</h2>
+<ol>
+<li>Create a free account and go to <a href="https://app.netlify.com/drop" rel="noopener">app.netlify.com/drop</a>.</li>
+<li>Drag the folder there. After a moment you get an address that ends in <code>netlify.app</code>.</li>
+<li>To change the site later, open the project, go to its production deploys and drag the new version of the folder there.</li>
+</ol>
+<p>If you drop the folder without logging in, visitors need a password until you have made an account and claimed the site. If it still asks for one after that, look at the project's visibility settings.</p>
+
+<h2>Use your own domain</h2>
+<p>An address like <code>yourcompany.com</code> is the one thing here that is not free. You buy it from a domain shop and pay per year. Compare the price for the second year, not only the first.</p>
+<p>Add the domain in the host's dashboard first, then follow what it says about DNS. With Cloudflare Pages:</p>
+<ul>
+<li><b>www.yourcompany.com</b> needs one CNAME record that points to <code>name.pages.dev</code>. You can keep the domain where it is.</li>
+<li><b>yourcompany.com</b> without www needs the whole domain's name servers moved to Cloudflare. If you have email on the domain, check that the mail records (MX and TXT) came along before you switch.</li>
+</ul>
+
+<h2>When free hosting is the wrong choice</h2>
+<p>These hosts show files. They do not run WordPress or a normal web shop with a stock list. If you need to log in and write news every day, or sell many products, choose a service made for that.</p>

@@ -9,17 +9,24 @@ python3 _build/og.py .     # share images in img/og/ (needs Pillow + Inter font)
 cp _build/style2.css style.css
 ```
 
+## Guides
+
+`guides.html` and `guides/<slug>.html` are built from `_build/guides/`: titles, search descriptions, product and
+sources in `guides.json`, the text in `<slug>.html` and the code readers copy in `code/`. Run
+`node _build/test_guides.mjs` after changing code. When you have checked the facts in a guide again, set `updated`
+in its row. The product box and the price follow `products.json`.
+
 ## Add a game
 
 Add one row to `_build/games.json` and run the build. That gives the game a landing page in
 `games/<slug>.html`, a card on the home and games pages, a footer link, a sitemap entry and an
 OG image. Fields: `slug`, `title`, `tag`, `status` (`live` or `soon`), `play_url` (needed when
-live), `short`, `features`, `cover` (file name in `img/`), `shots` (number of screenshots) and
+live), `portal` (the site it is played on, default CrazyGames), `short`, `features`, `cover` (file name in `img/`), `shots` (number of screenshots) and
 optional `source`: the `dist/covers/` folder from `package-crazygames.js`. With `source`, missing
 images are imported automatically (`img/<cover>` and `img/<slug>-shot1.jpg`...). To refresh the images after a new game
 version, delete the old ones in `img/` and run the build again. The order of the
-rows is the order on the site. When a game goes live on CrazyGames, change `status` to `live` and
-set `play_url`.
+rows is the order on the site. When a game goes live, change `status` to `live` and
+set `play_url`, plus `portal` if it is not CrazyGames. Buttons and texts follow these fields.
 
 ## Press kit
 
