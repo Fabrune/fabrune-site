@@ -56,7 +56,7 @@ export const SERVICES = {
                   "Har ni en spelidé eller ett spel ni vill att det ska påminna om?",
                   "Behövs topplista, tävling med priser eller insamling av e-post?",
                   "Finns ett lanseringsdatum eller en kampanjperiod?"],
-      extra: "Våra egna spel med Pip spelas på CrazyGames: https://fabrune.se/games.html" },
+      extra: "Tre av våra egna spel med Pip går att spela gratis på Playgama och fler är på väg: https://fabrune.se/games.html" },
     en: { title: "Game development", rate: "SEK 1,450/h",
       packages: [["Game prototype", "SEK 39,900", "A playable prototype to test the idea."],
                  ["Campaign / web game", "SEK 99,000", "A finished browser game for a campaign, event or brand."],
@@ -66,7 +66,7 @@ export const SERVICES = {
                   "Do you have a game idea, or a game it should feel like?",
                   "Do you need a leaderboard, a prize contest or e-mail sign-up?",
                   "Is there a launch date or campaign period?"],
-      extra: "Our own Pip games are played on CrazyGames: https://fabrune.se/games.html" } },
+      extra: "Three of our own Pip games are free to play on Playgama, with more on the way: https://fabrune.se/games.html" } },
 
   "Tech & consulting": {
     sv: { title: "Tech & konsultation", rate: "1 850 kr/h",
