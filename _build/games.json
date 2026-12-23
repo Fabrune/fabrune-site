@@ -236,5 +236,57 @@
       "U: undo, H: hint, J: spare jar, K: magic spoon"
     ],
     "orientation": "Landscape and portrait"
+  },
+  {
+    "slug": "pips-big-dig",
+    "title": "Pip's Big Dig",
+    "tag": "Digging adventure",
+    "status": "soon",
+    "short": "Drill down, grab the gems and bring the dinosaur bones home before your battery runs out! 70 digs in 7 worlds and a museum full of skeletons to complete.",
+    "features": [
+      "7 worlds, 70 stages, from Sunny Meadow to the Star Core",
+      "Something new in every world: falling boulders, shattering ice, stinky gas, dripping lava and locked vaults",
+      "Every stage you clear adds a bone: complete 7 skeletons, from Rexy the T-Rex to Cosmo the Star Dragon",
+      "Your museum earns coins from visitors, even while you are away",
+      "8 friends with their own perks, 6 drills and 7 upgrades, like a bigger bag, rocket boots and more bombs",
+      "Bottomless Pit endless mode, a daily dig, medals, missions and Easy, Normal or Hard"
+    ],
+    "cover": "pips-big-dig-landscape.jpg",
+    "shots": 4,
+    "source": "/mnt/project-files/pips-big-dig/dist/covers",
+    "genre": "Digging adventure",
+    "controls": [
+      "Arrow keys or WASD: dig and fly",
+      "Mouse or touch: hold where Pip should go, or drag like a joystick on touch screens",
+      "Space or B: drop a bomb",
+      "R: winch home (after buying the winch), F: finish when all bones are home"
+    ],
+    "orientation": "Landscape and portrait"
+  },
+  {
+    "slug": "pips-pancake-stop",
+    "title": "Pip's Pancake Stop",
+    "tag": "Cooking game",
+    "status": "soon",
+    "short": "Flip golden pancakes, stack them high and serve hungry animals before they lose patience! 70 stages in 7 diners, and your own diner to decorate.",
+    "features": [
+      "7 diners, 70 stages, from Sunny Meadow to the Star Diner",
+      "New batters, toppings and drinks along the way, plus a freezing griddle and a cheeky monkey that steals pancakes",
+      "Perfect flips and happy guests fill the Syrup Rush, when everything cooks in a flash and nothing can burn",
+      "Every world ends with a giant guest who orders a whole pancake tower",
+      "8 cooks with their own talents, 7 upgrades and a diner to decorate that earns coins while you are away",
+      "All-Day Breakfast endless mode, a daily stage, medals, missions and Easy, Normal or Hard"
+    ],
+    "cover": "pips-pancake-stop-landscape.jpg",
+    "shots": 4,
+    "source": "/mnt/project-files/pips-pancake-stop/dist/covers",
+    "genre": "Cooking and time management",
+    "controls": [
+      "Mouse or touch: tap batter, pancakes, toppings and drinks",
+      "Tap a guest to serve them first",
+      "Q, W, E: pour batter, Space: flip the pancake that is most done",
+      "1 to 5: toppings, R: drink"
+    ],
+    "orientation": "Landscape and portrait"
   }
 ]
