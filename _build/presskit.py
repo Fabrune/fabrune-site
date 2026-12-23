@@ -31,7 +31,7 @@ def fact_sheet(g, site):
     L = [f'{g["title"]}', '=' * len(g['title']), '', g['short'], '',
          f'Developer and publisher: {STUDIO} (FABRUNE, Sweden)',
          f'Genre: {g["genre"]}',
-         f'Status: {"Out now on CrazyGames" if not g["soon"] else "Coming soon to CrazyGames"}',
+         f'Status: {("Coming soon to " if g["soon"] else "Out now on ") + g["portal"]}',
          'Platform: Web browser (HTML5), desktop and mobile',
          f'Orientation: {g["orientation"]}',
          'Price: Free to play', 'Language: English',

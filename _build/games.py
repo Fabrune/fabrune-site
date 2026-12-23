@@ -1,7 +1,8 @@
 # Shared game catalogue for gen2.py and og.py. The list lives in _build/games.json.
 #
 # Each row: slug, title, tag, status ("live" or "soon"), short, features[], cover (file in img/),
-# shots (number of screenshots, img/<slug>-shot1.jpg ...), optional play_url (live games),
+# shots (number of screenshots, img/<slug>-shot1.jpg ...), play_url (needed when live),
+# optional portal (the site the game is played on, default CrazyGames),
 # optional og_crop ("top"), optional source (a package-crazygames.js covers/ folder).
 #
 # With "source", missing images are imported automatically: cover-landscape-1920x1080.png becomes
@@ -24,6 +25,7 @@ def load():
         seen.add(g['slug'])
         g['soon'] = g['status'] == 'soon'
         g.setdefault('shots', 0)
+        g.setdefault('portal', 'CrazyGames')
     return games
 
 
