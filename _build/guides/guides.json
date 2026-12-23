@@ -1,0 +1,108 @@
+[
+ {
+  "slug": "google-forms-auto-reply",
+  "title": "How to send an automatic reply from Google Forms",
+  "desc": "Send your own confirmation email to everyone who answers your Google Form. A short free script, step by step, and what to check when it does not work.",
+  "card": "Everyone who fills in your form gets an answer at once, in your words. Free, with 30 lines you can copy.",
+  "topic": "Google Sheets",
+  "product": "sheet-autopilot",
+  "pitch": "The script above answers a form. Sheet Autopilot does that too, and also keeps a list of the enquiries, makes quotes as PDF and reminds people about bookings and unpaid invoices. You change the texts in a tab instead of in the code, and it starts in draft mode so you can read every email first.",
+  "date": "2026-12-22",
+  "related": ["google-sheets-reminder-emails", "contact-form-static-website"],
+  "sources": [
+   ["Google: view and manage form responses", "https://support.google.com/docs/answer/139706?hl=en"],
+   ["Google: event objects in Apps Script", "https://developers.google.com/apps-script/guides/triggers/events"],
+   ["Google: Apps Script quotas", "https://developers.google.com/apps-script/guides/services/quotas"],
+   ["Google: unverified apps", "https://developers.google.com/apps-script/guides/client-verification"]
+  ]
+ },
+ {
+  "slug": "google-sheets-reminder-emails",
+  "title": "Send reminder emails from Google Sheets by date",
+  "desc": "A free Google Sheets script that emails customers when a date in the sheet is near or has passed. For unpaid invoices, bookings and renewals.",
+  "card": "The sheet looks at its dates every morning and emails the people who need a nudge. Once each, not every day.",
+  "topic": "Google Sheets",
+  "product": "sheet-autopilot",
+  "pitch": "The script above sends one kind of reminder. Sheet Autopilot handles bookings and invoices in the same list, sends a second invoice reminder if the first did not help, and writes a log for each row. It also answers enquiries and makes quotes as PDF. It starts in draft mode, so nothing goes out until you say so.",
+  "date": "2026-12-22",
+  "related": ["google-forms-auto-reply", "free-hosting-one-page-website"],
+  "sources": [
+   ["Google: installable triggers", "https://developers.google.com/apps-script/guides/triggers/installable"],
+   ["Google: Apps Script quotas", "https://developers.google.com/apps-script/guides/services/quotas"],
+   ["Google: unverified apps", "https://developers.google.com/apps-script/guides/client-verification"]
+  ]
+ },
+ {
+  "slug": "free-hosting-one-page-website",
+  "title": "Free hosting for a one-page business website",
+  "desc": "Where a small business can put a one-page HTML website for free, what each free plan allows, and how to get it online with your own domain.",
+  "card": "Not every free plan allows a business. Which ones do, what they limit, and how to be online in a few minutes.",
+  "topic": "Websites",
+  "product": "launch-pages",
+  "pitch": "Hosting is the easy part. If you do not have the page yet, Launch Pages is five finished one-page websites: for trades, restaurants, portfolios, online services and events. Each is a folder with one HTML file and its fonts, so it can go straight to any of the hosts above.",
+  "date": "2026-12-22",
+  "related": ["contact-form-static-website", "google-forms-auto-reply"],
+  "sources": [
+   ["Cloudflare: Pages limits", "https://developers.cloudflare.com/pages/platform/limits/"],
+   ["Cloudflare: custom domains", "https://developers.cloudflare.com/pages/configuration/custom-domains/"],
+   ["Cloudflare: direct upload", "https://developers.cloudflare.com/pages/get-started/direct-upload/"],
+   ["Netlify: how credits work", "https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/"],
+   ["Netlify: Netlify Drop", "https://docs.netlify.com/start/quickstarts/netlify-drop-quickstart/"],
+   ["GitHub: Pages limits", "https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits"],
+   ["Vercel: terms, section 4", "https://vercel.com/terms"]
+  ]
+ },
+ {
+  "slug": "contact-form-static-website",
+  "title": "Add a contact form to a static HTML website",
+  "desc": "Make a contact form work on a plain HTML website without a server of your own. Free form services compared, with code for the form, the thank-you text and spam.",
+  "card": "A plain HTML page cannot send email by itself. Four ways to solve it, and a form you can copy.",
+  "topic": "Websites",
+  "product": "launch-pages",
+  "pitch": "Every page in Launch Pages already has a styled contact form. Paste the address from your form service in one place and messages go there. Until you do, the form opens the visitor's email app with everything filled in.",
+  "date": "2026-12-22",
+  "related": ["free-hosting-one-page-website", "google-forms-auto-reply"],
+  "sources": [
+   ["Formspree: account limits", "https://help.formspree.io/articles/account-management/account-limits"],
+   ["Formspree: honeypot", "https://help.formspree.io/articles/building-your-form/honeypot-spam-filtering"],
+   ["Web3Forms", "https://web3forms.com/"],
+   ["Netlify: forms setup", "https://docs.netlify.com/manage/forms/setup/"],
+   ["Netlify: how credits work", "https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/"]
+  ]
+ },
+ {
+  "slug": "javascript-game-loop-fixed-timestep",
+  "title": "Why your JavaScript game runs too fast on some screens",
+  "desc": "A canvas game that is right at 60 Hz runs more than twice as fast at 144 Hz. See it live, and fix it with a fixed timestep game loop in plain JavaScript.",
+  "card": "Right on your screen, more than twice as fast on a gaming monitor. See it happen, then fix it with 15 lines.",
+  "topic": "Browser games",
+  "product": "arcade-kit",
+  "pitch": "Arcade Kit already works this way: its games move in steps of 1/120 second on every screen. Around that loop you get four complete games, a stage map, a shop, missions, saves and sound, in plain JavaScript.",
+  "date": "2026-12-22",
+  "related": ["publish-html5-game-crazygames"],
+  "sources": [
+   ["MDN: requestAnimationFrame", "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame"],
+   ["CrazyGames: gameplay requirements", "https://docs.crazygames.com/requirements/gameplay/"]
+  ]
+ },
+ {
+  "slug": "publish-html5-game-crazygames",
+  "title": "How to publish an HTML5 game on CrazyGames",
+  "desc": "The CrazyGames requirements in the order you meet them: file size, covers, SDK code, Basic Launch, the numbers they look at, and when a game starts to earn.",
+  "card": "File sizes, covers, SDK code and the test launch: the requirements in the order you meet them.",
+  "topic": "Browser games",
+  "product": "arcade-kit",
+  "pitch": "Arcade Kit has the CrazyGames SDK built in: start and stop events, the mute setting, saves, and video breaks for the day your game gets a full launch. A small script packs your game for upload. You bring the idea, the look and the levels, because CrazyGames says no to template games uploaded unchanged.",
+  "date": "2026-12-22",
+  "related": ["javascript-game-loop-fixed-timestep"],
+  "sources": [
+   ["CrazyGames: requirements", "https://docs.crazygames.com/requirements/intro/"],
+   ["CrazyGames: technical requirements", "https://docs.crazygames.com/requirements/technical/"],
+   ["CrazyGames: gameplay requirements", "https://docs.crazygames.com/requirements/gameplay/"],
+   ["CrazyGames: game covers", "https://docs.crazygames.com/requirements/game-covers/"],
+   ["CrazyGames: Basic Launch metrics", "https://docs.crazygames.com/resources/basic-launch-metrics/"],
+   ["CrazyGames: HTML5 SDK", "https://docs.crazygames.com/sdk/html5-v3/intro"],
+   ["CrazyGames: FAQ", "https://docs.crazygames.com/faq/"]
+  ]
+ }
+]

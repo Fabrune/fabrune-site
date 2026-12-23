@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free hosting for a one-page business website</title><meta name="description" content="Where a small business can put a one-page HTML website for free, what each free plan allows, and how to get it online with your own domain.">
+<link rel="canonical" href="https://fabrune.se/guides/free-hosting-one-page-website.html">
+<meta property="og:site_name" content="FABRUNE"><meta property="og:title" content="Free hosting for a one-page business website"><meta property="og:description" content="Where a small business can put a one-page HTML website for free, what each free plan allows, and how to get it online with your own domain."><meta property="og:type" content="article">
+<meta property="og:url" content="https://fabrune.se/guides/free-hosting-one-page-website.html"><meta property="og:image" content="https://fabrune.se/img/og/guide-free-hosting-one-page-website.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Free hosting for a one-page business website">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Free hosting for a one-page business website"><meta name="twitter:description" content="Where a small business can put a one-page HTML website for free, what each free plan allows, and how to get it online with your own domain."><meta name="twitter:image" content="https://fabrune.se/img/og/guide-free-hosting-one-page-website.jpg"><meta name="twitter:image:alt" content="Free hosting for a one-page business website">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Free hosting for a one-page business website", "description": "Where a small business can put a one-page HTML website for free, what each free plan allows, and how to get it online with your own domain.", "image": "https://fabrune.se/img/og/guide-free-hosting-one-page-website.jpg", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "mainEntityOfPage": "https://fabrune.se/guides/free-hosting-one-page-website.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "FABRUNE", "url": "https://fabrune.se/"}, "publisher": {"@type": "Organization", "name": "FABRUNE", "url": "https://fabrune.se/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://fabrune.se/guides.html"}, {"@type": "ListItem", "position": 2, "name": "Free hosting for a one-page business website", "item": "https://fabrune.se/guides/free-hosting-one-page-website.html"}]}</script>
+<link rel="stylesheet" href="../style.css"><link rel="icon" href="../img/fmark.svg"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="logo" href="../index.html"><span class="mark">F</span>FABRUNE</a>
+<button class="burger" aria-label="Menu" aria-expanded="false" onclick="var n=document.querySelector('.top nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">☰</button>
+<nav><a href="../index.html">Home</a><a href="../services.html">Services</a><a href="../games.html">Games</a><a href="../shop.html">Shop</a><a href="../guides.html" aria-current=page>Guides</a><a href="../about.html">About</a><a href="../contact.html">Contact</a><a class="plink" href="../portal/">Client login</a></nav></header>
+<main id="main">
+<article class="guide"><p class="eyebrow"><a href="../guides.html">Guides</a> / Websites</p><h1 class="pt">Free hosting for a one-page business website</h1>
+<p class="gdate">Checked and updated <time datetime="2026-12-22">22 December 2026</time></p>
+<p>A one-page website is a folder with an HTML file and some pictures. Several large hosts will show it to the world for free, with https and your own domain. But some free plans are only for personal projects, so check that before you put your company there.</p>
+<p><b>Short answer:</b> choose Cloudflare Pages if you want to forget about limits, or Netlify if you also want a contact form that works without another service.</p>
+
+<h2>What the free plans allow</h2>
+<div class="gtable"><table>
+<tr><th>Host</th><th>For a business?</th><th>Free limit</th><th>If you pass it</th></tr>
+<tr><td><b>Cloudflare Pages</b></td><td>Yes</td><td>No limit on visits or traffic for plain pages. 20,000 files, 25 MiB per file</td><td>Does not apply to plain pages</td></tr>
+<tr><td><b>Netlify</b></td><td>Yes</td><td>300 credits a month. Publishing costs 15, one GB of traffic 20, and 10,000 requests 2</td><td>All your sites pause until next month. No bill</td></tr>
+<tr><td><b>GitHub Pages</b></td><td>Not to run an online business or a web shop</td><td>About 100 GB of traffic a month, 1 GB site</td><td>GitHub may limit the site or contact you</td></tr>
+<tr><td><b>Vercel Hobby</b></td><td>No, personal and non-commercial use only</td><td>100 GB of traffic a month</td><td>The site can be paused</td></tr>
+</table></div>
+<p>What do Netlify's credits mean in practice? A page of 1 MB seen 5,000 times is about 5 GB, or 100 credits. Each time you publish a change costs 15 more. A small company page fits well, but twenty small changes in one month use everything. Change several things at a time, and look at the page on your own computer first.</p>
+
+<h2>Before you upload</h2>
+<ul>
+<li>The main file must be called <b>index.html</b>, in small letters, at the top of the folder.</li>
+<li>Links to your own pictures should look like <code>images/van.jpg</code>, not <code>C:\Users\...</code> and not <code>/images/van.jpg</code>.</li>
+<li>Capital letters matter online. <code>Van.JPG</code> and <code>van.jpg</code> are the same file on most computers and two different files on a web server. This is the most common reason for a missing picture.</li>
+<li>Make photos small. 1,600 pixels wide and under 300 kB is enough for most pages. A photo straight from a phone is often ten times that.</li>
+</ul>
+
+<h2>Put it online with Cloudflare</h2>
+<ol>
+<li>Create a free account at cloudflare.com and open <b>Workers &amp; Pages</b>.</li>
+<li>Choose <b>Create application</b>, <b>Get started</b>, and then to drag and drop your files.</li>
+<li>Give the project a name. It becomes the address: <code>name.pages.dev</code>.</li>
+<li>Drag in the folder and click <b>Deploy site</b>.</li>
+</ol>
+<p>Drag and drop takes up to 1,000 files, far more than a one-page site has. Do you only want to see how it looks online? <a href="https://www.cloudflare.com/drop/" rel="noopener">Cloudflare Drop</a> shows a folder for one hour without an account.</p>
+
+<h2>Put it online with Netlify</h2>
+<ol>
+<li>Create a free account and go to <a href="https://app.netlify.com/drop" rel="noopener">app.netlify.com/drop</a>.</li>
+<li>Drag the folder there. After a moment you get an address that ends in <code>netlify.app</code>.</li>
+<li>To change the site later, open the project, go to its production deploys and drag the new version of the folder there.</li>
+</ol>
+<p>If you drop the folder without logging in, visitors need a password until you have made an account and claimed the site. If it still asks for one after that, look at the project's visibility settings.</p>
+
+<h2>Use your own domain</h2>
+<p>An address like <code>yourcompany.com</code> is the one thing here that is not free. You buy it from a domain shop and pay per year. Compare the price for the second year, not only the first.</p>
+<p>Add the domain in the host's dashboard first, then follow what it says about DNS. With Cloudflare Pages:</p>
+<ul>
+<li><b>www.yourcompany.com</b> needs one CNAME record that points to <code>name.pages.dev</code>. You can keep the domain where it is.</li>
+<li><b>yourcompany.com</b> without www needs the whole domain's name servers moved to Cloudflare. If you have email on the domain, check that the mail records (MX and TXT) came along before you switch.</li>
+</ul>
+
+<h2>When free hosting is the wrong choice</h2>
+<p>These hosts show files. They do not run WordPress or a normal web shop with a stock list. If you need to log in and write news every day, or sell many products, choose a service made for that.</p>
+
+<aside class="gprod"><a href="../shop/launch-pages.html" tabindex="-1" aria-hidden="true"><img src="../img/shop/launch-pages.jpg" alt="" width="1200" height="630" loading="lazy"></a>
+<div><p class="gfrom">From our shop</p><h2>Launch Pages</h2><p>Hosting is the easy part. If you do not have the page yet, Launch Pages is five finished one-page websites: for trades, restaurants, portfolios, online services and events. Each is a folder with one HTML file and its fonts, so it can go straight to any of the hosts above.</p><p class="gprice">Not on sale yet. Planned price €29</p><div class="btns"><a class="btn pop" href="../shop/launch-pages.html">See Launch Pages</a><a class="btn" href="mailto:jesper@fabrune.se?subject=Tell%20me%20when%20Launch%20Pages%20is%20out">Tell me when it is out</a></div></div></aside>
+<section class="gsrc"><h2>Sources</h2><p>Limits and rules change. These are the pages we checked:</p><ul><li><a href="https://developers.cloudflare.com/pages/platform/limits/" rel="noopener">Cloudflare: Pages limits</a></li><li><a href="https://developers.cloudflare.com/pages/configuration/custom-domains/" rel="noopener">Cloudflare: custom domains</a></li><li><a href="https://developers.cloudflare.com/pages/get-started/direct-upload/" rel="noopener">Cloudflare: direct upload</a></li><li><a href="https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/" rel="noopener">Netlify: how credits work</a></li><li><a href="https://docs.netlify.com/start/quickstarts/netlify-drop-quickstart/" rel="noopener">Netlify: Netlify Drop</a></li><li><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits" rel="noopener">GitHub: Pages limits</a></li><li><a href="https://vercel.com/terms" rel="noopener">Vercel: terms, section 4</a></li></ul>
+<p>Found a mistake? Tell us at <a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a>.</p></section></article>
+<section class="gmore"><h2>Read next</h2><div class="gcards"><a class="tile gcard" href="../guides/contact-form-static-website.html"><small>Websites</small><b>Add a contact form to a static HTML website</b><p>A plain HTML page cannot send email by itself. Four ways to solve it, and a form you can copy.</p></a><a class="tile gcard" href="../guides/google-forms-auto-reply.html"><small>Google Sheets</small><b>How to send an automatic reply from Google Forms</b><p>Everyone who fills in your form gets an answer at once, in your words. Free, with 30 lines you can copy.</p></a></div></section></main>
+<footer><div class="fcols"><div><b>FABRUNE</b><br>Automation, AI, games, websites and the tech in between. Built and shipped fast. Northern Sweden, 2026.</div>
+<div><b>Services</b><br><a href="../services/automation-ai.html">Automation & AI</a><br><a href="../services/game-development.html">Game development</a><br><a href="../services/web-development.html">Web development</a><br><a href="../services/tech-consulting.html">Tech & consulting</a></div>
+<div><b>Games</b><br><a href="../games/pips-jar-jam.html">Pip's Jar Jam</a><br><a href="../games/pips-big-dig.html">Pip's Big Dig</a><br><a href="../games/pips-pancake-stop.html">Pip's Pancake Stop</a><br><a href="../games/pips-sky-islands.html">Pip's Sky Islands</a><br><a href="../games/pips-glide.html">Pip's Glide</a><br><a href="../games/pips-run.html">Pip's Run</a><br><a href="../games/pips-swarm.html">Pip's Swarm</a><br><a href="../games/pips-garden-defense.html">Pip's Garden Defense</a><br><a href="../games/pips-kart-hills.html">Pip's Kart Hills</a><br><a href="../games/pips-garden-merge.html">Pip's Garden Merge</a><br><a href="../games/pips-powder-dash.html">Pip's Powder Dash</a></div>
+<div><b>Studio</b><br><a href="../shop.html">Shop</a><br><a href="../guides.html">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a><br><a href="../press.html">Press kit</a><br><a href="../portal/">Client login</a><br><a href="../privacy.html">Privacy</a><br><a href="../terms.html">Terms</a></div></div>
+<p class="copy">© 2026 FABRUNE</p></footer></body></html>

@@ -1,0 +1,298 @@
+[
+  {
+    "slug": "pips-jar-jam",
+    "title": "Pip's Jar Jam",
+    "tag": "Sorting puzzle",
+    "status": "live",
+    "portal": "Playgama",
+    "play_url": "https://playgama.ai/play/wfizkhoop5lsvs",
+    "short": "Pour the candy and sort every jar! 70 candy puzzles in 7 shops, with wrapped candies, frozen jars, customers to serve and an endless Candy Rush.",
+    "features": [
+      "7 candy shops, 70 stages, from Candy Corner to the Jar Factory",
+      "Something new in every shop: wrapped mystery candies, frozen jars, sticker jars and candy machines",
+      "Serve customers in the right order and earn tips",
+      "Every stage can be solved, and the game tells you when you are stuck",
+      "8 friends with their own perks, upgrades like a spare jar and a magic spoon, and new jar styles",
+      "Candy Rush endless mode, a daily stage, medals, missions, a free gift chest and Easy, Normal or Hard"
+    ],
+    "cover": "pips-jar-jam-landscape.jpg",
+    "shots": 4,
+    "source": "/mnt/project-files/pips-jar-jam/dist/covers",
+    "genre": "Sorting puzzle",
+    "controls": [
+      "Tap or click a jar, then another jar: pour the top candy",
+      "Or drag from one jar to another",
+      "Arrow keys + Space: choose and pour with the keyboard",
+      "U: undo, H: hint, J: spare jar, K: magic spoon"
+    ],
+    "orientation": "Landscape and portrait"
+  },
+  {
+    "slug": "pips-big-dig",
+    "title": "Pip's Big Dig",
+    "tag": "Digging adventure",
+    "status": "live",
+    "portal": "Playgama",
+    "play_url": "https://playgama.ai/play/5g4v5y5wxafwhv",
+    "short": "Drill down, grab the gems and bring the dinosaur bones home before your battery runs out! 70 digs in 7 worlds and a museum full of skeletons to complete.",
+    "features": [
+      "7 worlds, 70 stages, from Sunny Meadow to the Star Core",
+      "Something new in every world: falling boulders, shattering ice, stinky gas, dripping lava and locked vaults",
+      "Every stage you clear adds a bone: complete 7 skeletons, from Rexy the T-Rex to Cosmo the Star Dragon",
+      "Your museum earns coins from visitors, even while you are away",
+      "8 friends with their own perks, 6 drills and 7 upgrades, like a bigger bag, rocket boots and more bombs",
+      "Bottomless Pit endless mode, a daily dig, medals, missions and Easy, Normal or Hard"
+    ],
+    "cover": "pips-big-dig-landscape.jpg",
+    "shots": 4,
+    "source": "/mnt/project-files/pips-big-dig/dist/covers",
+    "genre": "Digging adventure",
+    "controls": [
+      "Arrow keys or WASD: dig and fly",
+      "Mouse or touch: hold where Pip should go, or drag like a joystick on touch screens",
+      "Space or B: drop a bomb",
+      "R: winch home (after buying the winch), F: finish when all bones are home"
+    ],
+    "orientation": "Landscape and portrait"
+  },
+  {
+    "slug": "pips-pancake-stop",
+    "title": "Pip's Pancake Stop",
+    "tag": "Cooking game",
+    "status": "live",
+    "portal": "Playgama",
+    "play_url": "https://playgama.ai/play/r2pufpmksurclb",
+    "short": "Flip golden pancakes, stack them high and serve hungry animals before they lose patience! 70 stages in 7 diners, and your own diner to decorate.",
+    "features": [
+      "7 diners, 70 stages, from Sunny Meadow to the Star Diner",
+      "New batters, toppings and drinks along the way, plus a freezing griddle and a cheeky monkey that steals pancakes",
+      "Perfect flips and happy guests fill the Syrup Rush, when everything cooks in a flash and nothing can burn",
+      "Every world ends with a giant guest who orders a whole pancake tower",
+      "8 cooks with their own talents, 7 upgrades and a diner to decorate that earns coins while you are away",
+      "All-Day Breakfast endless mode, a daily stage, medals, missions and Easy, Normal or Hard"
+    ],
+    "cover": "pips-pancake-stop-landscape.jpg",
+    "shots": 4,
+    "source": "/mnt/project-files/pips-pancake-stop/dist/covers",
+    "genre": "Cooking and time management",
+    "controls": [
+      "Mouse or touch: tap batter, pancakes, toppings and drinks",
+      "Tap a guest to serve them first",
+      "Q, W, E: pour batter, Space: flip the pancake that is most done",
+      "1 to 5: toppings, R: drink"
+    ],
+    "orientation": "Landscape and portrait"
+  },
+  {
+    "slug": "pips-sky-islands",
+    "title": "Pip's Sky Islands",
+    "tag": "3D puzzle platformer",
+    "status": "soon",
+    "short": "A 3D puzzle platformer for grown-ups with gravity issues. Push crates, press switches and hop across floating islands through the ages of time.",
+    "features": [
+      "20 hand-built stages + tutorial",
+      "Travel through the eras: from Primordial Dawn to Neon Tomorrow",
+      "Push and grab crates, hit switches, team up with your own echo",
+      "Play as Pip, Mochi or Bolt, each with a power: glide, super jump, dash",
+      "Collect stars to unlock hats in the wardrobe",
+      "Adjustable difficulty and colour themes"
+    ],
+    "cover": "pips-sky-islands-landscape.jpg",
+    "og_crop": "top",
+    "shots": 4,
+    "genre": "Puzzle platformer (3D)",
+    "controls": [
+      "WASD or arrow keys: move, Space: jump, Shift: run",
+      "Q / E or drag: turn the camera",
+      "F: grab a crate, C: call your echo, R: restart",
+      "Mobile: on-screen stick and buttons"
+    ],
+    "orientation": "Landscape",
+    "play_url": "https://www.crazygames.com/search?q=pip%27s+sky+islands"
+  },
+  {
+    "slug": "pips-glide",
+    "title": "Pip's Glide",
+    "tag": "One-button flyer",
+    "status": "soon",
+    "short": "Glide with Pip across floating sky islands. Hold to rise, release to dive, and land to bank your seeds.",
+    "features": [
+      "5 worlds, 50 stages + endless mode",
+      "One-button controls: hold to rise",
+      "Three difficulty levels",
+      "Unlock characters, gliders and upgrades",
+      "Daily gift and missions",
+      "Progress saved to your CrazyGames account"
+    ],
+    "cover": "pips-glide-landscape.png",
+    "shots": 4,
+    "genre": "One-button flyer",
+    "controls": [
+      "Hold mouse button, Space or Up arrow: fly up",
+      "Release: glide and dive down",
+      "Mobile: touch and hold to fly up"
+    ],
+    "orientation": "Landscape",
+    "play_url": "https://www.crazygames.com/search?q=pip%27s+glide"
+  },
+  {
+    "slug": "pips-run",
+    "title": "Pip's Run",
+    "tag": "Auto-runner",
+    "status": "soon",
+    "short": "Run, jump and glide with Pip through 70 stages! Fill the Rush meter to smash through everything, ride ziplines and outrun Grumble the monster.",
+    "features": [
+      "7 worlds, 70 stages + Endless, from crumbling bridges in Sunset Canyon to geysers and meteors in Ember Volcano",
+      "Tap to jump, double jump, hold to glide",
+      "Rush: fill the meter with seeds and smash through everything",
+      "Outrun Grumble, the grumpy monster that wakes up at the end of every world",
+      "8 friends with their own talents, like Mochi's triple jump, plus shoes and upgrades",
+      "Daily stage with a new twist every day, medals, missions, a free gift chest and Easy, Normal or Hard"
+    ],
+    "cover": "pips-run-landscape.jpg",
+    "shots": 4,
+    "genre": "Auto-runner",
+    "controls": [
+      "Click, tap or Space: jump",
+      "Press again in the air: double jump",
+      "Hold: jump higher and glide",
+      "P: pause, M: mute"
+    ],
+    "orientation": "Landscape and portrait",
+    "source": "/mnt/project-files/uppladdning-crazygames/run"
+  },
+  {
+    "slug": "pips-swarm",
+    "title": "Pip's Swarm",
+    "tag": "Survival arena",
+    "status": "soon",
+    "short": "Survive the weed swarm with Pip! Your weapons fire on their own, so dash through danger, level up and combine 11 weapons into powerful evolutions.",
+    "features": [
+      "8 arenas, from Meadow to Candy Kingdom and Ember Volcano, each with its own weeds and its own boss",
+      "11 weapons and 11 items that combine into powerful evolutions",
+      "Glide-dash through danger, then pick a new power on every level up",
+      "Smash flower pots, open treasure chests and chase the golden weed, or see how long you last in Endless",
+      "8 characters who all start with a different weapon, and 12 permanent upgrades",
+      "Daily run with a new twist every day, medals, missions, a free gift chest and Easy, Normal or Hard"
+    ],
+    "cover": "pips-swarm-landscape.jpg",
+    "shots": 4,
+    "genre": "Survival arena (survivor-like)",
+    "controls": [
+      "WASD or arrow keys: move",
+      "Space or Shift: glide-dash",
+      "Mobile: drag anywhere to move, tap Glide to dash",
+      "Weapons fire on their own",
+      "1/2/3 or click: pick an upgrade, R: reroll"
+    ],
+    "orientation": "Landscape",
+    "source": "/mnt/project-files/uppladdning-crazygames/swarm"
+  },
+  {
+    "slug": "pips-garden-defense",
+    "title": "Pip's Garden Defense",
+    "tag": "Tower defense",
+    "status": "soon",
+    "short": "Hungry pests are marching to Pip's seed barn! Plant 9 kinds of garden towers, upgrade them to Master level and beat 7 giant bosses in 70 stages.",
+    "features": [
+      "7 worlds, 70 stages + the Endless Garden",
+      "9 garden towers, from Pea Slinger to Sun Beam, Glide Fan and Pumpkin Roller, each with a special power at Master level",
+      "7 giant bosses with their own tricks: the Hornet Queen calls for help, the Frost Worm freezes your towers",
+      "8 heroes with powers like Seed Storm, Bunny Stomp and Meteor Shower",
+      "Permanent upgrades, flower-pot paints and up to 3x game speed",
+      "Daily stage with a new twist every day, medals, missions, a free gift chest and Easy, Normal or Hard"
+    ],
+    "cover": "pips-garden-defense-landscape.jpg",
+    "shots": 4,
+    "source": "/mnt/project-files/uppladdning-crazygames/garden-defense",
+    "genre": "Tower defense",
+    "controls": [
+      "Click or tap a grass tile: plant a tower",
+      "Click or tap a tower: upgrade or sell it",
+      "1-7: pick a tower when a tile is selected, U: upgrade, X: sell",
+      "Space: send the next wave (early = bonus seeds)",
+      "F: game speed 1x / 2x / 3x",
+      "Q: hero power"
+    ],
+    "orientation": "Landscape"
+  },
+  {
+    "slug": "pips-kart-hills",
+    "title": "Pip's Kart Hills",
+    "tag": "Hill-climb driver",
+    "status": "soon",
+    "short": "Drive Pip's kart over wild hills, flip through the air, fire the nitro and grab the stars before your fuel runs out. 70 stages and 8 crazy vehicles!",
+    "features": [
+      "7 worlds, 70 stages: meadows, canyons, mushroom woods, icy peaks, candy hills, a volcano and the Moon",
+      "Endless Road, where the world changes as you drive",
+      "Flips, perfect landings and smashed crates fill your nitro",
+      "8 vehicles to unlock, from Mochi's Bunny Buggy to Nova's Star Cruiser",
+      "Upgrade engine, tyres, suspension, fuel tank, air control and coin magnet",
+      "Daily stage with a new twist every day, medals, missions, a free gift chest and Easy, Normal or Hard"
+    ],
+    "cover": "pips-kart-hills-landscape.jpg",
+    "shots": 4,
+    "source": "/mnt/project-files/uppladdning-crazygames/kart-hills",
+    "genre": "Physics driving (hill climb)",
+    "controls": [
+      "Right arrow / D: gas",
+      "Left arrow / A: brake and reverse",
+      "Space or Shift: nitro",
+      "In the air: gas tilts back, brake tilts forward",
+      "Mobile: hold the GAS, BRAKE and NITRO buttons"
+    ],
+    "orientation": "Landscape"
+  },
+  {
+    "slug": "pips-garden-merge",
+    "title": "Pip's Garden Merge",
+    "tag": "Merge puzzle",
+    "status": "soon",
+    "short": "Merge two seeds into a sprout, two sprouts into a flower, all the way up to magic trees! 70 stages, 56 plants to discover and a Home Garden that earns gold while you're away.",
+    "features": [
+      "7 gardens, 70 stages, from Meadow Garden to the Candy Garden and the glowing Ember Garden",
+      "56 plants to discover in the Garden Book, from strawberries to the Cosmic Tree and the Phoenix Tree",
+      "Pull weeds, break rocks, thaw frozen plants and stop the spreading ivy",
+      "A Home Garden that keeps earning gold while you're away",
+      "8 gardeners with their own perks, permanent upgrades and new garden beds",
+      "Daily stage with a new twist every day, medals, missions, a free gift chest and Easy, Normal or Hard"
+    ],
+    "cover": "pips-garden-merge-landscape.jpg",
+    "shots": 4,
+    "source": "/mnt/project-files/uppladdning-crazygames/garden-merge",
+    "genre": "Merge puzzle",
+    "controls": [
+      "Drag a plant onto a matching plant: merge them into the next plant",
+      "Or tap a plant, then tap a matching one",
+      "Tap the seed bag (or Space): plant a new seed",
+      "Watering can (W): make one plant grow a level",
+      "H: show a hint"
+    ],
+    "orientation": "Landscape and portrait"
+  },
+  {
+    "slug": "pips-powder-dash",
+    "title": "Pip's Powder Dash",
+    "tag": "3D sledding",
+    "status": "soon",
+    "short": "Sled down deep, fluffy snow in 3D! Dodge tractors and snowmen, do flips off the ramps and fill the Powder Rush to smash through everything. 70 stages, 9 sleds.",
+    "features": [
+      "7 winter worlds, 70 stages, from Frosty Farm and Frozen Lake to the Candy Slopes and Ember Peaks",
+      "Carve your own trail through deep powder",
+      "Near misses and flips fill the Powder Rush, which smashes through everything",
+      "3 stars on every stage, plus an Endless Hill",
+      "8 friends with their own talents and 9 sleds, from the wooden classic to a rubber duck, a giant donut and a rocket",
+      "Daily stage with a new twist every day, medals, missions, a free gift chest and Easy, Normal or Hard"
+    ],
+    "cover": "pips-powder-dash-landscape.jpg",
+    "shots": 4,
+    "source": "/mnt/project-files/uppladdning-crazygames/powder-dash",
+    "genre": "3D sledding / arcade",
+    "controls": [
+      "Left / Right arrow or A / D: steer",
+      "Space / Up arrow / W: jump, press again in a ramp jump to flip (Pip: hold to glide)",
+      "Mobile: drag left and right to steer, tap to jump"
+    ],
+    "orientation": "Landscape and portrait"
+  }
+]

@@ -1,32 +1,34 @@
 import os, shutil, sys
 from urllib.parse import quote
 OUT = sys.argv[1]
-os.makedirs(OUT+'/games', exist_ok=True); os.makedirs(OUT+'/services', exist_ok=True); os.makedirs(OUT+'/img', exist_ok=True); os.makedirs(OUT+'/fonts', exist_ok=True); os.makedirs(OUT+'/portal', exist_ok=True)
+os.makedirs(OUT+'/games', exist_ok=True); os.makedirs(OUT+'/services', exist_ok=True); os.makedirs(OUT+'/img', exist_ok=True); os.makedirs(OUT+'/fonts', exist_ok=True); os.makedirs(OUT+'/portal', exist_ok=True); os.makedirs(OUT+'/shop', exist_ok=True); os.makedirs(OUT+'/guides', exist_ok=True)
 PF='/mnt/project-files/'
 for w in ('400','600','700'):
-    shutil.copy(f'{PF}pips-run/fonts/fredoka-latin-{w}-normal.woff2', f'{OUT}/fonts/')
-for g in ('pips-glide','pips-run'):
-    for c in ('landscape-1920x1080','square-800x800'):
-        shutil.copy(f'{PF}{g}/covers/cover-{c}.png', f'{OUT}/img/{g}-{c.split("-")[0]}.png')
-CG='https://www.crazygames.com/search?q='
-GAMES=[
- dict(slug='pips-sky-islands', title="Pip's Sky Islands", tag='3D puzzle platformer', img='pips-sky-islands', ext='jpg', cg=CG+'pip%27s+sky+islands',
-  short="A 3D puzzle platformer for grown-ups with gravity issues. Push crates, press switches and hop across floating islands through the ages of time.",
-  shots=['shot1','shot2','shot3','shot4'],
-  feats=['20 hand-built stages + tutorial','Travel through the eras: from Primordial Dawn to Neon Tomorrow','Push and grab crates, hit switches, team up with your own echo','Play as Pip, Mochi or Bolt, each with a power: glide, super jump, dash','Collect stars to unlock hats in the wardrobe','Adjustable difficulty and colour themes']),
- dict(slug='pips-swarm', title="Pip's Swarm", tag='Survival arena', img='pips-swarm', ext='jpg', cg=CG+'pip%27s+swarm', soon=True,
-  short="Survive the weed swarm with Pip! Your weapons fire on their own, so glide-dash through danger, level up and combine weapons into powerful evolutions.",
-  shots=['shot1','shot2','shot3','shot4'],
-  feats=['6 arenas, each with its own weeds and its own boss','8 weapons and 9 items that combine into evolutions','Glide-dash through danger, then pick 1 of 3 powers on every level up','Easy, Normal and Hard, plus an Endless mode','Unlock Mochi, Bolt, Luna, Fern and Sunny and 12 permanent upgrades','Missions, a daily gift and progress saved to your CrazyGames account']),
- dict(slug='pips-run', title="Pip's Run", tag='Auto-runner', img='pips-run', cg=CG+'pip%27s+run',
-  short="Run, jump and glide with Pip through 5 colourful worlds. Grab seeds to fill your Rush meter and smash through everything!",
-  shots=['shot1','shot2','shot3','shot4'],
-  feats=['5 worlds, 50 stages + endless mode','Tap to jump, double jump, hold to glide','Rush mode: fill the meter and become unstoppable','Unlock characters, shoes and upgrades','Daily gift and missions','Plays great on mobile']),
- dict(slug='pips-glide', title="Pip's Glide", tag='One-button flyer', img='pips-glide', cg=CG+'pip%27s+glide',
-  short="Glide with Pip across floating sky islands. Hold to rise, release to dive, and land to bank your seeds.",
-  shots=['shot1','shot2','shot3','shot4'],
-  feats=['5 worlds, 50 stages + endless mode','One-button controls: hold to rise','Three difficulty levels','Unlock characters, gliders and upgrades','Daily gift and missions','Progress saved to your CrazyGames account']),
-]
+    f=f'{PF}pips-run/fonts/fredoka-latin-{w}-normal.woff2'
+    if os.path.exists(f): shutil.copy(f, f'{OUT}/fonts/')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import games as _games
+# The game catalogue is _build/games.json: one row per game -> card, landing page, footer link, sitemap, OG image.
+GAMES=_games.load()
+_games.import_images(OUT, GAMES)
+NUM=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve']
+def num(n): return NUM[n] if n<len(NUM) else str(n)
+def names(gs):
+    t=[g['title'] for g in gs]
+    return t[0] if len(t)<2 else ', '.join(t[:-1])+' and '+t[-1]
+# Digital products are in _build/products.json, the pages in _build/shop.py.
+import shop as _shop
+PRODUCTS=_shop.load()
+# Guides that lead to the products: _build/guides/ and _build/guides.py.
+import guides as _guides
+GUIDES=_guides.load(PRODUCTS)
+LIVE=[g for g in GAMES if not g['soon']]
+# Texts about where to play follow the statuses in games.json: nothing says "out now" until a game is live.
+SOON=[g for g in GAMES if g['soon']]
+def portals(gs): return ' and '.join(dict.fromkeys(g['portal'] for g in gs))
+def count(gs): return 'all' if len(gs)==len(GAMES) else num(len(gs))
+WHERE=' and '.join(([f'{count(LIVE)} out now on {portals(LIVE)}'] if LIVE else [])+([f'{count(SOON)} coming soon to {portals(SOON)}'] if SOON else []))
+PLAY=f'Free to play: {WHERE}.'
 SERVICES=[
  dict(slug='automation-ai', name='Automation & AI', tagline='Workflows, AI assistants', icon='⚙', short='Workflows and AI assistants that take the repetitive work off your plate.',
   title='Automation & AI', eyebrow='Services / Automation & AI',
@@ -41,7 +43,7 @@ SERVICES=[
   case=('How we use it ourselves','Fabrune runs on its own automation. Our games, this website and our release material are planned, built and packaged with AI-driven workflows and scheduled jobs that do work every day without being asked.')),
  dict(slug='game-development', name='Game development', tagline='Browser & mobile games', icon='🎮', short='Browser and mobile games, from idea to published release.',
   title='Game development', eyebrow='Services / Game development',
-  lead='We design, build and publish games that run in the browser and on phones. Our own studio, Fabrune Games, ships them to CrazyGames, so we know the whole road from idea to release.',
+  lead='We design, build and publish games that run in the browser and on phones. Our own studio, Fabrune Games, '+('ships them to game portals' if LIVE else 'builds and packages them for game portals')+', so we know the whole road from idea to release.',
   what=[('Browser games','HTML5 games that load fast and run on desktop and mobile without an install.'),
         ('Branded and campaign games','A short, fun game for your brand, campaign or event that people actually want to play and share.'),
         ('Prototypes','A playable version of your idea in days, so you can test it before you invest more.'),
@@ -76,17 +78,17 @@ SERVICES=[
 def svc_tiles(p):
     return ''.join(f'<a class="tile svc" href="{p}services/{v["slug"]}.html"><span class="ico" aria-hidden="true">{v["icon"]}</span><b>{v["name"]}</b><p>{v["short"]}</p><span class="more">Read more →</span></a>' for v in SERVICES)
 
-NAV=[('index.html','Home'),('services.html','Services'),('games.html','Games'),('about.html','About'),('contact.html','Contact')]
+NAV=[('index.html','Home'),('services.html','Services'),('games.html','Games'),('shop.html','Shop'),('guides.html','Guides'),('about.html','About'),('contact.html','Contact')]
 SITE='https://fabrune.se/'
-def page(fn, title, body, desc, depth=0, og='fabrune', alt='FABRUNE: Make business move. AI, automation and growth.', head=''):
+def page(fn, title, body, desc, depth=0, og='fabrune', alt='FABRUNE: Make business move. AI, automation and growth.', head='', ogtype='website'):
     p='../'*depth
     url=SITE+('' if fn=='index.html' else fn)
-    img=f'{SITE}img/og/{og}.jpg'
+    img=f'{SITE}img/og/{og}.jpg'.replace('og/../','')
     meta=f'''<link rel="canonical" href="{url}">
-<meta property="og:site_name" content="FABRUNE"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
+<meta property="og:site_name" content="FABRUNE"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="{ogtype}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{alt}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{desc}"><meta name="twitter:image" content="{img}"><meta name="twitter:image:alt" content="{alt}">'''+head
-    nav=''.join(f'<a href="{p}{h}"{" aria-current=page" if h==fn or (h=="services.html" and fn.startswith("services/")) or (h=="games.html" and fn.startswith("games/")) else ""}>{t}</a>' for h,t in NAV)
+    nav=''.join(f'<a href="{p}{h}"{" aria-current=page" if h==fn or (h=="services.html" and fn.startswith("services/")) or (h=="games.html" and fn.startswith("games/")) or (h=="shop.html" and fn.startswith("shop/")) or (h=="guides.html" and fn.startswith("guides/")) else ""}>{t}</a>' for h,t in NAV)
     html=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}">
@@ -100,19 +102,55 @@ def page(fn, title, body, desc, depth=0, og='fabrune', alt='FABRUNE: Make busine
 <footer><div class="fcols"><div><b>FABRUNE</b><br>Automation, AI, games, websites and the tech in between. Built and shipped fast. Northern Sweden, 2026.</div>
 <div><b>Services</b><br>{"<br>".join(f'<a href="{p}services/{v["slug"]}.html">{v["name"]}</a>' for v in SERVICES)}</div>
 <div><b>Games</b><br>{"<br>".join(f'<a href="{p}games/{g["slug"]}.html">{g["title"]}</a>' for g in GAMES)}</div>
-<div><b>Studio</b><br><a href="{p}about.html">About</a><br><a href="{p}contact.html">Contact</a><br><a href="{p}portal/">Client login</a><br><a href="{p}privacy.html">Privacy</a><br><a href="{p}terms.html">Terms</a></div></div>
+<div><b>Studio</b><br><a href="{p}shop.html">Shop</a><br><a href="{p}guides.html">Guides</a><br><a href="{p}about.html">About</a><br><a href="{p}contact.html">Contact</a><br><a href="{p}press.html">Press kit</a><br><a href="{p}portal/">Client login</a><br><a href="{p}privacy.html">Privacy</a><br><a href="{p}terms.html">Terms</a></div></div>
 <p class="copy">© 2026 FABRUNE</p></footer></body></html>'''
     open(f'{OUT}/{fn}','w').write(html)
 def art(g,p):
-    if g['img']: return f'<img src="{p}img/{g["img"]}-landscape.{g.get("ext","png")}" alt="{g["title"]} cover art" loading="lazy">'
-    return '<div class="ph"><span>☁️ 🏝️ ☁️</span></div>'
+    return f'<img src="{p}img/{g["cover"]}" alt="{g["title"]} cover art" loading="lazy">'
 def card(g,p=''):
     return f'''<article class="card"><a href="{p}games/{g["slug"]}.html">{art(g,p)}</a><div class="cb"><span class="pill">{g["tag"]}</span>
-<h3>{g["title"]}</h3><p>{g["short"]}</p><div class="btns">{'<span class="btn soon">Coming soon</span>' if g.get('soon') else f'<a class="btn pop" href="{g["cg"]}" target="_blank" rel="noopener">Play free</a>'}<a class="btn" href="{p}games/{g["slug"]}.html">More</a></div></div></article>'''
+<h3>{g["title"]}</h3><p>{g["short"]}</p><div class="btns">{'<span class="btn soon">Coming soon</span>' if g.get('soon') else f'<a class="btn pop" href="{g["play_url"]}" target="_blank" rel="noopener">Play free</a>'}<a class="btn" href="{p}games/{g["slug"]}.html">More</a></div></div></article>'''
 cards=''.join(card(g) for g in GAMES)
+import presskit as _press
+NEWS='mailto:jesper@fabrune.se?subject='+quote('Subscribe: Fabrune Games news')+'&body='+quote('Hi! Please add me to the Fabrune Games news list (new games and updates).')
+def mb(n): return f'{n/1e6:.1f} MB' if n>=1e5 else f'{max(1,round(n/1e3))} kB'
+def PRESS_PAGE():
+    sz=_press.build(OUT,GAMES,SITE)
+    chips=''.join(f'<a href="#{g["slug"]}">{g["title"]}</a>' for g in GAMES)
+    facts=[('Studio','Fabrune Games, the game studio of FABRUNE'),('Based in','Northern Sweden'),('Founded','2026'),
+           ('Games',f'{num(len(GAMES)).capitalize()} Pip games, '+(f'{num(len(LIVE))} out now' if LIVE else 'coming soon')),('Platform','Web browser (HTML5), desktop and mobile'),
+           *([('Published on',portals(LIVE))] if LIVE else []),*([('Coming to',portals(SOON))] if SOON else []),('Price','Free to play'),('Language','English'),
+           ('Press contact','<a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a>'),('Website','<a href="https://fabrune.se/games.html">fabrune.se/games</a>')]
+    dl=lambda rows:'<dl class="facts">'+''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a,b in rows)+'</dl>'
+    sheets=''
+    for g in GAMES:
+        status=(f'<a href="{g["play_url"]}" target="_blank" rel="noopener">Out now on {g["portal"]}</a>' if not g['soon'] else f'Coming soon to {g["portal"]}')
+        rows=[('Genre',g['genre']),('Status',status),('Platform','Browser, desktop and mobile'),('Orientation',g['orientation']),('Price','Free to play'),('Developer','Fabrune Games')]
+        shots=''.join(f'<a href="img/{g["slug"]}-shot{i}.jpg"><img src="img/{g["slug"]}-shot{i}.jpg" alt="{g["title"]} screenshot {i}" loading="lazy"></a>' for i in range(1,g['shots']+1))
+        sheets+=f'''<section class="psheet" id="{g["slug"]}"><div class="pshead"><div><span class="pill">{g["tag"]}</span><h2>{g["title"]}</h2></div>
+<div class="btns"><a class="btn pop" href="press/{g["slug"]}-press-kit.zip" download>↓ Press kit (zip, {mb(sz[g["slug"]])})</a><a class="btn" href="games/{g["slug"]}.html">Game page</a></div></div>
+<div class="psgrid"><div><a href="img/{g["cover"]}">{art(g,'')}</a>{dl(rows)}</div>
+<div><p class="lead">{g["short"]}</p><h3>Features</h3><ul class="feats">{''.join(f'<li>{f}</li>' for f in g['features'])}</ul>
+<h3>Controls</h3><ul class="ctl">{''.join(f'<li>{c}</li>' for c in g['controls'])}</ul></div></div>
+<div class="pshots">{shots}</div></section>'''
+    page('press.html','Press kit — Fabrune Games',f'''
+<section class="txt wide"><p class="eyebrow"><a href="games.html">Fabrune Games</a> / Press kit</p><h1 class="pt">Press kit</h1>
+<p class="lead">Everything you need to write about, review or stream our games: fact sheets, covers, screenshots and logos. Free to use for coverage of our games.</p>
+<div class="btns"><a class="btn pop big" href="press/fabrune-games-logos.zip" download>↓ Studio logos (zip, {mb(sz["logos"])})</a><a class="btn big" href="mailto:jesper@fabrune.se?subject={quote('Press: Fabrune Games')}">Contact press</a></div></section>
+<section class="split pstudio"><div><h2>About the studio</h2>
+<p>Fabrune Games is the in-house game studio of FABRUNE, a small company from the north of Sweden working with AI, automation and the web. We make bright, friendly and addictive browser games that start in seconds, run on any phone or computer and are free to play: {WHERE}.</p>
+<p>Every game is built with the same fast, AI-driven workflow we use for client projects. That lets a very small team ship full games with many stages, unlockable characters, upgrades, missions and daily rewards.</p>
+<h3>Meet Pip</h3><p>All our games star <b>Pip</b>, a small adventurer in a red cap with a brown backpack whose power is to glide. Pip is joined by friends you unlock as you play: <b>Mochi</b> (super jump), <b>Bolt</b> the robot (dash and speed), <b>Luna</b>, <b>Fern</b>, <b>Sunny</b>, <b>Coco</b> the bear and <b>Nova</b> the astronaut.</p></div>
+<div class="tile"><h2>Studio facts</h2>{dl(facts)}</div></section>
+<nav class="pchips" aria-label="Games in the press kit">{chips}</nav>
+{sheets}
+<section class="split"><div class="tile"><h2>Using our assets</h2><p>{_press.USAGE} A link to the game page or to fabrune.se is appreciated.</p><p>Need a different size, a key art without text, a video or a playable preview build? Just ask.</p></div>
+<div class="tile"><h2>Follow Fabrune Games</h2><p>Get a short e-mail when we release a new game or a big update. No spam, unsubscribe any time.</p>
+<div class="btns"><a class="btn pop" href="{NEWS}">Get news about new games</a><a class="btn" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></div></div></section>''',
+     f'Fabrune Games press kit: fact sheets, covers, screenshots and logos for {names(GAMES)}.',og='games',alt='Fabrune Games press kit.')
 def gal(g):
     if not g.get('shots'): return ''
-    im=''.join(f'<img src="../img/{g["slug"]}-{s}.jpg" alt="{g["title"]} screenshot" loading="lazy">' for s in g['shots'])
+    im=''.join(f'<img src="../img/{g["slug"]}-shot{s}.jpg" alt="{g["title"]} screenshot {s}" loading="lazy">' for s in range(1,g['shots']+1))
     return f'<section><h2>Screenshots</h2><div class="shots">{im}</div></section>'
 page('index.html','FABRUNE — Intelligent Business Automation',f'''
 <section class="hero"><p class="eyebrow">Intelligent business automation</p><h1>Make business<br><em>move.</em></h1>
@@ -124,16 +162,19 @@ page('index.html','FABRUNE — Intelligent Business Automation',f'''
 <section class="gband"><div class="ghead"><div><p class="eyebrow">Fabrune Games</p><h2>We build products, too.</h2>
 <p>Our in-house studio makes bright, addictive browser games starring Pip. Designed, built and shipped with the same AI-driven workflow we use for clients.</p></div>
 <a class="btn" href="games.html">All games →</a></div><div class="grid">{cards}</div></section>
+<section><div class="ghead"><div><p class="eyebrow">Shop</p><h2>Take it and build</h2><p class="lead">The tools we made for our own work, ready for yours.</p></div><a class="btn" href="shop.html">Visit the shop →</a></div><div class="prods">{_shop.cards(PRODUCTS)}</div></section>
 <section class="cta"><h2>Have something that should run by itself?</h2><p>Tell us what eats your time. We'll tell you what can be automated.</p>
 <div class="btns center"><a class="btn pop big" href="contact.html#enquiry">Send an enquiry →</a><a class="btn big" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></div></section>
 ''','FABRUNE builds automations, AI tools, websites and games, including the Pip browser games. Make business move.')
-page('games.html','Games — Fabrune',f'<section><h1 class="pt">Fabrune Games</h1><p class="lead">Bright, addictive browser games starring Pip. Free to play on CrazyGames.</p><div class="grid">{cards}</div></section>','Fabrune Games: Pip\'s Sky Islands, Pip\'s Swarm, Pip\'s Run and Pip\'s Glide.',og='games',alt='Fabrune Games: Pip\'s Sky Islands, Pip\'s Run and Pip\'s Glide.')
+page('games.html','Games — Fabrune',f'''<section><h1 class="pt">Fabrune Games</h1><p class="lead">Bright, addictive browser games starring Pip. {PLAY}</p><div class="grid">{cards}</div></section>
+<section class="tile pband"><div><p class="eyebrow">Press and creators</p><h2>Writing about our games or making a video?</h2><p>Fact sheets, covers, screenshots and logos for every game, ready to download.</p></div>
+<div class="btns"><a class="btn pop" href="press.html">Press kit →</a><a class="btn" href="{NEWS}">Get news about new games</a></div></section>''',f'Fabrune Games: {names(GAMES)}.',og='games',alt=f'Fabrune Games: {names(GAMES[:3])}.')
 for g in GAMES:
-    feats=''.join(f'<li>{f}</li>' for f in g['feats'])
+    feats=''.join(f'<li>{f}</li>' for f in g['features'])
     others=''.join(card(o,'../') for o in GAMES if o is not g)
-    page(f'games/{g["slug"]}.html',f'{g["title"]} — play free | Fabrune',f'''
+    page(f'games/{g["slug"]}.html',f'{g["title"]} — {"coming soon" if g["soon"] else "play free"} | Fabrune',f'''
 <section class="game"><div class="gart">{art(g,'../')}</div><div><span class="pill">{g["tag"]}</span><h1 class="pt">{g["title"]}</h1><p class="lead">{g["short"]}</p>
-<ul class="feats">{feats}</ul><div class="btns">{'<span class="btn big soon">Coming soon to CrazyGames</span>' if g.get('soon') else f'<a class="btn pop big" href="{g["cg"]}" target="_blank" rel="noopener">▶ Play free on CrazyGames</a>'}</div></div></section>
+<ul class="feats">{feats}</ul><div class="btns">{f'<span class="btn big soon">Coming soon to {g["portal"]}</span>' if g.get('soon') else f'<a class="btn pop big" href="{g["play_url"]}" target="_blank" rel="noopener">▶ Play free on {g["portal"]}</a>'}</div></div></section>
 {gal(g)}<section><h2>More Fabrune Games</h2><div class="grid">{others}</div></section>''',g['short'],1,og=g['slug'],alt=f'{g["title"]} cover art with Pip.')
 STEPS='''<ol class="steps"><li><b>Tell us the problem</b><span>Write a few lines about what you want done. No forms, no sales calls you did not ask for.</span></li>
 <li><b>Get a clear proposal</b><span>We come back with what we would build, how long it takes and what it costs.</span></li>
@@ -153,7 +194,7 @@ for v in SERVICES:
     fit=''.join(f'<li>{x}</li>' for x in v['fit'])
     if v['slug']=='game-development':
         case=f'''<section class="gband"><div class="ghead"><div><p class="eyebrow">Our work</p><h2>Fabrune Games</h2>
-<p>Our own studio has built four games and published three of them on CrazyGames, each with levels, unlockable characters, upgrades and daily rewards. The same team and process is available for your project.</p></div>
+<p>Our own studio has built {num(len(GAMES))} games, {WHERE}. Each game has levels, unlockable characters, upgrades and daily rewards. The same team and process is available for your project.</p></div>
 <a class="btn" href="../games.html">All games →</a></div><div class="grid">{''.join(card(g,'../') for g in GAMES)}</div></section>'''
     elif v['case']:
         case=f'<section class="tile case"><p class="eyebrow">Our work</p><h2>{v["case"][0]}</h2><p>{v["case"][1]}</p></section>'
@@ -172,7 +213,7 @@ for v in SERVICES:
 page('about.html','About — FABRUNE','''<section class="txt"><h1 class="pt">About FABRUNE</h1>
 <p class="lead">FABRUNE is a small Swedish company working at the intersection of AI, automation and growth, founded in 2026 in the north of Sweden.</p>
 <p>We believe most businesses spend too much time on work a machine could do. We build the tools, workflows and products that take that work away: <a href="services/automation-ai.html">automation and AI</a>, <a href="services/game-development.html">games</a>, <a href="services/web-development.html">websites</a> and <a href="services/tech-consulting.html">the tech in between</a>.</p>
-<h2>Fabrune Games</h2><p>Fabrune Games is our in-house studio. We make bright, friendly browser games starring Pip, published on <a href="https://www.crazygames.com" target="_blank" rel="noopener">CrazyGames</a>. Every game is built with the same fast, AI-driven process we use for client work.</p>
+<h2>Fabrune Games</h2><p>Fabrune Games is our in-house studio. We make bright, friendly browser games starring Pip: '''+WHERE+'''. Every game is built with the same fast, AI-driven process we use for client work.</p>
 <h2>How we work</h2><ul><li><b>Ship fast.</b> Something working in days, not months.</li><li><b>Measure.</b> Improve with real numbers, not guesses.</li><li><b>Keep it simple.</b> Tools people actually use.</li></ul></section>''','About FABRUNE: AI, automation and growth from the north of Sweden.')
 # Enquiry form. FORM_ENDPOINT = URL of the fabrune-enquiry Cloudflare Worker (worker/), which mails Jesper and sends
 # the customer an automatic welcome e-mail with prices. Empty = the form opens a pre-filled e-mail instead.
@@ -217,22 +258,25 @@ fetch(K,{{method:"POST",headers:{{"Content-Type":"application/json"}},body:JSON.
 .catch(function(j){{st.textContent=j&&j.error==="rate"?"Too many enquiries in a short time. Please wait a few minutes or e-mail jesper@fabrune.se.":"Something went wrong. Please try again or e-mail jesper@fabrune.se.";st.className="fstatus err";b.disabled=false;b.textContent="Send enquiry"}})}})}})();</script>'''
 page('contact.html','Get a proposal — Fabrune',CONTACT,'Get a proposal from Fabrune: automation, AI, games, websites or other tech projects.')
 
-page('privacy.html','Privacy policy — Fabrune',f'''<section class="txt"><h1 class="pt">Privacy policy</h1><p><i>Last updated: 18 December 2026</i></p>
+page('privacy.html','Privacy policy — Fabrune',f'''<section class="txt"><h1 class="pt">Privacy policy</h1><p><i>Last updated: 23 December 2026</i></p>
 <h2>This website</h2><p>fabrune.se does not use cookies, analytics or tracking. The public pages do not ask you for any personal data. Our web host may keep standard server logs (such as IP address and time of visit) for security and operation.</p>
-<h2>Our games</h2><p>Our games are played on CrazyGames. Game progress is saved in your browser (local storage) and, if you are logged in, in your CrazyGames account. CrazyGames' own <a href="https://www.crazygames.com/privacy-policy" target="_blank" rel="noopener">privacy policy</a> applies when you play there. Our games do not collect names, e-mail addresses or other personal data.</p>
+<h2>Our games</h2><p>Our games are played on game portals such as Playgama and CrazyGames. Game progress is saved in your browser (local storage) and, if you are logged in on the portal, possibly in your account there. The portal shows the ads, and its own privacy policy applies when you play there. Our games do not collect names, e-mail addresses or other personal data.</p>
 <h2>E-mail and the enquiry form</h2><p>If you e-mail us or send an enquiry through the form on our contact page, we use your name, contact details and message only to answer you and to handle a possible project, and delete them when they are no longer needed. Enquiries from the form are delivered to us by e-mail{FORMNOTE}.</p>
 <h2>Client portal</h2><p>Clients who log in to the <a href="portal/">client portal</a> are identified by their e-mail address. The portal shows project status, invoices and documents for the client\'s own company only. Data and login are handled by our database provider Supabase, hosted in the EU. When you are logged in, a login token is kept in your browser\'s local storage until you log out; no tracking cookies are used.</p>
-<h2>Your rights</h2><p>Under the GDPR you can ask what data we hold about you, and ask us to correct or delete it. Contact <a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a>. You may also complain to the Swedish Authority for Privacy Protection (IMY).</p></section>''','Fabrune privacy policy.')
-page('terms.html','Terms of use — Fabrune','''<section class="txt"><h1 class="pt">Terms of use</h1><p><i>Last updated: 17 December 2026</i></p>
+{_shop.PRIVACY}<h2>Your rights</h2><p>Under the GDPR you can ask what data we hold about you, and ask us to correct or delete it. Contact <a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a>. You may also complain to the Swedish Authority for Privacy Protection (IMY).</p></section>''','Fabrune privacy policy.')
+_shop.build(page,PRODUCTS,lambda slug:_guides.cards(_guides.for_product(GUIDES,slug),'../'))
+_guides.build(page,GUIDES,_shop.buy)
+page('terms.html','Terms of use — Fabrune','''<section class="txt"><h1 class="pt">Terms of use</h1><p><i>Last updated: 23 December 2026</i></p>
 <h2>Use of the site</h2><p>You may browse fabrune.se and share links to it freely. Please do not copy, re-host or sell our games, artwork or text without written permission.</p>
-<h2>Games</h2><p>Our games are free to play on CrazyGames, and CrazyGames' terms apply there. Games are provided "as is". We work hard to keep them fun and bug-free, but cannot guarantee they are always available or free of errors.</p>
+<h2>Games</h2><p>Our games are free to play on game portals such as Playgama and CrazyGames, and the portal's own terms apply there. Games are provided "as is". We work hard to keep them fun and bug-free, but cannot guarantee they are always available or free of errors.</p>
 <h2>Intellectual property</h2><p>Pip, Mochi, Bolt, the FABRUNE name and all game content belong to Fabrune. Fonts and other third-party assets are used under their own licences.</p>
-<h2>Changes</h2><p>We may update these terms. The date above shows the latest version.</p>
+'''+_shop.TERMS+'''<h2>Changes</h2><p>We may update these terms. The date above shows the latest version.</p>
 <h2>Contact</h2><p><a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></p></section>''','Fabrune terms of use.')
 page('404.html','Page not found — Fabrune','<section class="txt center"><h1 class="pt">Page not found</h1><p class="lead">That page does not exist.</p><p class="btns"><a class="btn pop big" href="/index.html">Back home</a></p></section>','Page not found.')
 open(f'{OUT}/img/fmark.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#15181d"/><path d="M20 14h26v9H30v7h13v9H30v11H20z" fill="#d8ff4f"/></svg>')
 open(f'{OUT}/img/favicon.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#5db8ff"/><circle cx="32" cy="38" r="15" fill="#ffd0a8"/><path d="M15 33q2-17 17-17t17 17z" fill="#e8332a"/><rect x="40" y="29" width="16" height="5" rx="2.5" fill="#e8332a"/><circle cx="27" cy="39" r="2.2" fill="#1d2350"/><circle cx="37" cy="39" r="2.2" fill="#1d2350"/><circle cx="23" cy="44" r="2.5" fill="#ff9aa8"/><circle cx="41" cy="44" r="2.5" fill="#ff9aa8"/></svg>')
-urls=['','services.html']+[f'services/{v["slug"]}.html' for v in SERVICES]+['games.html','about.html','contact.html','privacy.html','terms.html']+[f'games/{g["slug"]}.html' for g in GAMES]
+PRESS_PAGE()  # needs img/fmark.svg and img/favicon.svg for the logo pack
+urls=['','services.html']+[f'services/{v["slug"]}.html' for v in SERVICES]+['shop.html']+[f'shop/{x["slug"]}.html' for x in PRODUCTS]+['guides.html']+[f'guides/{g["slug"]}.html' for g in GUIDES]+['games.html','press.html','about.html','contact.html','privacy.html','terms.html']+[f'games/{g["slug"]}.html' for g in GAMES]
 open(f'{OUT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://fabrune.se/{u}</loc></url>' for u in urls)+'</urlset>\n')
 open(f'{OUT}/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: https://fabrune.se/sitemap.xml\n')
 

@@ -1,0 +1,50 @@
+[
+ {
+  "slug": "arcade-kit",
+  "title": "Arcade Kit",
+  "status": "soon",
+  "buy_url": "",
+  "price": "39",
+  "tag": "For game makers",
+  "short": "Four finished HTML5 games and the menus, shop, missions, saves and ad hooks around them. Change the look, change the rules, publish it as yours.",
+  "lead": "A small game is quick to make. The menus, stage map, shop, saves and daily rewards around it are not. This kit has all of that ready, in plain JavaScript you can read.",
+  "points": ["Four complete games: runner, flyer, breakout and catcher", "Stage map with worlds and stars, plus an endless mode", "Shop with characters and upgrades, missions, medals and daily gifts", "Works on phones and computers, with touch, mouse and keyboard", "CrazyGames SDK built in, with video breaks and reward videos. Off until you want it", "No framework and nothing to install"],
+  "gets": ["The full source code, about 800 lines for the kit and 100 to 140 per game", "A starter file for your own game", "A guide in English with every setting", "A small script that packs your game for upload"],
+  "need": "You should be comfortable changing a JavaScript file. You need a text editor and a browser.",
+  "faq": [["Can I sell or publish games made with it?", "Yes, as many as you like, for yourself or for clients. You may not resell the kit itself."], ["Will CrazyGames or other portals accept my game?", "That is their decision, and most say no to template games uploaded unchanged. Give yours a new name, look and levels."], ["Can I use my own graphics?", "Yes. The included characters are drawn by code, and you can draw your own images instead."]],
+  "demos": [["runner", "Play Rooftop Rush"], ["flyer", "Play Sky Hopper"]],
+  "shots": [["runner", "Rooftop Rush, the runner"], ["flyer", "Sky Hopper, the flyer"], ["breakout", "Brick Pop, the breakout game"], ["catcher", "Berry Catch, the catcher"], ["shop", "The built-in shop"], ["map", "The stage map"]]
+ },
+ {
+  "slug": "launch-pages",
+  "title": "Launch Pages",
+  "status": "soon",
+  "buy_url": "",
+  "price": "29",
+  "tag": "For small businesses",
+  "short": "Five finished one-page websites. Change the words, drag the folder to a free host, and you are online today.",
+  "lead": "Each page is one HTML file with its own look, already filled with text and drawings, so you change something finished instead of starting from an empty screen.",
+  "points": ["Trade: for plumbers, cleaners and others who send quotes", "Table: for restaurants and cafes, with menu and booking request", "Studio: a portfolio for designers and photographers", "Signal: for an app or online service, with prices and questions", "Gather: for a course, workshop or event", "Contact form on every page, fast on phones, no monthly fee to us"],
+  "gets": ["Five folders, each with one HTML file and its fonts", "Drawings made for each page, free to use on your site", "A guide: change it, connect the form, put it online"],
+  "need": "No coding, but you edit the text inside an HTML file. The places to change are marked.",
+  "faq": [["Can I use them for my clients?", "Yes, for any number of websites. You may not resell the templates themselves."], ["What does hosting cost?", "Several hosts have free plans that are enough for a page like this. Your own domain name costs extra, from whoever you buy it."], ["How does the contact form work?", "It opens the visitor's e-mail app with everything filled in. Connect a form service if you want messages to arrive without that step."]],
+  "demos": [],
+  "shots": [["trade", "Trade"], ["table", "Table"], ["studio", "Studio"], ["signal", "Signal"], ["gather", "Gather"]]
+ },
+ {
+  "slug": "sheet-autopilot",
+  "title": "Sheet Autopilot",
+  "status": "soon",
+  "buy_url": "",
+  "price": "29",
+  "tag": "For small businesses",
+  "short": "One Google Sheet that answers enquiries, makes quotes as PDF and reminds customers about bookings and unpaid invoices.",
+  "lead": "The small jobs that eat an evening: answer the enquiry, write the quote, chase the invoice. This script does them from a Google Sheet, in your own Google account.",
+  "points": ["Answers from your Google Form become a list, and each person gets a reply", "Write the lines of a quote, get a PDF and an e-mail to the customer", "Reminders before bookings and after unpaid invoices", "Starts in draft mode: nothing is sent until you say so", "You write the e-mails yourself, in any language", "No subscription, and your data stays with you"],
+  "gets": ["The script, ready to paste into Google Sheets", "A step-by-step guide that takes about 10 minutes", "Four e-mail texts to start from"],
+  "need": "A Google account and a computer for the installation. No coding.",
+  "faq": [["Why does Google show a warning when I install it?", "The script is your own copy, so Google has not reviewed it. The guide shows what to click, and you can read every line first."], ["How many e-mails can it send?", "Google sets a daily limit per account, lower for free Gmail than for Workspace. It is meant for small businesses, not newsletters."], ["Can it send invoices?", "No. It makes quotes and reminds about invoices. Use your bookkeeping program for the invoices themselves."]],
+  "demos": [],
+  "shots": [["quote", "A quote made from the sheet"]]
+ }
+]
