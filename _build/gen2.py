@@ -1,7 +1,7 @@
 import os, shutil, sys
 from urllib.parse import quote
 OUT = sys.argv[1]
-os.makedirs(OUT+'/games', exist_ok=True); os.makedirs(OUT+'/services', exist_ok=True); os.makedirs(OUT+'/img', exist_ok=True); os.makedirs(OUT+'/fonts', exist_ok=True); os.makedirs(OUT+'/portal', exist_ok=True); os.makedirs(OUT+'/shop', exist_ok=True); os.makedirs(OUT+'/guides', exist_ok=True)
+os.makedirs(OUT+'/games', exist_ok=True); os.makedirs(OUT+'/services', exist_ok=True); os.makedirs(OUT+'/img', exist_ok=True); os.makedirs(OUT+'/fonts', exist_ok=True); os.makedirs(OUT+'/portal', exist_ok=True); os.makedirs(OUT+'/shop', exist_ok=True); os.makedirs(OUT+'/guides', exist_ok=True); os.makedirs(OUT+'/play', exist_ok=True)
 PF='/mnt/project-files/'
 for w in ('400','600','700'):
     f=f'{PF}pips-run/fonts/fredoka-latin-{w}-normal.woff2'
@@ -11,6 +11,7 @@ import games as _games
 # The game catalogue is _build/games.json: one row per game -> card, landing page, footer link, sitemap, OG image.
 GAMES=_games.load()
 _games.import_images(OUT, GAMES)
+_games.play_images(OUT, GAMES)
 NUM=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve']
 def num(n): return NUM[n] if n<len(NUM) else str(n)
 def names(gs):
@@ -80,21 +81,21 @@ def svc_tiles(p):
 
 NAV=[('index.html','Home'),('services.html','Services'),('games.html','Games'),('shop.html','Shop'),('guides.html','Guides'),('about.html','About'),('contact.html','Contact')]
 SITE='https://fabrune.se/'
-def page(fn, title, body, desc, depth=0, og='fabrune', alt='FABRUNE: Make business move. AI, automation and growth.', head='', ogtype='website'):
+def page(fn, title, body, desc, depth=0, og='fabrune', alt='FABRUNE: Make business move. AI, automation and growth.', head='', ogtype='website', cls=''):
     p='../'*depth
-    url=SITE+('' if fn=='index.html' else fn)
+    url=SITE+fn.removesuffix('index.html')
     img=f'{SITE}img/og/{og}.jpg'.replace('og/../','')
     meta=f'''<link rel="canonical" href="{url}">
 <meta property="og:site_name" content="FABRUNE"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="{ogtype}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{alt}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{desc}"><meta name="twitter:image" content="{img}"><meta name="twitter:image:alt" content="{alt}">'''+head
-    nav=''.join(f'<a href="{p}{h}"{" aria-current=page" if h==fn or (h=="services.html" and fn.startswith("services/")) or (h=="games.html" and fn.startswith("games/")) or (h=="shop.html" and fn.startswith("shop/")) or (h=="guides.html" and fn.startswith("guides/")) else ""}>{t}</a>' for h,t in NAV)
+    nav=''.join(f'<a href="{p}{h}"{" aria-current=page" if h==fn or (h=="services.html" and fn.startswith("services/")) or (h=="games.html" and fn.startswith(("games/","play/"))) or (h=="shop.html" and fn.startswith("shop/")) or (h=="guides.html" and fn.startswith("guides/")) else ""}>{t}</a>' for h,t in NAV)
     html=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}">
 {meta}
 <link rel="stylesheet" href="{p}style.css"><link rel="icon" href="{p}img/fmark.svg"></head>
-<body><a class="skip" href="#main">Skip to content</a>
+<body{f' class="{cls}"' if cls else ""}><a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="logo" href="{p}index.html"><span class="mark">F</span>FABRUNE</a>
 <button class="burger" aria-label="Menu" aria-expanded="false" onclick="var n=document.querySelector('.top nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">☰</button>
 <nav>{nav}<a class="plink" href="{p}portal/"{" aria-current=page" if fn.startswith("portal/") else ""}>Client login</a></nav></header>
@@ -152,8 +153,18 @@ def gal(g):
     if not g.get('shots'): return ''
     im=''.join(f'<img src="../img/{g["slug"]}-shot{s}.jpg" alt="{g["title"]} screenshot {s}" loading="lazy">' for s in range(1,g['shots']+1))
     return f'<section><h2>Screenshots</h2><div class="shots">{im}</div></section>'
+# /play/ is where the Instagram link leads: one tap from here starts a game. Links open in the same tab,
+# because in-app browsers handle new tabs badly. PLAYBAR is the way there from the home page on phones.
+PLAYBAR=f'''<a class="playbar" href="play/"><span class="pthumbs" aria-hidden="true">{"".join(f'<img src="img/play/{g["slug"]}-s.webp" alt="" width="320" height="180">' for g in LIVE[:3])}</span><span class="pbt"><b>Pip's games</b><small>Free to play</small></span><span class="pgo">Play</span></a>''' if LIVE else ''
+if LIVE:
+    big=''.join(f'''<a class="pcard" href="{g["play_url"]}" aria-label="Play {g["title"]}"><img src="../img/play/{g["slug"]}.webp" alt="" width="800" height="450"{' fetchpriority="high"' if i==0 else ''}>
+<span class="pinfo"><span><b>{g["title"]}</b><small>{g["hook"]}</small></span><span class="pgo">▶ Play</span></span></a>''' for i,g in enumerate(LIVE))
+    small=''.join(f'<li><a href="../games/{g["slug"]}.html"><img src="../img/play/{g["slug"]}-s.webp" alt="" width="320" height="180" loading="lazy">{g["title"]}</a></li>' for g in SOON)
+    page('play/index.html',"Play Pip's games free | Fabrune Games",f'''<section class="phead2"><h1>Pick a game and play</h1><p>Free in your browser. No download.</p></section>
+<section class="pcards">{big}</section>
+'''+(f'<section class="psoon"><h2>Coming soon</h2><ul>{small}</ul></section>' if SOON else ''),f'Play {names(LIVE)} free in your browser, on your phone or computer.',1,og='games',alt=f'Fabrune Games: {names(GAMES[:3])}.',cls='playpage')
 page('index.html','FABRUNE — Intelligent Business Automation',f'''
-<section class="hero"><p class="eyebrow">Intelligent business automation</p><h1>Make business<br><em>move.</em></h1>
+{PLAYBAR}<section class="hero"><p class="eyebrow">Intelligent business automation</p><h1>Make business<br><em>move.</em></h1>
 <p class="tri">AI <i>/</i> Automation <i>/</i> Growth</p>
 <p class="lead">We build automations, AI tools, games and websites that do the work, so people can do the rest.</p>
 <div class="btns"><a class="btn pop big" href="contact.html">Get in touch →</a><a class="btn big" href="services.html">Our services</a></div></section>
@@ -276,7 +287,7 @@ page('404.html','Page not found — Fabrune','<section class="txt center"><h1 cl
 open(f'{OUT}/img/fmark.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#15181d"/><path d="M20 14h26v9H30v7h13v9H30v11H20z" fill="#d8ff4f"/></svg>')
 open(f'{OUT}/img/favicon.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#5db8ff"/><circle cx="32" cy="38" r="15" fill="#ffd0a8"/><path d="M15 33q2-17 17-17t17 17z" fill="#e8332a"/><rect x="40" y="29" width="16" height="5" rx="2.5" fill="#e8332a"/><circle cx="27" cy="39" r="2.2" fill="#1d2350"/><circle cx="37" cy="39" r="2.2" fill="#1d2350"/><circle cx="23" cy="44" r="2.5" fill="#ff9aa8"/><circle cx="41" cy="44" r="2.5" fill="#ff9aa8"/></svg>')
 PRESS_PAGE()  # needs img/fmark.svg and img/favicon.svg for the logo pack
-urls=['','services.html']+[f'services/{v["slug"]}.html' for v in SERVICES]+['shop.html']+[f'shop/{x["slug"]}.html' for x in PRODUCTS]+['guides.html']+[f'guides/{g["slug"]}.html' for g in GUIDES]+['games.html','press.html','about.html','contact.html','privacy.html','terms.html']+[f'games/{g["slug"]}.html' for g in GAMES]
+urls=['','services.html']+[f'services/{v["slug"]}.html' for v in SERVICES]+['shop.html']+[f'shop/{x["slug"]}.html' for x in PRODUCTS]+['guides.html']+[f'guides/{g["slug"]}.html' for g in GUIDES]+['play/'][:len(LIVE)]+['games.html','press.html','about.html','contact.html','privacy.html','terms.html']+[f'games/{g["slug"]}.html' for g in GAMES]
 open(f'{OUT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://fabrune.se/{u}</loc></url>' for u in urls)+'</urlset>\n')
 open(f'{OUT}/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: https://fabrune.se/sitemap.xml\n')
 

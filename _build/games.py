@@ -3,6 +3,7 @@
 # Each row: slug, title, tag, status ("live" or "soon"), short, features[], cover (file in img/),
 # shots (number of screenshots, img/<slug>-shot1.jpg ...), play_url (needed when live),
 # optional portal (the site the game is played on, default CrazyGames),
+# optional hook (one short line for the /play/ page, default: short),
 # optional og_crop ("top"), optional source (a package-crazygames.js covers/ folder).
 #
 # With "source", missing images are imported automatically: cover-landscape-1920x1080.png becomes
@@ -25,6 +26,7 @@ def load():
         seen.add(g['slug'])
         g['soon'] = g['status'] == 'soon'
         g.setdefault('shots', 0)
+        g.setdefault('hook', g['short'])
         g.setdefault('portal', 'CrazyGames')
     return games
 
@@ -48,3 +50,16 @@ def import_images(out, games):
             if os.path.exists(d): continue
             if not src or not os.path.exists(s): raise SystemExit(f'games.json: {g["slug"]} needs {d} (no source image {s})')
             _jpeg(s, d)
+
+
+def play_images(out, games):
+    """Small WebP covers for /play/ in <out>/img/play/: <slug>.webp (live games, 800x450) and <slug>-s.webp (320x180).
+    Made from img/<cover>, and only when they are missing."""
+    os.makedirs(f'{out}/img/play', exist_ok=True)
+    for g in games:
+        for name, size in ((g['slug'] + '-s', (320, 180)),) + (() if g['soon'] else ((g['slug'], (800, 450)),)):
+            dst = f'{out}/img/play/{name}.webp'
+            if os.path.exists(dst): continue
+            from PIL import Image
+            Image.open(f'{out}/img/{g["cover"]}').convert('RGB').resize(size, Image.LANCZOS).save(dst, quality=80, method=6)
+            print('made', dst)
