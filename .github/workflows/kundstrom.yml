@@ -1,0 +1,42 @@
+# Tests Kundström on every change. Deploys only when someone presses "Run workflow".
+name: Kundström
+on:
+  pull_request:
+    paths: ["kundstrom/**", "worker/**", ".github/workflows/kundstrom.yml"]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund && node test/run.mjs
+        working-directory: kundstrom
+      - run: node worker/test/run.mjs
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refuse to deploy without a readable firm list
+        id: s
+        env: { TENANTS: "${{ secrets.KUNDSTROM_TENANTS }}", SECRET: "${{ secrets.KUNDSTROM_SECRET }}", ELKS: "${{ secrets.ELKS_USER }}" }
+        run: |
+          node -e 'const t=JSON.parse(process.env.TENANTS||"null");if(!t||typeof t!=="object"||Array.isArray(t))throw 1' 2>/dev/null || { echo "::error::KUNDSTROM_TENANTS is missing or not valid JSON"; exit 1; }
+          [ ${#SECRET} -ge 32 ] || { echo "::error::KUNDSTROM_SECRET needs at least 32 characters"; exit 1; }
+          { echo "names<<END"; printf 'SECRET\nTENANTS\nRESEND_API_KEY\n'; [ -z "$ELKS" ] || printf 'ELKS_USER\nELKS_PASS\n'; echo END; } >> "$GITHUB_OUTPUT"
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: kundstrom
+          secrets: ${{ steps.s.outputs.names }}
+        env:
+          SECRET: ${{ secrets.KUNDSTROM_SECRET }}
+          TENANTS: ${{ secrets.KUNDSTROM_TENANTS }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ELKS_USER: ${{ secrets.ELKS_USER }}
+          ELKS_PASS: ${{ secrets.ELKS_PASS }}

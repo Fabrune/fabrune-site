@@ -24,6 +24,11 @@ r = await post(base, undefined, "5.5.5.5"); assert.equal(r.status, 429);
 const x = welcome(clean({ ...base, name: "<b>Evil</b>", message: "<script>alert(1)</script>" }));
 assert.ok(!x.html.includes("<script>alert")); assert.ok(!x.html.includes("<b>Evil"));
 assert.equal(clean({ ...base, services: ["Hack", "Web development"] }).services.join(), "Web development");
+for (const [l, re] of [["sv", /Allt sköts på mejl[\s\S]*Google-företagsprofil/], ["en-GB", /handled by email/], ["es-ES", /^¡Hola [\s\S]*Sin llamadas/], ["de", /handled by email/]]) {
+  sent.length = 0; r = await post({ ...base, services: ["Kundström"], lang: l, message: "<script>x</script> tak" }, undefined, "k" + l); assert.equal(r.status, 200); assert.equal(sent.length, 2);
+  assert.match(sent[0].subject, /Kundström/); assert.match(sent[1].text, re); assert.match(sent[1].text, /1.495/); assert.ok(!sent[1].html.includes("<script>")); assert.ok(!/19 900|24 900/.test(sent[1].text));
+}
+assert.equal(clean({ ...base, lang: "es" }).lang, "en"); // the general reply has no Spanish
 console.log("all checks passed");
 
 if (out) {

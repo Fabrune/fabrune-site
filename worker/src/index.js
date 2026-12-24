@@ -1,7 +1,7 @@
 // Fabrune enquiry worker: receives the form on fabrune.se/contact.html,
 // sends an automatic welcome e-mail (prices + tailored questions) from jesper@fabrune.se
 // and forwards the enquiry to jesper@fabrune.se. E-mail is sent through Resend.
-import { SERVICES, KEYWORDS, TIMELINE, GENERAL } from "./content.js";
+import { SERVICES, KEYWORDS, TIMELINE, GENERAL, CRAFT } from "./content.js";
 
 const ORIGINS = ["https://fabrune.se", "https://www.fabrune.se"];
 const LIMIT = { name: 120, company: 160, email: 200, phone: 60, message: 5000, timeline: 60 };
@@ -17,6 +17,8 @@ export function clean(input) {
   const svc = Array.isArray(input?.services) ? input.services : String(input?.services ?? "").split(",");
   d.services = svc.map((s) => String(s).trim()).filter((s) => SERVICES[s]).slice(0, 4);
   d.lang = /^sv/i.test(String(input?.lang ?? "")) ? "sv" : "en";
+  d.craft = svc.some((s) => String(s).trim() === "Kundström");
+  if (d.craft) { d.services = ["Kundström"]; if (/^es/i.test(String(input?.lang ?? ""))) d.lang = "es"; }
   return d;
 }
 
@@ -27,7 +29,16 @@ export function validate(d) {
   return null;
 }
 
+function craftWelcome(d) {
+  const c = CRAFT[d.lang], first = d.name.split(/\s+/)[0], hi = { sv: "Hej", en: "Hi", es: "¡Hola" }[d.lang], ps = c.p.map((x) => x.replace("{p}", c.price));
+  const text = [`${hi} ${first}!`, ...ps, c.q.map((x, i) => `${i + 1}. ${x}`).join("\n"), `${c.bye}\nJesper\nFabrune · https://fabrune.se · jesper@fabrune.se`, `--- ${c.yours} ---\n${d.message}`].join("\n\n");
+  const P = (x) => `<p style="margin:0 0 16px">${esc(x)}</p>`;
+  const html = `<!DOCTYPE html><html lang="${d.lang}"><body style="margin:0;font:16px/1.55 Arial,sans-serif;color:#0e1116;background:#fff"><div style="max-width:580px;margin:auto;padding:24px 18px">${P(`${hi} ${first}!`)}${ps.map(P).join("")}<ol style="margin:0 0 20px;padding-left:22px">${c.q.map((x) => `<li style="margin:0 0 6px">${esc(x)}</li>`).join("")}</ol><p style="margin:0 0 20px">${c.bye}<br><b>Jesper</b><br>Fabrune · <a href="https://fabrune.se">fabrune.se</a> · <a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></p><div style="background:#f3f4f6;padding:12px 14px;font-size:14px"><b>${c.yours}</b><br>${esc(d.message).replace(/\n/g, "<br>")}</div></div></body></html>`;
+  return { subject: c.subject.replace("{n}", () => first), text, html };
+}
+
 export function welcome(d) {
+  if (d.craft) return craftWelcome(d);
   const L = d.lang, sv = L === "sv";
   const first = d.name.split(/\s+/)[0];
   const picked = d.services.length ? d.services : null;

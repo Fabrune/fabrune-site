@@ -1,0 +1,16 @@
+name = "fabrune-kundstrom"
+main = "src/index.js"
+compatibility_date = "2026-08-01"
+workers_dev = true
+
+[vars]
+BASE = "https://fabrune-kundstrom.fabrune.workers.dev"
+
+[[durable_objects.bindings]]
+name = "FIRMS"
+class_name = "Firm"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Firm"]
+# Secrets: SECRET, TENANTS, RESEND_API_KEY, and ELKS_USER + ELKS_PASS once the first customer needs SMS.

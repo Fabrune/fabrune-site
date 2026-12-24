@@ -118,3 +118,22 @@ export const GENERAL = {
   sv: ["Vad vill ni uppnå, och varför just nu?", "Vilka verktyg och system använder ni i dag?", "Finns det en tidsplan eller en budgetram?"],
   en: ["What do you want to achieve, and why now?", "Which tools and systems do you use today?", "Is there a time plan or a budget range?"],
 };
+
+// Kundström for tradespeople (fabrune.se/hantverkare/). Own reply, in three languages.
+export const CRAFT = {
+  sv: { subject: "Tack, {n}! Så går det vidare med Kundström", price: "1 495 kr/mån exkl. moms",
+    p: ["Tack för att du hörde av dig till Fabrune om Kundström. Jag har fått ditt meddelande och återkommer på mejl inom en arbetsdag.",
+        "I Kundström ingår hemsida med offertformulär, automatisk bekräftelse till kunden, sms vid missade samtal, påminnelse om offerter och fråga om omdöme när jobbet är klart. Priset är {p}. Exakt vad som ingår och eventuella tillägg står i den skriftliga offerten, och ingenting är bindande förrän du säger ja.",
+        "Allt sköts på mejl. Du behöver inte ta något samtal eller möte med oss.", "Svara gärna på de här frågorna, så kan jag göra ett förslag direkt:"],
+    q: ["Vilken adress har er hemsida i dag, om ni har någon?", "Vilka jobb vill ni helst ha fler av, och i vilka orter?", "Vart ska förfrågningarna skickas?", "Har ni en Google-företagsprofil där kunder kan lämna omdömen?"], bye: "Vänliga hälsningar", yours: "Ditt meddelande" },
+  en: { subject: "Thanks, {n}! Next steps for Kundström", price: "SEK 1,495/month excl. VAT",
+    p: ["Thank you for contacting Fabrune about Kundström. I have received your message and will reply by email within one working day.",
+        "Kundström includes a website with a quote form, an automatic confirmation to the customer, a text after missed calls, quote reminders and a review request when the job is done. The price is {p}. Exactly what is included, and any extras, is set out in the written proposal, and nothing is binding until you say yes.",
+        "Everything is handled by email. No calls or meetings with us.", "If you answer these questions I can make a proposal straight away:"],
+    q: ["What is the address of your current website, if you have one?", "Which jobs do you want more of, and in which towns?", "Where should requests be sent?", "Do you have a Google business profile where customers can leave reviews?"], bye: "Kind regards", yours: "Your message" },
+  es: { subject: "¡Gracias, {n}! Próximos pasos con Kundström", price: "1.495 SEK al mes, IVA no incluido",
+    p: ["Gracias por escribir a Fabrune sobre Kundström. He recibido tu mensaje y te responderé por correo en un día laborable.",
+        "Kundström incluye una web con formulario de presupuesto, confirmación automática al cliente, SMS tras una llamada perdida, recordatorio de presupuestos y petición de opinión al terminar el trabajo. El precio es de {p}. Lo que incluye exactamente y los posibles extras figuran en la propuesta escrita, y nada es vinculante hasta que digas que sí.",
+        "Todo se gestiona por correo. Sin llamadas ni reuniones con nosotros.", "Si respondes a estas preguntas, puedo prepararte una propuesta:"],
+    q: ["¿Cuál es la dirección de tu web actual, si tienes una?", "¿Qué trabajos quieres conseguir más y en qué localidades?", "¿Adónde enviamos las solicitudes?", "¿Tienes un perfil de empresa en Google donde los clientes puedan opinar?"], bye: "Un saludo", yours: "Tu mensaje" },
+};
