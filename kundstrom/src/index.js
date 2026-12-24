@@ -1,7 +1,7 @@
 // Fabrune Kundström: the engine behind "the system works while you are on the roof".
 // One Durable Object per firm keeps that firm's customers and planned messages apart from every other firm's.
 import { DurableObject } from "cloudflare:workers";
-import { T, fill } from "./texts.js";
+import { T, fill, sms } from "./texts.js";
 import { workday, decent, phone, mobile, email, line, lang, esc } from "./rules.js";
 import { APP } from "./app.js";
 
@@ -15,9 +15,16 @@ function same(a, b) { a = String(a); b = String(b); if (a.length !== b.length) r
 // Firms live in the TENANTS secret, never in this public repository. See README.
 function firm(env, slug) {
   if (!/^[a-z0-9-]{2,40}$/.test(slug || "")) return null;
-  const all = JSON.parse(env.TENANTS || "{}");
+  const all = firms(env);
   return Object.hasOwn(all, slug) ? { slug, ...all[slug] } : null;
 }
+// A missing or broken list is a fault on our side. It must never look like "every firm has left".
+function firms(env) {
+  let all; try { all = JSON.parse(env.TENANTS); } catch { /* reported below */ }
+  if (!all || typeof all !== "object" || Array.isArray(all)) throw new Error("TENANTS missing or not valid JSON");
+  return all;
+}
+const ownerKey = (env, f) => sign(env, `owner:${f.slug}:${f.keyVersion || 1}`);
 const json = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...h } });
 const page = (body, l = "sv", status = 200) => new Response(`<!DOCTYPE html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Fabrune</title></head><body style="font:18px/1.5 system-ui,sans-serif;max-width:32em;margin:12vh auto;padding:0 20px;color:#15181c;background:#fff">${body}</body></html>`,
   { status, headers: { "Content-Type": "text/html; charset=utf-8", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'" } });
@@ -28,12 +35,18 @@ async function read(req, max = 12000) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const u = new URL(req.url), [, a, slug, c, d] = u.pathname.split("/");
     try {
       if (a === "app" && req.method === "GET") return new Response(APP, { headers: { "Content-Type": "text/html; charset=utf-8", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'" } });
+      if (a === "link" && req.method === "POST") { // "send me my link again": same answer whether or not the address is known
+        const to = email(JSON.parse(await read(req))?.email);
+        if (!to) return json({ ok: false, error: "email" }, 400);
+        for (const s of Object.keys(firms(env))) { const f = firm(env, s); if (f && email(f.email) === to) ctx.waitUntil(env.FIRMS.get(env.FIRMS.idFromName(s)).mailLink(f).catch((e) => console.error(String(e)))); }
+        return json({ ok: true });
+      }
       const f = firm(env, slug);
-      if (!f) return json({ ok: false, error: "not found" }, 404);
+      if (!f) return json({ ok: false, error: a === "api" ? "key" : "not found" }, a === "api" ? 401 : 404);
       const box = env.FIRMS.get(env.FIRMS.idFromName(slug));
 
       if (a === "lead") {
@@ -53,7 +66,10 @@ export default {
         if (req.method !== "POST" || !same(d || "", await sign(env, `hook:${slug}`))) return json({ ok: false }, 404);
         const p = new URLSearchParams(await read(req));
         if (c === "call") { await box.missed(f, p.get("from"), p.get("callid") || p.get("id")); return json({ hangup: "busy" }); }
-        if (c === "sms") return json(await box.inbound(f, p.get("from"), p.get("message"), p.get("id")));
+        if (c === "sms") { // 46elks texts any response body back to the customer, so no answer must mean an empty body
+          const r = await box.inbound(f, p.get("from"), p.get("message"), p.get("id"));
+          return r.reply ? json(r) : new Response(null, { status: 204 });
+        }
         return json({ ok: false }, 404);
       }
 
@@ -67,11 +83,12 @@ export default {
 
       if (a === "api") {
         const key = (req.headers.get("Authorization") || "").replace(/^Bearer /, "");
-        if (!same(key, await sign(env, `owner:${slug}:${f.keyVersion || 1}`))) return json({ ok: false, error: "key" }, 401);
+        if (!same(key, await ownerKey(env, f))) return json({ ok: false, error: "key" }, 401);
         if (c === "list" && req.method === "GET") return json(await box.list(f));
         if (req.method !== "POST") return json({ ok: false, error: "method" }, 405);
         const b = JSON.parse(await read(req)) || {};
         if (c === "add") return json(await box.add(f, b));
+        if (c === "edit") return json(await box.edit(f, Number(b.id), b));
         if (c === "move") return json(await box.move(f, Number(b.id), String(b.to)));
         if (c === "delete") return json(await box.erase(Number(b.id)));
       }
@@ -85,7 +102,7 @@ export default {
   },
 };
 
-const STATES = ["new", "quoted", "won", "done", "lost"], MIN = 6e4, DAY = 864e5, KEEP = 365 * DAY, SMS_DAY = 40;
+const FROM = "Fabrune Kundström <kund@fabrune.se>", STATES = ["new", "quoted", "won", "done", "lost"], MIN = 6e4, DAY = 864e5, KEEP = 365 * DAY, GRACE = 30 * DAY, SMS_DAY = 40;
 
 export class Firm extends DurableObject {
   constructor(ctx, env) {
@@ -116,6 +133,11 @@ export class Firm extends DurableObject {
     return this.one("INSERT INTO customer(name,email,phone,note,lang,state,src,stopped,created,changed) VALUES(?,?,?,?,?,?,?,?,?,?) RETURNING *",
       c.name, c.email, c.phone, c.note, c.lang, c.state || "new", c.src, this.isStopped(c.email, c.phone) ? 1 : 0, n, n);
   }
+  // A new matter from a number. An earlier customer keeps their name and address.
+  again(f, p, src) {
+    const old = this.one("SELECT * FROM customer WHERE phone=? ORDER BY id DESC LIMIT 1", p);
+    return this.insert(f, { name: old?.name || "", email: old?.email || "", phone: p, note: "", lang: old?.lang || lang(f.lang), src });
+  }
   queue(customer, kind, channel, due, body = "", key = null) { this.sql.exec("INSERT INTO out(customer,kind,channel,due,status,body,key) VALUES(?,?,?,?,'wait',?,?)", customer, kind, channel, due, body, key); }
   async plan() {
     const r = this.one("SELECT min(due) d FROM out WHERE status='wait'");
@@ -132,7 +154,7 @@ export class Firm extends DurableObject {
     if (!c.email) return { ok: false, error: "email" };
     if (String(b.phone ?? "").trim() && !c.phone) return { ok: false, error: "phone" };
     const n = this.now(), hit = `ip:${ip}:`;
-    this.sql.exec("DELETE FROM seen WHERE at<? AND key NOT IN('clock','clean')", n);
+    this.sql.exec("DELETE FROM seen WHERE at<? AND key NOT IN('clock','clean','gone')", n);
     if (this.one("SELECT count(*) n FROM seen WHERE substr(key,1,?)=?", hit.length, hit).n >= 5) return { ok: false, error: "rate" };
     this.first(hit + crypto.randomUUID(), 10 * MIN);
     if (!this.first(`lead:${c.email}:${c.note.slice(0, 200)}`, 10 * MIN)) return { ok: true }; // double click
@@ -147,7 +169,7 @@ export class Firm extends DurableObject {
     const p = phone(from, f.cc), n = this.now();
     if (!p || (callid && !this.first(`call:${callid}`, DAY))) return { ok: false };
     let c = this.one("SELECT * FROM customer WHERE phone=? AND state NOT IN('done','lost') ORDER BY id DESC LIMIT 1", p);
-    if (!c) c = this.insert(f, { name: "", email: "", phone: p, note: "", lang: f.lang || "sv", src: "call" });
+    if (!c) c = this.again(f, p, "call");
     if (f.sms && mobile(p) && !this.isStopped(p) && !c.stopped) { if (this.first(`missed:${p}`, DAY / 2)) this.queue(c.id, "missed", "sms", decent(n, f.tz)); }
     else if (this.first(`missedmail:${p}`, DAY / 2)) this.queue(c.id, "ownercall", "email", n);
     await this.plan();
@@ -157,12 +179,12 @@ export class Firm extends DurableObject {
     this.remember(f);
     const p = phone(from, f.cc), text = String(message ?? "").trim().slice(0, 1500), n = this.now();
     if (!p || (id && !this.first(`sms:${id}`, DAY))) return {};
-    if (/^\W*(stopp?|sluta|unsubscribe|baja|cancelar)\W*$/i.test(text)) {
+    if (/^\W*(stopp?a?|sluta|avsluta|unsubscribe|baja|cancelar)(\W+(sms|tack|please|por favor|gracias))*\W*$/i.test(text)) {
       this.block(p); await this.plan();
-      return { reply: fill(T[lang(f.lang)].stopSms, { firm: f.name }) };
+      return { reply: sms(T[lang(f.lang)].stopSms, f.name) };
     }
     let c = this.one("SELECT * FROM customer WHERE phone=? ORDER BY id DESC LIMIT 1", p);
-    if (!c || ["done", "lost"].includes(c.state)) c = this.insert(f, { name: "", email: "", phone: p, note: "", lang: f.lang || "sv", src: "sms" });
+    if (!c || ["done", "lost"].includes(c.state)) c = this.again(f, p, "sms");
     this.sql.exec("UPDATE customer SET note=?, changed=? WHERE id=?", [c.note, text].filter(Boolean).join("\n").slice(0, 6000), n, c.id);
     this.queue(c.id, "ownersms", "email", n, text);
     await this.plan();
@@ -184,17 +206,43 @@ export class Firm extends DurableObject {
       if (o.status === "wait") (waits[o.customer] ??= []).push({ kind: o.kind, due: o.due });
       else (sent[o.customer] ??= []).push({ kind: o.kind, status: o.status, at: o.sent });
     }
-    return { ok: true, firm: f.name, live: !!f.live, sms: !!f.sms, review: !!f.review, now: this.now(), customers: this.all("SELECT * FROM customer ORDER BY changed DESC LIMIT 300").map((c) => ({ ...c, waits: waits[c.id] || [], sent: sent[c.id] || [] })) };
+    return { ok: true, firm: f.name, lang: lang(f.lang), live: !!f.live, sms: !!f.sms, review: !!f.review, now: this.now(), customers: this.all("SELECT * FROM customer ORDER BY changed DESC LIMIT 300").map((c) => ({ ...c, waits: waits[c.id] || [], sent: sent[c.id] || [] })) };
   }
-  async add(f, b) {
-    this.remember(f);
+  read(f, b) {
     const c = { name: line(b.name, 120), email: email(b.email), phone: phone(b.phone, f.cc), note: String(b.note ?? "").trim().slice(0, 4000), lang: lang(b.lang, f.lang), src: "owner" };
-    if (!c.name) return { ok: false, error: "name" };
     if (String(b.email ?? "").trim() && !c.email) return { ok: false, error: "email" };
     if (String(b.phone ?? "").trim() && !c.phone) return { ok: false, error: "phone" };
     if (!c.email && !c.phone) return { ok: false, error: "contact" };
-    const row = this.insert(f, c); await this.plan();
+    return { ok: true, c };
+  }
+  async add(f, b) {
+    this.remember(f);
+    const r = this.read(f, b);
+    if (r.ok && !r.c.name) return { ok: false, error: "name" };
+    if (!r.ok) return r;
+    const row = this.insert(f, r.c); await this.plan();
     return { ok: true, id: row.id };
+  }
+  // Callers start as a bare number. Adding an address here is what makes reminders possible for them.
+  async edit(f, id, b) {
+    const old = this.customer(id), r = this.read(f, b);
+    if (!old) return { ok: false, error: "not found" };
+    if (!r.ok) return r;
+    const c = r.c;
+    this.sql.exec("UPDATE customer SET name=?, email=?, phone=?, note=?, lang=?, stopped=?, changed=? WHERE id=?", c.name, c.email, c.phone, c.note, c.lang, old.stopped || this.isStopped(c.email, c.phone) ? 1 : 0, this.now(), id);
+    if (!c.email || this.customer(id).stopped) this.cancel(id);
+    else if (!old.email) this.follow(f, id);
+    await this.plan();
+    return { ok: true };
+  }
+  cancel(id) { this.sql.exec("UPDATE out SET status='cancelled' WHERE customer=? AND status='wait' AND kind IN('quote1','quote2','review')", id); }
+  // Plans what belongs to the customer's state. Each message goes at most once per customer, also after undo.
+  follow(f, id) {
+    const c = this.customer(id), n = this.now();
+    if (c.stopped || !c.email) return;
+    const once = (kind, days) => { if (!this.one("SELECT 1 a FROM out WHERE customer=? AND kind=? AND status IN('wait','sent','test')", id, kind)) this.queue(id, kind, "email", workday(n, days, f.tz)); };
+    if (c.state === "quoted") { once("quote1", 3); once("quote2", 10); }
+    if (c.state === "done" && f.review) once("review", 2);
   }
   async move(f, id, to) {
     const c = this.customer(id);
@@ -203,11 +251,7 @@ export class Firm extends DurableObject {
     const n = this.now();
     this.sql.exec("UPDATE customer SET state=?, changed=? WHERE id=?", to, n, id);
     // A new state cancels everything the old one had planned.
-    this.sql.exec("UPDATE out SET status='cancelled' WHERE customer=? AND status='wait' AND kind IN('quote1','quote2','review')", id);
-    if (!c.stopped && c.email) {
-      if (to === "quoted") { this.queue(id, "quote1", "email", workday(n, 3, f.tz)); this.queue(id, "quote2", "email", workday(n, 10, f.tz)); }
-      if (to === "done" && f.review && !this.one("SELECT 1 a FROM out WHERE customer=? AND kind='review' AND status IN('sent','test')", id)) this.queue(id, "review", "email", workday(n, 2, f.tz));
-    }
+    this.cancel(id); this.follow(f, id);
     await this.plan();
     return { ok: true, noEmail: !c.email && ["quoted", "done"].includes(to) };
   }
@@ -218,14 +262,28 @@ export class Firm extends DurableObject {
 
   // ---- sending ----
   async alarm() {
-    const slug = this.one("SELECT firm FROM conf WHERE id=1")?.firm, f = slug && firm(this.env, slug), n = this.now();
-    if (!f) { this.sql.exec("DELETE FROM customer"); this.sql.exec("DELETE FROM out"); return; } // the firm has left: its data goes too
-    for (const o of this.all("SELECT * FROM out WHERE status='wait' AND due<=? ORDER BY due LIMIT 25", n)) {
+    const slug = this.one("SELECT firm FROM conf WHERE id=1")?.firm, n = this.now();
+    let f;
+    try { f = slug && firm(this.env, slug); } catch (e) { console.error(String(e)); await this.ctx.storage.setAlarm(Date.now() + 60 * MIN); return; } // our fault: wait, touch nothing
+    const gone = this.one("SELECT at FROM seen WHERE key='gone'")?.at;
+    if (!f) { // the firm has left: nothing is sent, and its data goes after 30 days, in case it was a mistake
+      if (gone && gone <= n) { for (const t of ["customer", "out", "stopped", "seen", "conf"]) this.sql.exec(`DELETE FROM ${t}` + (t === "seen" ? " WHERE key<>'clock'" : "")); return; }
+      if (!gone) this.sql.exec("INSERT INTO seen VALUES('gone',?)", n + GRACE);
+      await this.ctx.storage.setAlarm(Date.now() + DAY);
+      return;
+    }
+    if (gone) { // back again: messages that should have gone while it was away are too old to make sense
+      this.sql.exec("DELETE FROM seen WHERE key='gone'");
+      this.sql.exec("UPDATE out SET status='cancelled' WHERE status='wait' AND kind NOT LIKE 'owner%' AND due<?", n - DAY);
+    }
+    for (const { id } of this.all("SELECT id FROM out WHERE status='wait' AND due<=? ORDER BY due, id LIMIT 25", n)) {
+      const o = this.one("SELECT * FROM out WHERE id=? AND status='wait'", id); // the customer may have answered or said stop while the previous one was being sent
+      if (!o) continue;
       const c = this.customer(o.customer);
       if (!c) { this.sql.exec("DELETE FROM out WHERE id=?", o.id); continue; }
       const own = o.kind.startsWith("owner");
       if (!own && o.kind !== "lead" && c.stopped) { this.mark(o.id, "stopped"); continue; }
-      if (o.channel === "sms" && !this.smsLeft(n)) { this.sql.exec("UPDATE out SET due=? WHERE id=?", n + 60 * MIN, o.id); continue; }
+      if (o.channel === "sms" && !this.smsLeft(n)) { this.sql.exec("UPDATE out SET due=? WHERE id=?", decent(n + 60 * MIN, f.tz), o.id); continue; }
       // The key makes a repeated e-mail harmless, should the runtime stop between sending and noting it.
       const key = o.key || crypto.randomUUID();
       this.sql.exec("UPDATE out SET key=?, tries=tries+1 WHERE id=?", key, o.id);
@@ -235,7 +293,7 @@ export class Firm extends DurableObject {
         if (this.one("SELECT 1 a FROM out WHERE id=?", o.id)) this.sql.exec("UPDATE out SET status=?, sent=?, body=? WHERE id=?", f.live ? "sent" : "test", this.now(), f.live ? "" : JSON.stringify(m), o.id);
       } catch (e) {
         const again = [15, 60, 240][o.tries], perm = e.permanent;
-        if (again && !perm) this.sql.exec("UPDATE out SET due=?, err=? WHERE id=?", n + again * MIN, line(e.message, 300), o.id);
+        if (again && !perm) this.sql.exec("UPDATE out SET due=?, err=? WHERE id=?", o.channel === "sms" ? decent(n + again * MIN, f.tz) : n + again * MIN, line(e.message, 300), o.id);
         else {
           this.sql.exec("UPDATE out SET status='failed', err=? WHERE id=?", line(e.message, 300), o.id);
           if (!own) this.queue(c.id, "ownerfail", "email", n, o.kind);
@@ -246,18 +304,18 @@ export class Firm extends DurableObject {
     this.sql.exec("DELETE FROM seen WHERE key='clean'");
     this.sql.exec("DELETE FROM customer WHERE changed<?", n - KEEP);
     this.sql.exec("DELETE FROM out WHERE customer NOT IN(SELECT id FROM customer)");
-    this.sql.exec("DELETE FROM seen WHERE at<? AND key NOT IN('clock','clean')", n);
+    this.sql.exec("DELETE FROM seen WHERE at<? AND key NOT IN('clock','clean','gone')", n);
     await this.plan();
   }
   mark(id, s) { this.sql.exec("UPDATE out SET status=? WHERE id=?", s, id); }
   smsLeft(n) { return this.one("SELECT count(*) n FROM out WHERE channel='sms' AND status IN('sent','test') AND sent>?", n - DAY).n < SMS_DAY; }
   async compose(f, c, o) {
-    const t = T[lang(c.lang)], v = { firm: f.name };
-    if (o.channel === "sms") return { to: c.phone, message: fill(t.missed, v) };
+    const t = T[lang(c.lang)];
+    if (o.channel === "sms") return { to: c.phone, message: sms(t.missed, f.smsName || f.name) };
     if (o.kind.startsWith("owner")) {
-      const who = c.name || c.phone || c.email, rows = [["Namn", c.name], ["Telefon", c.phone], ["Mejl", c.email]].filter((r) => r[1]).map((r) => r.join(": ")).join("\n");
-      const s = { owner: ["Ny förfrågan", c.note], ownercall: ["Missat samtal", "Inget sms skickades till numret."], ownersms: ["Nytt sms", o.body], ownerfail: ["Ett meddelande gick inte fram", "Kontakta kunden själv."] }[o.kind];
-      return { from: this.env.FROM_OWNER || "Fabrune Kundström <kund@fabrune.se>", to: [f.email], ...(c.email ? { reply_to: c.email } : {}), subject: line(`${s[0]}: ${who}`, 150), text: `${rows}\n\n${s[1]}\n\nAlla kunder: ${this.env.BASE}/app` };
+      const w = T[lang(f.lang)].own, who = c.name || c.phone || c.email, rows = [[w.name, c.name], [w.phone, c.phone], [w.email, c.email]].filter((r) => r[1]).map((r) => r.join(": ")).join("\n");
+      const [head, tail = o.kind === "owner" ? c.note : o.body] = w[o.kind];
+      return { from: this.env.FROM_OWNER || FROM, to: [f.email], ...(c.email ? { reply_to: c.email } : {}), subject: line(`${head}: ${who}`, 150), text: `${rows}\n\n${tail}\n\n${w.all}: ${this.env.BASE}/app` };
     }
     const key = `${this.env.BASE}/stop/${f.slug}/${c.id}/${await sign(this.env, `stop:${f.slug}:${c.id}`)}?l=${lang(c.lang)}`;
     const body = o.kind === "lead" ? [t.lead] : o.kind === "review" ? [t.review, f.review, t.fix] : [t[o.kind]];
@@ -266,7 +324,12 @@ export class Firm extends DurableObject {
     const text = [`${t.hi}${first ? " " + first : ""}!`, ...body, `${t.bye}\n${f.name}`, ...(quoted ? [`${t.yours}:\n${quoted}`] : []), ...(o.kind === "lead" ? [] : [`${t.stop} ${key}`])].join("\n\n");
     const P = (s) => `<p style="margin:0 0 16px">${/^https:\/\//.test(s) ? `<a href="${esc(s)}">${esc(s)}</a>` : esc(s)}</p>`;
     const html = `<!DOCTYPE html><html lang="${lang(c.lang)}"><body style="margin:0;font:16px/1.55 Arial,sans-serif;color:#15181c;background:#fff"><div style="max-width:560px;margin:auto;padding:24px 18px">${P(`${t.hi}${first ? " " + first : ""}!`)}${body.map(P).join("")}<p style="margin:0 0 16px">${t.bye}<br><b>${esc(f.name)}</b></p>${quoted ? `<div style="background:#f2f3f5;padding:12px 14px;font-size:14px"><b>${t.yours}</b><br>${esc(quoted).replace(/\n/g, "<br>")}</div>` : ""}${o.kind === "lead" ? "" : `<p style="font-size:13px;color:#59606a;margin-top:28px">${t.stop} <a href="${esc(key)}" style="color:#59606a">${t.stopLink}</a></p>`}</div></body></html>`;
-    return { from: `${f.name.replace(/[^\p{L}\p{N} &.\-]/gu, "")} <kund@fabrune.se>`, to: [c.email], reply_to: f.email, subject, text, html, ...(o.kind === "lead" ? {} : { headers: { "List-Unsubscribe": `<${key}>` } }) };
+    return { from: `${f.name.replace(/[^\p{L}\p{N} &.\-]/gu, "")} <kund@fabrune.se>`, to: [c.email], reply_to: f.email, subject, text, html, ...(o.kind === "lead" ? {} : { headers: { "List-Unsubscribe": `<${key}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } }) };
+  }
+  async mailLink(f) {
+    if (![0, 1, 2].some((i) => this.first(`link:${i}`, DAY))) return; // three a day is plenty
+    const w = T[lang(f.lang)].own;
+    await this.mail({ from: this.env.FROM_OWNER || FROM, to: [f.email], subject: w.link, text: `${w.linkText}\n\n${this.env.BASE}/app#${f.slug}.${await ownerKey(this.env, f)}\n\n${w.linkNot}` }, crypto.randomUUID());
   }
   async mail(m, key) {
     if (!this.env.RESEND_API_KEY) throw Object.assign(new Error("RESEND_API_KEY missing"), { permanent: true });
@@ -275,12 +338,12 @@ export class Firm extends DurableObject {
   async text(f, m) {
     if (!this.env.ELKS_USER || !this.env.ELKS_PASS || !f.number) throw Object.assign(new Error("46elks not set up"), { permanent: true });
     // 46elks cannot recognise a repeat, so an unclear answer is never retried: better one text too few than two.
-    await call("https://api.46elks.com/a1/sms", { Authorization: "Basic " + btoa(`${this.env.ELKS_USER}:${this.env.ELKS_PASS}`), "Content-Type": "application/x-www-form-urlencoded" }, new URLSearchParams({ from: f.number, to: m.to, message: m.message }).toString()).catch((e) => { throw Object.assign(e, { permanent: e.permanent ?? true }); });
+    await call("https://api.46elks.com/a1/sms", { Authorization: "Basic " + btoa(`${this.env.ELKS_USER}:${this.env.ELKS_PASS}`), "Content-Type": "application/x-www-form-urlencoded" }, new URLSearchParams({ from: f.number, to: m.to, message: m.message }).toString()).catch((e) => { throw Object.assign(e, { permanent: e.status !== 429 }); });
   }
 }
 async function call(url, headers, body) {
   const r = await fetch(url, { method: "POST", headers, body, signal: AbortSignal.timeout(15000) });
-  if (!r.ok) throw Object.assign(new Error(`${new URL(url).host} ${r.status}: ${(await r.text()).slice(0, 200)}`), { permanent: r.status >= 400 && r.status < 500 && r.status !== 429 });
+  if (!r.ok) throw Object.assign(new Error(`${new URL(url).host} ${r.status}: ${(await r.text()).slice(0, 200)}`), { status: r.status, permanent: r.status >= 400 && r.status < 500 && r.status !== 429 });
   await r.body?.cancel();
 }
 export { sign };
