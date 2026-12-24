@@ -30,7 +30,7 @@ export function validate(d) {
 }
 
 function craftWelcome(d) {
-  const c = CRAFT[d.lang], first = d.name.split(/\s+/)[0], hi = { sv: "Hej", en: "Hi", es: "Hola" }[d.lang], ps = c.p.map((x) => x.replace("{p}", c.price));
+  const c = CRAFT[d.lang], first = d.name.split(/\s+/)[0], hi = { sv: "Hej", en: "Hi", es: "¡Hola" }[d.lang], ps = c.p.map((x) => x.replace("{p}", c.price));
   const text = [`${hi} ${first}!`, ...ps, c.q.map((x, i) => `${i + 1}. ${x}`).join("\n"), `${c.bye}\nJesper\nFabrune · https://fabrune.se · jesper@fabrune.se`, `--- ${c.yours} ---\n${d.message}`].join("\n\n");
   const P = (x) => `<p style="margin:0 0 16px">${esc(x)}</p>`;
   const html = `<!DOCTYPE html><html lang="${d.lang}"><body style="margin:0;font:16px/1.55 Arial,sans-serif;color:#0e1116;background:#fff"><div style="max-width:580px;margin:auto;padding:24px 18px">${P(`${hi} ${first}!`)}${ps.map(P).join("")}<ol style="margin:0 0 20px;padding-left:22px">${c.q.map((x) => `<li style="margin:0 0 6px">${esc(x)}</li>`).join("")}</ol><p style="margin:0 0 20px">${c.bye}<br><b>Jesper</b><br>Fabrune · <a href="https://fabrune.se">fabrune.se</a> · <a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></p><div style="background:#f3f4f6;padding:12px 14px;font-size:14px"><b>${c.yours}</b><br>${esc(d.message).replace(/\n/g, "<br>")}</div></div></body></html>`;

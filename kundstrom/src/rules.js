@@ -14,7 +14,15 @@ export function atHour(ms, h, tz = TZ) {
 }
 // Swedish public holidays with a fixed date, plus the eves when nobody wants mail from a roofer.
 const HOLIDAY = new Set(["1-1", "1-6", "5-1", "6-6", "12-24", "12-25", "12-26", "12-31"]);
-const off = (l) => l.wd === "Sat" || l.wd === "Sun" || HOLIDAY.has(`${l.m}-${l.d}`);
+// Easter Sunday (Gregorian), as days since 1970.
+function easter(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+  return Date.UTC(y, Math.floor(n / 31) - 1, (n % 31) + 1) / DAY;
+}
+// Good Friday, Easter Monday, Ascension Day, and Midsummer Eve (the Friday between 19 and 25 June).
+const moving = (l) => [-2, 1, 39].includes(Date.UTC(l.y, l.m - 1, l.d) / DAY - easter(l.y)) || (l.m === 6 && l.wd === "Fri" && l.d >= 19 && l.d <= 25);
+const off = (l) => l.wd === "Sat" || l.wd === "Sun" || HOLIDAY.has(`${l.m}-${l.d}`) || moving(l);
 // Reminders and review requests: 10:00 on a working day, n days later.
 export function workday(ms, days, tz = TZ) {
   let t = atHour(ms + days * DAY, 10, tz);
