@@ -36,7 +36,7 @@ Formuläret på hantverkarens hemsida skickar JSON med POST till `/lead/<företa
 Svaret är `{"ok": true}` eller `{"ok": false, "error": "name" | "email" | "phone" | "rate"}`.
 
 ## Sms (först när en kund betalar)
-Kräver konto och nummer hos 46elks. Lägg till `ELKS_USER` och `ELKS_PASS` bland hemligheterna i GitHub och kör workflowen igen. Peka numrets adresser hit, nyckeln är de första 40 tecknen av HMAC-SHA256(SECRET, `hook:<företag>`):
+Kräver konto och nummer hos 46elks. Lägg till `ELKS_USER` och `ELKS_PASS` bland hemligheterna i GitHub och kör workflowen igen. Peka numrets adresser hit, färdiga adresser finns på `/api/<företag>/hooks` med hantverkarens nyckel:
 `voice_start` = `/hook/<företag>/call/<nyckel>`, `sms_url` = `/hook/<företag>/sms/<nyckel>`.
 Hantverkaren vidarekopplar obesvarade samtal till numret. Varje samtal dit är alltså ett missat samtal. Det ersätter röstbrevlådan.
 Prova med hantverkarens egen operatör innan `sms` sätts till `true`.
@@ -45,5 +45,7 @@ Prova med hantverkarens egen operatör innan `sms` sätts till `true`.
 Riktiga samtal och sms via 46elks, vidarekoppling hos olika operatörer, och drift på Cloudflare.
 Innan första kunden: personuppgiftsbiträdesavtal, eftersom Fabrune hanterar hantverkarens kunduppgifter.
 
-## Engångsinställning
-GitHub → Settings → Secrets → Actions: `KUNDSTROM_SECRET` (minst 32 slumpade tecken) och `KUNDSTROM_TENANTS`. Kör sedan Actions → Kundström → Run workflow.
+## Start
+Actions → Kundström → Run workflow. Inga hemligheter behövs utöver dem som redan finns.
+Nyckeln som skyddar länkarna skapas av motorn själv vid första körningen och ligger bara i dess egen databas. (`KUNDSTROM_SECRET` kan sättas för hand, men då slutar alla gamla länkar att gälla.)
+Testföretaget `exempeltak` finns inbyggt och kan bara mejla sig självt. Riktiga företag läggs i `KUNDSTROM_TENANTS`.

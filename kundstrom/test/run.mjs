@@ -12,8 +12,8 @@ const sig = (w) => createHmac("sha256", SECRET).update(w).digest("hex").slice(0,
 const base = { name: "Exempeltak", email: "tak@example.se", origins: ["https://tak.example"], lang: "sv", live: true, sms: true, number: "+46766861234", review: "https://g.page/r/exempel/review" };
 const TENANTS = { tak: base, annan: { ...base, name: "Annan & Co", email: "annan@example.se" }, test: { ...base, live: false }, utan: { ...base, sms: false, review: "" } };
 let out = [], fail = null, hold = null;
-const mk = (tenants = TENANTS, dir) => new Miniflare({ ...(dir ? { durableObjectsPersist: dir } : {}), modules: ["index.js", "texts.js", "rules.js", "app.js"].map((f) => ({ type: "ESModule", path: f, contents: readFileSync(new URL(f, src), "utf8") })), compatibilityDate: "2026-08-01",
-  durableObjects: { FIRMS: { className: "Firm", useSQLite: true } }, bindings: { SECRET, TENANTS: typeof tenants === "string" ? tenants : JSON.stringify(tenants), BASE: "https://k.test", RESEND_API_KEY: "r", ELKS_USER: "u", ELKS_PASS: "p", TEST_CLOCK: "1" },
+const mk = (tenants = TENANTS, dir, extra) => new Miniflare({ ...(dir ? { durableObjectsPersist: dir } : {}), modules: ["index.js", "texts.js", "rules.js", "app.js"].map((f) => ({ type: "ESModule", path: f, contents: readFileSync(new URL(f, src), "utf8") })), compatibilityDate: "2026-08-01",
+  durableObjects: { FIRMS: { className: "Firm", useSQLite: true } }, bindings: { SECRET, TENANTS: typeof tenants === "string" ? tenants : JSON.stringify(tenants), BASE: "https://k.test", RESEND_API_KEY: "r", ELKS_USER: "u", ELKS_PASS: "p", TEST_CLOCK: "1", ...extra },
   async outboundService(r) { const t = await r.text(); const m = { url: r.url, key: r.headers.get("idempotency-key"), body: r.url.includes("resend") ? JSON.parse(t) : Object.fromEntries(new URLSearchParams(t)) }; await hold?.(m); const s = fail?.(m); if (s) return new Response("nope", { status: s }); out.push(m); return new Response("{}"); } });
 let mf = mk(), pass = 0;
 const http = (p, o = {}) => mf.dispatchFetch("https://k.test" + p, o);
@@ -156,5 +156,13 @@ await test("a broken or missing firm list deletes nothing, a removed firm is era
   await swap(TENANTS); await jump(1000); assert.equal((await api("list")).customers.length, 1); assert.equal(out.length, 0); // back again, and old reminders stay unsent
   await swap(rest); await jump(2 * DAY); await jump(31 * DAY); await swap(TENANTS); assert.equal((await api("list")).customers.length, 0);
   await mf.dispose(); rmSync(dir, { recursive: true }); mf = mk();
+});
+await test("without any secrets the engine makes its own key, and the try-out firm only mails itself", async () => {
+  const dir = mkdtempSync(tmpdir() + "/k-"), swap = async () => { await mf.dispose(); mf = mk("", dir, { SECRET: "" }); out = []; }, mine = "jesper@fabrune.se", from = "https://fabrune.se";
+  const link = async () => { await http("/link", { method: "POST", body: JSON.stringify({ email: mine }) }); await wait(); return mails(mine).at(-1).body.text.match(/#exempeltak\.([0-9a-f]{40})/)[1]; };
+  await swap(); const key = await link(); assert.notEqual(key, sig("owner:exempeltak:1")); assert.ok((await api("list", null, "exempeltak", key)).ok); assert.equal((await api("list", null, "exempeltak", sig("owner:exempeltak:1"))).error, "key");
+  const h = await api("hooks", null, "exempeltak", key); assert.match(h.sms_url, /\/hook\/exempeltak\/sms\/[0-9a-f]{40}$/); assert.equal((await api("hooks", null, "exempeltak", "x")).error, "key");
+  await lead({}, "exempeltak", "1.1.1.1", from); await lead({ email: mine }, "exempeltak", "1.1.1.1", from); await wait(); assert.equal(mails("anna@example.se").length, 0); assert.ok(mails(mine).some((m) => /^Vi har fått/.test(m.body.subject)));
+  await swap(); assert.equal(await link(), key); await mf.dispose(); rmSync(dir, { recursive: true }); mf = mk(); // the key survives a restart
 });
 await mf.dispose(); console.log(`${pass} tests passed`);

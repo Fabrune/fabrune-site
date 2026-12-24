@@ -6,18 +6,27 @@ import { workday, decent, phone, mobile, email, line, lang, esc } from "./rules.
 import { APP } from "./app.js";
 
 const enc = new TextEncoder();
+// The signing secret is made by the engine itself on first use and kept in its own storage: never in the repository, a log or a reply.
+// Setting SECRET by hand overrides it, which also changes every link.
+let made;
+async function secret(env) {
+  if (env.SECRET) { if (env.SECRET.length < 32) throw new Error("SECRET too short"); return env.SECRET; }
+  return (made ??= await env.FIRMS.get(env.FIRMS.idFromName("#secret")).secret()); // "#" can never be part of a firm's name
+}
 async function sign(env, what) {
-  if (!env.SECRET || env.SECRET.length < 32) throw new Error("SECRET missing or too short");
-  const k = await crypto.subtle.importKey("raw", enc.encode(env.SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const k = await crypto.subtle.importKey("raw", enc.encode(await secret(env)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return [...new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(what)))].slice(0, 20).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 function same(a, b) { a = String(a); b = String(b); if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
 // Firms live in the TENANTS secret, never in this public repository. See README.
 function firm(env, slug) {
   if (!/^[a-z0-9-]{2,40}$/.test(slug || "")) return null;
+  if (slug === "exempeltak") return { slug, ...TRY };
   const all = firms(env);
   return Object.hasOwn(all, slug) ? { slug, ...all[slug] } : null;
 }
+// Made-up firm for trying the live engine. "only": customer mail goes to its own address and nobody else.
+const TRY = { name: "Exempeltak", email: "jesper@fabrune.se", origins: ["https://fabrune.se"], lang: "sv", live: true, only: true, sms: false, review: "https://fabrune.se/demo/tak/" };
 // A missing or broken list is a fault on our side. It must never look like "every firm has left".
 function firms(env) {
   let all; try { all = JSON.parse(env.TENANTS); } catch { /* reported below */ }
@@ -42,7 +51,7 @@ export default {
       if (a === "link" && req.method === "POST") { // "send me my link again": same answer whether or not the address is known
         const to = email(JSON.parse(await read(req))?.email);
         if (!to) return json({ ok: false, error: "email" }, 400);
-        for (const s of Object.keys(firms(env))) { const f = firm(env, s); if (f && email(f.email) === to) ctx.waitUntil(env.FIRMS.get(env.FIRMS.idFromName(s)).mailLink(f).catch((e) => console.error(String(e)))); }
+        for (const s of new Set(["exempeltak", ...(env.TENANTS ? Object.keys(firms(env)) : [])])) { const f = firm(env, s); if (f && email(f.email) === to) ctx.waitUntil(env.FIRMS.get(env.FIRMS.idFromName(s)).mailLink(f).catch((e) => console.error(String(e)))); }
         return json({ ok: true });
       }
       const f = firm(env, slug);
@@ -84,6 +93,7 @@ export default {
       if (a === "api") {
         const key = (req.headers.get("Authorization") || "").replace(/^Bearer /, "");
         if (!same(key, await ownerKey(env, f))) return json({ ok: false, error: "key" }, 401);
+        if (c === "hooks" && req.method === "GET") { const k = await sign(env, `hook:${slug}`); return json({ ok: true, voice_start: `${env.BASE}/hook/${slug}/call/${k}`, sms_url: `${env.BASE}/hook/${slug}/sms/${k}` }); }
         if (c === "list" && req.method === "GET") return json(await box.list(f));
         if (req.method !== "POST") return json({ ok: false, error: "method" }, 405);
         const b = JSON.parse(await read(req)) || {};
@@ -114,6 +124,11 @@ export class Firm extends DurableObject {
       CREATE TABLE IF NOT EXISTS stopped(address TEXT PRIMARY KEY, at INTEGER);
       CREATE TABLE IF NOT EXISTS seen(key TEXT PRIMARY KEY, at INTEGER);
       CREATE TABLE IF NOT EXISTS conf(id INTEGER PRIMARY KEY, firm TEXT);`);
+  }
+  async secret() {
+    let s = await this.ctx.storage.get("secret");
+    if (!s) { s = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join(""); await this.ctx.storage.put("secret", s); }
+    return s;
   }
   async testClock(ms) { if (!this.env.TEST_CLOCK) return; this.sql.exec("INSERT INTO seen VALUES('clock',?) ON CONFLICT(key) DO UPDATE SET at=at+excluded.at", ms); await this.plan(); }
   now() { return Date.now() + (this.env.TEST_CLOCK ? Number(this.one("SELECT at FROM seen WHERE key='clock'")?.at || 0) : 0); }
@@ -289,8 +304,9 @@ export class Firm extends DurableObject {
       this.sql.exec("UPDATE out SET key=?, tries=tries+1 WHERE id=?", key, o.id);
       try {
         const m = await this.compose(f, c, o);
-        if (f.live) await (o.channel === "sms" ? this.text(f, m) : this.mail(m, key));
-        if (this.one("SELECT 1 a FROM out WHERE id=?", o.id)) this.sql.exec("UPDATE out SET status=?, sent=?, body=? WHERE id=?", f.live ? "sent" : "test", this.now(), f.live ? "" : JSON.stringify(m), o.id);
+        const real = f.live && !(f.only && !own && c.email !== f.email);
+        if (real) await (o.channel === "sms" ? this.text(f, m) : this.mail(m, key));
+        if (this.one("SELECT 1 a FROM out WHERE id=?", o.id)) this.sql.exec("UPDATE out SET status=?, sent=?, body=? WHERE id=?", real ? "sent" : "test", this.now(), real ? "" : JSON.stringify(m), o.id);
       } catch (e) {
         const again = [15, 60, 240][o.tries], perm = e.permanent;
         if (again && !perm) this.sql.exec("UPDATE out SET due=?, err=? WHERE id=?", o.channel === "sms" ? decent(n + again * MIN, f.tz) : n + again * MIN, line(e.message, 300), o.id);
