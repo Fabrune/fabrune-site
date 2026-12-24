@@ -1,0 +1,36 @@
+# Tests Kundström on every change. Deploys only when someone presses "Run workflow".
+name: Kundström
+on:
+  pull_request:
+    paths: ["kundstrom/**", "worker/**", ".github/workflows/kundstrom.yml"]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund && node test/run.mjs
+        working-directory: kundstrom
+      - run: node worker/test/run.mjs
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: kundstrom
+          secrets: |
+            SECRET
+            TENANTS
+            RESEND_API_KEY
+        env:
+          SECRET: ${{ secrets.KUNDSTROM_SECRET }}
+          TENANTS: ${{ secrets.KUNDSTROM_TENANTS }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}

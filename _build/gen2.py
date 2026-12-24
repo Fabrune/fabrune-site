@@ -96,12 +96,12 @@ def page(fn, title, body, desc, depth=0, og='fabrune', alt='FABRUNE: Make busine
 {meta}
 <link rel="stylesheet" href="{p}style.css"><link rel="icon" href="{p}img/fmark.svg"></head>
 <body{f' class="{cls}"' if cls else ""}><a class="skip" href="#main">Skip to content</a>
-<header class="top"><a class="logo" href="{p}index.html"><span class="mark">F</span>FABRUNE</a>
+<header class="top"><a class="logo" href="{p}index.html"><span class="mark" aria-hidden="true">F</span>FABRUNE</a>
 <button class="burger" aria-label="Menu" aria-expanded="false" onclick="var n=document.querySelector('.top nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">☰</button>
 <nav>{nav}<a class="plink" href="{p}portal/"{" aria-current=page" if fn.startswith("portal/") else ""}>Client login</a></nav></header>
 <main id="main">{body}</main>
 <footer><div class="fcols"><div><b>FABRUNE</b><br>Automation, AI, games, websites and the tech in between. Built and shipped fast. Northern Sweden, 2026.</div>
-<div><b>Services</b><br>{"<br>".join(f'<a href="{p}services/{v["slug"]}.html">{v["name"]}</a>' for v in SERVICES)}</div>
+<div><b>Services</b><br>{"<br>".join(f'<a href="{p}services/{v["slug"]}.html">{v["name"]}</a>' for v in SERVICES)}<br><a href="{p}hantverkare/" hreflang="sv">För hantverkare</a></div>
 <div><b>Games</b><br>{"<br>".join(f'<a href="{p}games/{g["slug"]}.html">{g["title"]}</a>' for g in GAMES)}</div>
 <div><b>Studio</b><br><a href="{p}shop.html">Shop</a><br><a href="{p}guides.html">Guides</a><br><a href="{p}about.html">About</a><br><a href="{p}contact.html">Contact</a><br><a href="{p}press.html">Press kit</a><br><a href="{p}portal/">Client login</a><br><a href="{p}privacy.html">Privacy</a><br><a href="{p}terms.html">Terms</a></div></div>
 <p class="copy">© 2026 FABRUNE</p></footer></body></html>'''
@@ -272,7 +272,7 @@ page('contact.html','Get a proposal — Fabrune',CONTACT,'Get a proposal from Fa
 page('privacy.html','Privacy policy — Fabrune',f'''<section class="txt"><h1 class="pt">Privacy policy</h1><p><i>Last updated: 23 December 2026</i></p>
 <h2>This website</h2><p>fabrune.se does not use cookies, analytics or tracking. The public pages do not ask you for any personal data. Our web host may keep standard server logs (such as IP address and time of visit) for security and operation.</p>
 <h2>Our games</h2><p>Our games are played on game portals such as Playgama and CrazyGames. Game progress is saved in your browser (local storage) and, if you are logged in on the portal, possibly in your account there. The portal shows the ads, and its own privacy policy applies when you play there. Our games do not collect names, e-mail addresses or other personal data.</p>
-<h2>E-mail and the enquiry form</h2><p>If you e-mail us or send an enquiry through the form on our contact page, we use your name, contact details and message only to answer you and to handle a possible project, and delete them when they are no longer needed. Enquiries from the form are delivered to us by e-mail{FORMNOTE}.</p>
+<h2>E-mail and the enquiry form</h2><p>If you e-mail us or send an enquiry through a form on this site, we use your name, contact details and message only to answer you and to handle a possible project, and delete them when they are no longer needed. Enquiries from the form are delivered to us by e-mail{FORMNOTE}.</p>
 <h2>Client portal</h2><p>Clients who log in to the <a href="portal/">client portal</a> are identified by their e-mail address. The portal shows project status, invoices and documents for the client\'s own company only. Data and login are handled by our database provider Supabase, hosted in the EU. When you are logged in, a login token is kept in your browser\'s local storage until you log out; no tracking cookies are used.</p>
 {_shop.PRIVACY}<h2>Your rights</h2><p>Under the GDPR you can ask what data we hold about you, and ask us to correct or delete it. Contact <a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a>. You may also complain to the Swedish Authority for Privacy Protection (IMY).</p></section>''','Fabrune privacy policy.')
 _shop.build(page,PRODUCTS,lambda slug:_guides.cards(_guides.for_product(GUIDES,slug),'../'))
@@ -287,7 +287,7 @@ page('404.html','Page not found — Fabrune','<section class="txt center"><h1 cl
 open(f'{OUT}/img/fmark.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#15181d"/><path d="M20 14h26v9H30v7h13v9H30v11H20z" fill="#d8ff4f"/></svg>')
 open(f'{OUT}/img/favicon.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#5db8ff"/><circle cx="32" cy="38" r="15" fill="#ffd0a8"/><path d="M15 33q2-17 17-17t17 17z" fill="#e8332a"/><rect x="40" y="29" width="16" height="5" rx="2.5" fill="#e8332a"/><circle cx="27" cy="39" r="2.2" fill="#1d2350"/><circle cx="37" cy="39" r="2.2" fill="#1d2350"/><circle cx="23" cy="44" r="2.5" fill="#ff9aa8"/><circle cx="41" cy="44" r="2.5" fill="#ff9aa8"/></svg>')
 PRESS_PAGE()  # needs img/fmark.svg and img/favicon.svg for the logo pack
-urls=['','services.html']+[f'services/{v["slug"]}.html' for v in SERVICES]+['shop.html']+[f'shop/{x["slug"]}.html' for x in PRODUCTS]+['guides.html']+[f'guides/{g["slug"]}.html' for g in GUIDES]+['play/'][:len(LIVE)]+['games.html','press.html','about.html','contact.html','privacy.html','terms.html']+[f'games/{g["slug"]}.html' for g in GAMES]
+urls=['','services.html','hantverkare/']+[f'services/{v["slug"]}.html' for v in SERVICES]+['shop.html']+[f'shop/{x["slug"]}.html' for x in PRODUCTS]+['guides.html']+[f'guides/{g["slug"]}.html' for g in GUIDES]+['play/'][:len(LIVE)]+['games.html','press.html','about.html','contact.html','privacy.html','terms.html']+[f'games/{g["slug"]}.html' for g in GAMES]
 open(f'{OUT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://fabrune.se/{u}</loc></url>' for u in urls)+'</urlset>\n')
 open(f'{OUT}/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: https://fabrune.se/sitemap.xml\n')
 
