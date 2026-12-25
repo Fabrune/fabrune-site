@@ -5,12 +5,21 @@ workers_dev = true
 
 [vars]
 BASE = "https://fabrune-kundstrom.fabrune.workers.dev"
+EU = "1"
 
 [[durable_objects.bindings]]
 name = "FIRMS"
 class_name = "Firm"
 
+[[durable_objects.bindings]]
+name = "REGISTRY"
+class_name = "Registry"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Firm"]
-# Secrets: SECRET, TENANTS, RESEND_API_KEY, and ELKS_USER + ELKS_PASS once the first customer needs SMS.
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Registry"]
+# Secrets: RESEND_API_KEY, and ELKS_USER + ELKS_PASS once the first customer needs SMS.

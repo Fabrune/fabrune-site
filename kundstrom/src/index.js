@@ -4,6 +4,8 @@ import { DurableObject } from "cloudflare:workers";
 import { T, fill, sms } from "./texts.js";
 import { workday, decent, phone, mobile, email, line, lang, esc } from "./rules.js";
 import { APP } from "./app.js";
+import { check, TRY, SLUG, IMAGE } from "./firm.js";
+import { render } from "./site.js";
 
 const enc = new TextEncoder();
 // The signing secret is made by the engine itself on first use and kept in its own storage: never in the repository, a log or a reply.
@@ -18,20 +20,14 @@ async function sign(env, what) {
   return [...new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(what)))].slice(0, 20).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 function same(a, b) { a = String(a); b = String(b); if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
-// Firms live in the TENANTS secret, never in this public repository. See README.
-function firm(env, slug) {
-  if (!/^[a-z0-9-]{2,40}$/.test(slug || "")) return null;
-  if (slug === "exempeltak") return { slug, ...TRY };
-  const all = firms(env);
-  return Object.hasOwn(all, slug) ? { slug, ...all[slug] } : null;
-}
-// Made-up firm for trying the live engine. "only": customer mail goes to its own address and nobody else.
-const TRY = { name: "Exempeltak", email: "jesper@fabrune.se", origins: ["https://fabrune.se"], lang: "sv", live: true, only: true, sms: false, review: "https://fabrune.se/demo/tak/" };
-// A missing or broken list is a fault on our side. It must never look like "every firm has left".
-function firms(env) {
-  let all; try { all = JSON.parse(env.TENANTS); } catch { /* reported below */ }
-  if (!all || typeof all !== "object" || Array.isArray(all)) throw new Error("TENANTS missing or not valid JSON");
-  return all;
+// Personal data is kept in the EU. The try-out firm started before that and stays where it is. (Cloudflare's local runtime has no jurisdictions.)
+const near = (env, ns) => (env.EU ? ns.jurisdiction("eu") : ns);
+const box = (env, slug) => { const ns = slug === "exempeltak" ? env.FIRMS : near(env, env.FIRMS); return ns.get(ns.idFromName(slug)); };
+// The list of firms lives in its own storage, never in this public repository. A fault there throws: it must never look like "the firm has left".
+const registry = (env) => { const ns = near(env, env.REGISTRY); return ns.get(ns.idFromName("all")); };
+async function firm(env, slug) {
+  if (!SLUG.test(slug || "")) return null;
+  return slug === "exempeltak" ? { slug, ...TRY } : registry(env).find(slug);
 }
 const ownerKey = (env, f) => sign(env, `owner:${f.slug}:${f.keyVersion || 1}`);
 const json = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...h } });
@@ -43,23 +39,78 @@ async function read(req, max = 12000) {
   return t;
 }
 
+// ---- the firm's website ----
+const SITE = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Content-Security-Policy": "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'" };
+async function site(env, f, root, path) {
+  const html = (p, status = 200) => new Response(render(f, root, p), { status, headers: root ? { ...SITE, "Cache-Control": "no-store" } : SITE }), text = (t, type) => new Response(t, { headers: { "Content-Type": type } });
+  if (path === "/" || path === "/integritet") return html(path);
+  if (path.startsWith("/bild/")) {
+    const i = IMAGE.test(path.slice(6)) && (await box(env, f.slug).image(path.slice(6)));
+    if (i) return new Response(i.data, { headers: { "Content-Type": i.type, "Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'" } });
+  }
+  if (!root && path === "/robots.txt") return text(`User-agent: *\nAllow: /\nSitemap: https://${f.domain}/sitemap.xml\n`, "text/plain");
+  if (!root && path === "/sitemap.xml") return text(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://${f.domain}/</loc></url></urlset>\n`, "application/xml");
+  return page(`<p>404</p><p><a href="${root}/">${esc(f.name)}</a></p>`, f.lang, 404);
+}
+
+// ---- adding firms: Fabrune only ----
+// The code is mailed to Fabrune and works for one to two hours. Nothing has to be kept anywhere.
+const adminCode = (env, at) => sign(env, `admin:${Math.floor(at / 36e5)}`);
+async function admin(req, env, what, slug, name) {
+  if (req.method === "POST" && what === "code") { await box(env, "exempeltak").mailCode(await adminCode(env, Date.now())); return json({ ok: true }); }
+  const key = (req.headers.get("Authorization") || "").replace(/^Bearer /, "");
+  if (!same(key, await adminCode(env, Date.now())) && !same(key, await adminCode(env, Date.now() - 36e5))) return json({ ok: false, error: "key" }, 401);
+  const reg = registry(env);
+  if (what === "firms" && req.method === "GET") return json({ ok: true, firms: await reg.list() });
+  if (req.method !== "POST" || !SLUG.test(slug || "") || slug === "exempeltak") return json({ ok: false, error: "not found" }, 404);
+  if (what === "firm") {
+    const r = check(JSON.parse(await read(req, 60000)));
+    if (!r.ok) return json({ ok: false, errors: r.errors }, 400);
+    if (!(await reg.save(slug, r.firm))) return json({ ok: false, errors: ["domain: used by another firm"] }, 400);
+    await box(env, slug).wake(slug);
+    const s = r.firm.site, have = await box(env, slug).images(), want = s ? [s.hero, ...s.jobs.map((j) => j.img)].filter(Boolean) : [];
+    return json({ ok: true, missingImages: [...new Set(want)].filter((i) => !have.includes(i)), ...(s ? { preview: `${env.BASE}/site/${slug}/` } : {}) });
+  }
+  if (what === "image") {
+    const type = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" }[(name || "").split(".")[1]], data = await req.arrayBuffer();
+    if (!IMAGE.test(name || "") || !data.byteLength || data.byteLength > 18e5) return json({ ok: false, error: "image: name.jpg, .png or .webp, at most 1.8 MB" }, 400);
+    if (!(await firm(env, slug))) return json({ ok: false, error: "not found" }, 404);
+    await box(env, slug).saveImage(name, type, data);
+    return json({ ok: true });
+  }
+  if (what === "remove") { const gone = await reg.remove(slug); await box(env, slug).wake(slug); return json({ ok: gone }); }
+  return json({ ok: false, error: "not found" }, 404);
+}
+
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url), [, a, slug, c, d] = u.pathname.split("/");
     try {
+      const base = new URL(env.BASE);
+      if (u.hostname !== base.hostname) { // a firm's own domain
+        const host = u.hostname.replace(/^www\./, ""), f = await registry(env).byDomain(host);
+        if (!f?.site) return page("404", "sv", 404);
+        if (u.hostname !== host) return Response.redirect(`https://${host}${u.pathname}`, 301);
+        if (a !== "lead") return req.method === "GET" || req.method === "HEAD" ? site(env, f, "", u.pathname) : json({ ok: false, error: "method" }, 405);
+        if (slug !== f.slug) return json({ ok: false, error: "not found" }, 404);
+      }
+      if (a === "admin") return await admin(req, env, slug, c, d);
       if (a === "app" && req.method === "GET") return new Response(APP, { headers: { "Content-Type": "text/html; charset=utf-8", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'" } });
       if (a === "link" && req.method === "POST") { // "send me my link again": same answer whether or not the address is known
         const to = email(JSON.parse(await read(req))?.email);
         if (!to) return json({ ok: false, error: "email" }, 400);
-        for (const s of new Set(["exempeltak", ...(env.TENANTS ? Object.keys(firms(env)) : [])])) { const f = firm(env, s); if (f && email(f.email) === to) ctx.waitUntil(env.FIRMS.get(env.FIRMS.idFromName(s)).mailLink(f).catch((e) => console.error(String(e)))); }
+        const mine = await registry(env).byEmail(to);
+        if (to === TRY.email) mine.push("exempeltak");
+        for (const x of mine) { const f = await firm(env, x); if (f) ctx.waitUntil(box(env, x).mailLink(f).catch((e) => console.error(String(e)))); }
         return json({ ok: true });
       }
-      const f = firm(env, slug);
+      const f = await firm(env, slug);
       if (!f) return json({ ok: false, error: a === "api" ? "key" : "not found" }, a === "api" ? 401 : 404);
-      const box = env.FIRMS.get(env.FIRMS.idFromName(slug));
+      const own = box(env, slug);
+      if (a === "site" && f.site) return c === undefined ? Response.redirect(`${env.BASE}/site/${slug}/`, 302) : await site(env, f, `/site/${slug}`, u.pathname.slice(6 + slug.length));
 
       if (a === "lead") {
-        const origin = req.headers.get("Origin") || "", ok = (f.origins || []).includes(origin);
+        const origin = req.headers.get("Origin") || "", ok = [...(f.origins || []), base.origin, ...(f.domain ? [`https://${f.domain}`] : [])].includes(origin);
         const cors = ok ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", Vary: "Origin" } : {};
         if (!ok) return json({ ok: false, error: "origin" }, 403);
         if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
@@ -67,16 +118,16 @@ export default {
         const b = JSON.parse(await read(req));
         if (!b || typeof b !== "object") return json({ ok: false, error: "json" }, 400, cors);
         if (b.botcheck || !(Number(b.elapsed) >= 3000)) return json({ ok: true }, 200, cors); // bots get a polite nothing
-        const r = await box.lead(f, b, req.headers.get("CF-Connecting-IP") || "?");
+        const r = await own.lead(f, b, req.headers.get("CF-Connecting-IP") || "?");
         return json(r, r.ok ? 200 : r.error === "rate" ? 429 : 400, cors);
       }
 
       if (a === "hook") { // called by 46elks; the address holds a secret key
         if (req.method !== "POST" || !same(d || "", await sign(env, `hook:${slug}`))) return json({ ok: false }, 404);
         const p = new URLSearchParams(await read(req));
-        if (c === "call") { await box.missed(f, p.get("from"), p.get("callid") || p.get("id")); return json({ hangup: "busy" }); }
+        if (c === "call") { await own.missed(f, p.get("from"), p.get("callid") || p.get("id")); return json({ hangup: "busy" }); }
         if (c === "sms") { // 46elks texts any response body back to the customer, so no answer must mean an empty body
-          const r = await box.inbound(f, p.get("from"), p.get("message"), p.get("id"));
+          const r = await own.inbound(f, p.get("from"), p.get("message"), p.get("id"));
           return r.reply ? json(r) : new Response(null, { status: 204 });
         }
         return json({ ok: false }, 404);
@@ -85,7 +136,7 @@ export default {
       if (a === "stop") {
         const l = lang(u.searchParams.get("l"), f.lang), t = T[l], v = { firm: esc(f.name) };
         if (!same(d || "", await sign(env, `stop:${slug}:${c}`))) return page("404", l, 404);
-        if (req.method === "POST") { await box.stop(Number(c)); return page(`<p>${fill(t.stopDone, v)}</p>`, l); }
+        if (req.method === "POST") { await own.stop(Number(c)); return page(`<p>${fill(t.stopDone, v)}</p>`, l); }
         // Asking first keeps mail scanners that open every link from unsubscribing people.
         return page(`<form method="post"><p>${fill(t.stopAsk, v)}</p><button style="font:inherit;padding:12px 18px;border:0;border-radius:8px;background:#15181c;color:#fff">${t.stopBtn}</button></form>`, l);
       }
@@ -94,13 +145,13 @@ export default {
         const key = (req.headers.get("Authorization") || "").replace(/^Bearer /, "");
         if (!same(key, await ownerKey(env, f))) return json({ ok: false, error: "key" }, 401);
         if (c === "hooks" && req.method === "GET") { const k = await sign(env, `hook:${slug}`); return json({ ok: true, voice_start: `${env.BASE}/hook/${slug}/call/${k}`, sms_url: `${env.BASE}/hook/${slug}/sms/${k}` }); }
-        if (c === "list" && req.method === "GET") return json(await box.list(f));
+        if (c === "list" && req.method === "GET") return json(await own.list(f));
         if (req.method !== "POST") return json({ ok: false, error: "method" }, 405);
         const b = JSON.parse(await read(req)) || {};
-        if (c === "add") return json(await box.add(f, b));
-        if (c === "edit") return json(await box.edit(f, Number(b.id), b));
-        if (c === "move") return json(await box.move(f, Number(b.id), String(b.to)));
-        if (c === "delete") return json(await box.erase(Number(b.id)));
+        if (c === "add") return json(await own.add(f, b));
+        if (c === "edit") return json(await own.edit(f, Number(b.id), b));
+        if (c === "move") return json(await own.move(f, Number(b.id), String(b.to)));
+        if (c === "delete") return json(await own.erase(Number(b.id)));
       }
       return json({ ok: false, error: "not found" }, 404);
     } catch (e) {
@@ -123,6 +174,7 @@ export class Firm extends DurableObject {
       CREATE INDEX IF NOT EXISTS out_due ON out(status, due);
       CREATE TABLE IF NOT EXISTS stopped(address TEXT PRIMARY KEY, at INTEGER);
       CREATE TABLE IF NOT EXISTS seen(key TEXT PRIMARY KEY, at INTEGER);
+      CREATE TABLE IF NOT EXISTS image(name TEXT PRIMARY KEY, type TEXT, data BLOB);
       CREATE TABLE IF NOT EXISTS conf(id INTEGER PRIMARY KEY, firm TEXT);`);
   }
   async secret() {
@@ -160,6 +212,11 @@ export class Firm extends DurableObject {
     const clean = this.one("SELECT at FROM seen WHERE key='clean'").at, next = Math.min(r?.d ?? clean, clean);
     await this.ctx.storage.setAlarm(Math.max(Date.now() + 50, Date.now() + next - this.now()));
   }
+  // Called when the firm is saved or removed, so that a removed firm's data is on its way out even if nothing else happens.
+  async wake(slug) { this.remember({ slug }); await this.ctx.storage.setAlarm(Date.now() + 50); }
+  image(name) { return this.one("SELECT type, data FROM image WHERE name=?", name) || null; }
+  images() { return this.all("SELECT name FROM image").map((r) => r.name); }
+  saveImage(name, type, data) { this.sql.exec("INSERT INTO image VALUES(?,?,?) ON CONFLICT(name) DO UPDATE SET type=excluded.type, data=excluded.data", name, type, data); }
   remember(f) { this.sql.exec("INSERT INTO conf VALUES(1,?) ON CONFLICT(id) DO UPDATE SET firm=excluded.firm", f.slug); }
 
   async lead(f, b, ip) {
@@ -221,7 +278,7 @@ export class Firm extends DurableObject {
       if (o.status === "wait") (waits[o.customer] ??= []).push({ kind: o.kind, due: o.due });
       else (sent[o.customer] ??= []).push({ kind: o.kind, status: o.status, at: o.sent });
     }
-    return { ok: true, firm: f.name, lang: lang(f.lang), live: !!f.live, sms: !!f.sms, review: !!f.review, now: this.now(), customers: this.all("SELECT * FROM customer ORDER BY changed DESC LIMIT 300").map((c) => ({ ...c, waits: waits[c.id] || [], sent: sent[c.id] || [] })) };
+    return { ok: true, firm: f.name, lang: lang(f.lang), number: f.sms ? f.number : "", live: !!f.live, sms: !!f.sms, review: !!f.review, now: this.now(), customers: this.all("SELECT * FROM customer ORDER BY changed DESC LIMIT 300").map((c) => ({ ...c, waits: waits[c.id] || [], sent: sent[c.id] || [] })) };
   }
   read(f, b) {
     const c = { name: line(b.name, 120), email: email(b.email), phone: phone(b.phone, f.cc), note: String(b.note ?? "").trim().slice(0, 4000), lang: lang(b.lang, f.lang), src: "owner" };
@@ -279,10 +336,10 @@ export class Firm extends DurableObject {
   async alarm() {
     const slug = this.one("SELECT firm FROM conf WHERE id=1")?.firm, n = this.now();
     let f;
-    try { f = slug && firm(this.env, slug); } catch (e) { console.error(String(e)); await this.ctx.storage.setAlarm(Date.now() + 60 * MIN); return; } // our fault: wait, touch nothing
+    try { f = slug && (await firm(this.env, slug)); } catch (e) { console.error(String(e)); await this.ctx.storage.setAlarm(Date.now() + 60 * MIN); return; } // our fault: wait, touch nothing
     const gone = this.one("SELECT at FROM seen WHERE key='gone'")?.at;
     if (!f) { // the firm has left: nothing is sent, and its data goes after 30 days, in case it was a mistake
-      if (gone && gone <= n) { for (const t of ["customer", "out", "stopped", "seen", "conf"]) this.sql.exec(`DELETE FROM ${t}` + (t === "seen" ? " WHERE key<>'clock'" : "")); return; }
+      if (gone && gone <= n) { for (const t of ["customer", "out", "stopped", "seen", "conf", "image"]) this.sql.exec(`DELETE FROM ${t}` + (t === "seen" ? " WHERE key<>'clock'" : "")); return; }
       if (!gone) this.sql.exec("INSERT INTO seen VALUES('gone',?)", n + GRACE);
       await this.ctx.storage.setAlarm(Date.now() + DAY);
       return;
@@ -347,6 +404,10 @@ export class Firm extends DurableObject {
     const w = T[lang(f.lang)].own;
     await this.mail({ from: this.env.FROM_OWNER || FROM, to: [f.email], subject: w.link, text: `${w.linkText}\n\n${this.env.BASE}/app#${f.slug}.${await ownerKey(this.env, f)}\n\n${w.linkNot}` }, crypto.randomUUID());
   }
+  async mailCode(code) {
+    if (![...Array(10).keys()].some((i) => this.first(`code:${i}`, DAY))) return;
+    await this.mail({ from: this.env.FROM_OWNER || FROM, to: [TRY.email], subject: "Kod för att lägga in företag", text: `Koden gäller i minst en timme:\n\n${code}\n\nHar du inte bett om koden kan du strunta i det här mejlet.` }, crypto.randomUUID());
+  }
   async mail(m, key) {
     if (!this.env.RESEND_API_KEY) throw Object.assign(new Error("RESEND_API_KEY missing"), { permanent: true });
     await call("https://api.resend.com/emails", { Authorization: `Bearer ${this.env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": key }, JSON.stringify(m));
@@ -361,5 +422,21 @@ async function call(url, headers, body) {
   const r = await fetch(url, { method: "POST", headers, body, signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw Object.assign(new Error(`${new URL(url).host} ${r.status}: ${(await r.text()).slice(0, 200)}`), { status: r.status, permanent: r.status >= 400 && r.status < 500 && r.status !== 429 });
   await r.body?.cancel();
+}
+// The list of firms: one storage for all, holding settings and website texts but no customers.
+export class Registry extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.sql = ctx.storage.sql; this.sql.exec("CREATE TABLE IF NOT EXISTS firm(slug TEXT PRIMARY KEY, email TEXT, domain TEXT UNIQUE, conf TEXT, changed INTEGER)"); }
+  rows(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
+  one(q, v) { const r = this.rows(q, v)[0]; return r ? { ...JSON.parse(r.conf), slug: r.slug } : null; }
+  find(slug) { return this.one("SELECT * FROM firm WHERE slug=?", slug); }
+  byDomain(domain) { return this.one("SELECT * FROM firm WHERE domain=?", domain); }
+  byEmail(email) { return this.rows("SELECT slug FROM firm WHERE email=?", email).map((r) => r.slug); }
+  list() { return this.rows("SELECT * FROM firm ORDER BY slug").map((r) => ({ slug: r.slug, changed: r.changed, ...JSON.parse(r.conf) })); }
+  save(slug, f) {
+    if (f.domain && this.rows("SELECT 1 FROM firm WHERE domain=? AND slug<>?", f.domain, slug).length) return false;
+    this.sql.exec("INSERT INTO firm VALUES(?,?,?,?,?) ON CONFLICT(slug) DO UPDATE SET email=excluded.email, domain=excluded.domain, conf=excluded.conf, changed=excluded.changed", slug, f.email, f.domain || null, JSON.stringify(f), Date.now());
+    return true;
+  }
+  remove(slug) { const had = !!this.find(slug); this.sql.exec("DELETE FROM firm WHERE slug=?", slug); return had; }
 }
 export { sign };
