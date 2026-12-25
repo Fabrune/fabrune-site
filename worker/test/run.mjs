@@ -26,7 +26,7 @@ assert.ok(!x.html.includes("<script>alert")); assert.ok(!x.html.includes("<b>Evi
 assert.equal(clean({ ...base, services: ["Hack", "Web development"] }).services.join(), "Web development");
 for (const [l, re] of [["sv", /Allt sköts på mejl[\s\S]*Google-företagsprofil/], ["en-GB", /handled by email/], ["es-ES", /^¡Hola [\s\S]*Sin llamadas/], ["de", /handled by email/]]) {
   sent.length = 0; r = await post({ ...base, services: ["Kundström"], lang: l, message: "<script>x</script> tak" }, undefined, "k" + l); assert.equal(r.status, 200); assert.equal(sent.length, 2);
-  assert.match(sent[0].subject, /Kundström/); assert.match(sent[1].text, re); assert.match(sent[1].text, /1.495/); assert.match(sent[1].text, /fem första|first five|cinco primeros/); assert.ok(!sent[1].html.includes("<script>")); assert.ok(!/19 900|24 900/.test(sent[1].text));
+  assert.match(sent[0].subject, /Kundström/); { const [name, other] = l === "sv" ? ["Kundström", "Obrento"] : ["Obrento", "Kundström"], all = sent[1].subject + sent[1].text; assert.ok(sent[1].subject.includes(name) && !all.includes(other)); } assert.match(sent[1].text, re); assert.match(sent[1].text, /1.495/); assert.match(sent[1].text, /fem första|first five|cinco primeros/); assert.ok(!sent[1].html.includes("<script>")); assert.ok(!/19 900|24 900/.test(sent[1].text));
 }
 assert.equal(clean({ ...base, lang: "es" }).lang, "en"); // the general reply has no Spanish
 console.log("all checks passed");

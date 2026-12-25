@@ -221,7 +221,9 @@ export default {
   },
 };
 
-const FROM = "Fabrune Kundström <kund@fabrune.se>", STATES = ["new", "quoted", "won", "done", "lost"], MIN = 6e4, DAY = 864e5, KEEP = 365 * DAY, GRACE = 30 * DAY, SMS_DAY = 40;
+// The product is called Obrento outside Sweden.
+const from = (env, l) => env.FROM_OWNER || `Fabrune ${lang(l) === "sv" ? "Kundström" : "Obrento"} <kund@fabrune.se>`;
+const STATES = ["new", "quoted", "won", "done", "lost"], MIN = 6e4, DAY = 864e5, KEEP = 365 * DAY, GRACE = 30 * DAY, SMS_DAY = 40;
 
 export class Firm extends DurableObject {
   constructor(ctx, env) {
@@ -459,7 +461,7 @@ export class Firm extends DurableObject {
     if (o.kind.startsWith("owner")) {
       const w = T[lang(f.lang)].own, who = c.name || c.phone || c.email, rows = [[w.name, c.name], [w.phone, c.phone], [w.email, c.email]].filter((r) => r[1]).map((r) => r.join(": ")).join("\n");
       const [head, tail = o.kind === "owner" ? c.note : o.body] = w[o.kind];
-      return { from: this.env.FROM_OWNER || FROM, to: [f.email], ...(c.email ? { reply_to: c.email } : {}), subject: line(`${head}: ${who}`, 150), text: `${rows}\n\n${tail}\n\n${w.all}: ${this.env.BASE}/app` };
+      return { from: from(this.env, f.lang), to: [f.email], ...(c.email ? { reply_to: c.email } : {}), subject: line(`${head}: ${who}`, 150), text: `${rows}\n\n${tail}\n\n${w.all}: ${this.env.BASE}/app` };
     }
     const key = `${this.env.BASE}/stop/${f.slug}/${c.id}/${await sign(this.env, `stop:${f.slug}:${c.id}`)}?l=${lang(c.lang)}`;
     const body = o.kind === "lead" ? [t.lead] : o.kind === "review" ? [t.review, f.review, t.fix] : [t[o.kind]];
@@ -473,19 +475,19 @@ export class Firm extends DurableObject {
   async mailLink(f) {
     if (![0, 1, 2].some((i) => this.first(`link:${i}`, DAY))) return; // three a day is plenty
     const w = T[lang(f.lang)].own;
-    await this.mail({ from: this.env.FROM_OWNER || FROM, to: [f.email], subject: w.link, text: `${w.linkText}\n\n${this.env.BASE}/app#${f.slug}.${await ownerKey(this.env, f)}\n\n${w.linkNot}` }, crypto.randomUUID());
+    await this.mail({ from: from(this.env, f.lang), to: [f.email], subject: w.link, text: `${w.linkText}\n\n${this.env.BASE}/app#${f.slug}.${await ownerKey(this.env, f)}\n\n${w.linkNot}` }, crypto.randomUUID());
   }
   // Everything a new firm needs to get going without a phone call.
   async mailWelcome(f) {
     const w = T[lang(f.lang)].own;
-    await this.mail({ from: this.env.FROM_OWNER || FROM, to: [f.email], reply_to: TRY.email, subject: w.welcome, text: [fill(w.welcomeText, { firm: f.name }), `${this.env.BASE}/app#${f.slug}.${await ownerKey(this.env, f)}`, ...(f.site ? [w.welcomeSite] : []), w.welcomeEnd].join("\n\n") }, crypto.randomUUID());
+    await this.mail({ from: from(this.env, f.lang), to: [f.email], reply_to: TRY.email, subject: w.welcome, text: [fill(w.welcomeText, { firm: f.name }), `${this.env.BASE}/app#${f.slug}.${await ownerKey(this.env, f)}`, ...(f.site ? [w.welcomeSite] : []), w.welcomeEnd].join("\n\n") }, crypto.randomUUID());
   }
-  mailFabrune(subject, text) { return this.mail({ from: this.env.FROM_OWNER || FROM, to: [TRY.email], subject, text }, crypto.randomUUID()); }
+  mailFabrune(subject, text) { return this.mail({ from: from(this.env, "sv"), to: [TRY.email], subject, text }, crypto.randomUUID()); }
   mailApproved(f) { return this.mailFabrune(`${line(f.name, 80)} har godkänt sin hemsida`, `${f.name} har läst igenom och godkänt hemsidan.\n\n${this.env.BASE}/site/${f.slug}/\n\nKvar att göra: koppla domänen och sätt företaget i drift.`); }
   mailAlarm(text) { return this.mailFabrune("Något har fastnat i Kundström", `${text}\n\nBe Claude titta på det.`); }
   async mailCode(code) {
     if (![...Array(10).keys()].some((i) => this.first(`code:${i}`, DAY))) return;
-    await this.mail({ from: this.env.FROM_OWNER || FROM, to: [TRY.email], subject: "Kod för att lägga in företag", text: `Koden gäller i minst en timme:\n\n${code}\n\nHar du inte bett om koden kan du strunta i det här mejlet.` }, crypto.randomUUID());
+    await this.mail({ from: from(this.env, "sv"), to: [TRY.email], subject: "Kod för att lägga in företag", text: `Koden gäller i minst en timme:\n\n${code}\n\nHar du inte bett om koden kan du strunta i det här mejlet.` }, crypto.randomUUID());
   }
   async mail(m, key) {
     if (!this.env.RESEND_API_KEY) throw Object.assign(new Error("RESEND_API_KEY missing"), { permanent: true });
