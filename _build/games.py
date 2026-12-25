@@ -4,6 +4,7 @@
 # shots (number of screenshots, img/<slug>-shot1.jpg ...), play_url (needed when live),
 # optional portal (the site the game is played on, default CrazyGames),
 # optional hook (one short line for the /play/ page, default: short),
+# optional featured (true: first on the whole site once it is live),
 # optional og_crop ("top"), optional source (a package-crazygames.js covers/ folder).
 #
 # With "source", missing images are imported automatically: cover-landscape-1920x1080.png becomes
@@ -28,7 +29,8 @@ def load():
         g.setdefault('shots', 0)
         g.setdefault('hook', g['short'])
         g.setdefault('portal', 'CrazyGames')
-    return games
+    # A featured game goes first everywhere (cards, footer, play page, share image) as soon as it is live.
+    return sorted(games, key=lambda g: not (g.get('featured') and not g['soon']))
 
 
 def _jpeg(src, dst, size=(1280, 720)):

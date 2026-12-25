@@ -87,6 +87,35 @@
     "orientation": "Landscape and portrait"
   },
   {
+    "slug": "pips-open-isle",
+    "title": "Pip's Open Isle",
+    "tag": "Open world adventure",
+    "status": "soon",
+    "featured": true,
+    "hook": "Six islands, one open world. Glide, dive and bring the light back.",
+    "short": "Explore six handmade islands in a cosy open 3D world. Glide on the wind, ride a dragon, dive with dolphins and bring the light back, one friend at a time.",
+    "features": [
+      "6 islands, each with its own world, weather, animals and big story",
+      "24 quests for friends, plus races, hidden chests and little wonders",
+      "Choices that change the islands, and people who remember you",
+      "12 characters to unlock, each with a talent of their own",
+      "A home of your own that fills up with memories",
+      "No game over and no rush"
+    ],
+    "cover": "pips-open-isle-landscape.jpg",
+    "shots": 6,
+    "source": "/mnt/project-files/pips-open-isle/crazygames/covers",
+    "genre": "Open world adventure",
+    "controls": [
+      "W A S D or arrow keys: move, drag the mouse to look around",
+      "Space: jump, hold in the air to glide",
+      "E: talk, pet, ride and use things",
+      "C or Shift: dive down in water, fly down on the dragon",
+      "Mobile: left thumb moves, right thumb looks around, buttons for jump and action"
+    ],
+    "orientation": "Landscape and portrait"
+  },
+  {
     "slug": "pips-sky-islands",
     "title": "Pip's Sky Islands",
     "tag": "3D puzzle platformer",

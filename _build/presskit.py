@@ -98,7 +98,8 @@ def build(out, games, site):
                  (f'{top}/cover-landscape-1920x1080.jpg', _jpeg_bytes(f'{src}/cover-landscape-1920x1080.png'))]
             for n in ('cover-portrait-800x1200.png', 'cover-square-800x800.png'):
                 if os.path.exists(f'{src}/{n}'): m.append((f'{top}/{n}', open(f'{src}/{n}', 'rb').read()))
-            for i, s in enumerate(sorted(glob.glob(f'{src}/screenshot-*'), key=lambda p: (len(p), p)), 1):
+            shots = glob.glob(f'{src}/screenshot-*') or [f'{out}/img/{g["slug"]}-shot{i}.jpg' for i in range(1, g['shots'] + 1)]
+            for i, s in enumerate(sorted(shots, key=lambda p: (len(p), p)), 1):
                 m.append((f'{top}/screenshot-{i}.jpg', open(s, 'rb').read() if s.endswith('.jpg') else _jpeg_bytes(s)))
             m += [(f'{top}/{n}', b) for n, b in logos]
             _write(path, _zip(m))

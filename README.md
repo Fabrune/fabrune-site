@@ -28,6 +28,15 @@ version, delete the old ones in `img/` and run the build again. The order of the
 rows is the order on the site. When a game goes live, change `status` to `live` and
 set `play_url`, plus `portal` if it is not CrazyGames. Buttons and texts follow these fields.
 
+## Pip's Open Isle
+
+The page has its own layout in `_build/isle.py`. Its web pictures and light trailers are made by
+`_build/open_isle_media.py` from the CrazyGames material (`cover`, `video`, `shots`). New cover: run it with
+`cover`, then the build and `og.py`.
+Launch: set `status` to `live` and `play_url` to the CrazyGames link in `games.json`, then run the build and `og.py`.
+The buttons become links, the game goes first on the whole site (`featured`) and gets a banner at the top of the home
+and games pages. The game itself must not be playable on fabrune.se while it is exclusive to CrazyGames.
+
 ## Play page
 
 `play/index.html` is where the Instagram link should lead: every `live` game with a big play button, then the `soon`
