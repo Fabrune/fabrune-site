@@ -2,9 +2,9 @@
 // One Durable Object per firm keeps that firm's customers and planned messages apart from every other firm's.
 import { DurableObject } from "cloudflare:workers";
 import { T, fill, sms } from "./texts.js";
-import { workday, decent, phone, mobile, email, line, lang, esc } from "./rules.js";
+import { workday, decent, local, phone, mobile, email, line, lang, esc } from "./rules.js";
 import { APP } from "./app.js";
-import { check, TRY, SLUG, IMAGE } from "./firm.js";
+import { check, change, pictures, TRY, SLUG, IMAGE, OWN_IMAGE } from "./firm.js";
 import { render } from "./site.js";
 
 const enc = new TextEncoder();
@@ -53,6 +53,32 @@ async function site(env, f, root, path) {
   return page(`<p>404</p><p><a href="${root}/">${esc(f.name)}</a></p>`, f.lang, 404);
 }
 
+// ---- the firm changes its own website ----
+async function edit(req, env, f, own, what) {
+  if (what === "image") { // the page has already made it small and turned it into a jpeg, which also removes where it was taken
+    const data = await req.arrayBuffer(), h = new Uint8Array(data.slice(0, 3));
+    if (data.byteLength > 18e5 || h[0] !== 0xff || h[1] !== 0xd8 || h[2] !== 0xff) return json({ ok: false, error: "image" }, 400);
+    if ((await own.images()).length >= 40) await own.tidy(pictures(f.site));
+    const name = `b${[...crypto.getRandomValues(new Uint8Array(10))].map((b) => b.toString(16).padStart(2, "0")).join("")}.jpg`;
+    await own.saveImage(name, "image/jpeg", data);
+    return json({ ok: true, name });
+  }
+  if (what === "site") {
+    const r = change(f, JSON.parse(await read(req, 60000)));
+    if (!r.ok) return json(r, 400);
+    const have = await own.images();
+    if (pictures(r.firm.site).some((i) => !have.includes(i) && !pictures(f.site).includes(i))) return json({ ok: false, error: "image" }, 400);
+    if (!(await registry(env).save(f.slug, r.firm))) return json({ ok: false, error: "server" }, 500);
+    await own.tidy(pictures(r.firm.site));
+    return json({ ok: true });
+  }
+  if (f.approved) return json({ ok: true });
+  if (!f.site.orgnr || !f.site.address) return json({ ok: false, error: "org" }, 400);
+  await own.mailApproved(f); // first the mail: if it fails the firm sees an error and can press again
+  await registry(env).save(f.slug, check({ ...f, approved: Date.now() }).firm);
+  return json({ ok: true });
+}
+
 // ---- adding firms: Fabrune only ----
 // The code is mailed to Fabrune and works for one to two hours. Nothing has to be kept anywhere.
 const adminCode = (env, at) => sign(env, `admin:${Math.floor(at / 36e5)}`);
@@ -62,14 +88,18 @@ async function admin(req, env, what, slug, name) {
   if (!same(key, await adminCode(env, Date.now())) && !same(key, await adminCode(env, Date.now() - 36e5))) return json({ ok: false, error: "key" }, 401);
   const reg = registry(env);
   if (what === "firms" && req.method === "GET") return json({ ok: true, firms: await reg.list() });
+  if (what === "usage" && req.method === "GET") return json({ ok: true, firms: await usage(env) });
   if (req.method !== "POST" || !SLUG.test(slug || "") || slug === "exempeltak") return json({ ok: false, error: "not found" }, 404);
   if (what === "firm") {
-    const r = check(JSON.parse(await read(req, 60000)));
+    const x = JSON.parse(await read(req, 60000)) || {}, old = await reg.find(slug);
+    // The firm edits its own website, so leaving "site" out means "keep it as it is". null takes it away.
+    if (old) for (const k of ["site", "approved"]) if (x[k] === undefined && old[k]) x[k] = old[k];
+    const r = check(x);
     if (!r.ok) return json({ ok: false, errors: r.errors }, 400);
     if (!(await reg.save(slug, r.firm))) return json({ ok: false, errors: ["domain: used by another firm"] }, 400);
     await box(env, slug).wake(slug);
-    const s = r.firm.site, have = await box(env, slug).images(), want = s ? [s.hero, ...s.jobs.map((j) => j.img)].filter(Boolean) : [];
-    return json({ ok: true, missingImages: [...new Set(want)].filter((i) => !have.includes(i)), ...(s ? { preview: `${env.BASE}/site/${slug}/` } : {}) });
+    const s = r.firm.site, have = await box(env, slug).images();
+    return json({ ok: true, missingImages: pictures(s).filter((i) => !have.includes(i)), ...(s ? { preview: `${env.BASE}/site/${slug}/` } : {}) });
   }
   if (what === "image") {
     const type = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" }[(name || "").split(".")[1]], data = await req.arrayBuffer();
@@ -78,11 +108,31 @@ async function admin(req, env, what, slug, name) {
     await box(env, slug).saveImage(name, type, data);
     return json({ ok: true });
   }
+  if (what === "invite") {
+    const f = await firm(env, slug);
+    if (!f) return json({ ok: false, error: "not found" }, 404);
+    await box(env, slug).mailWelcome(f);
+    return json({ ok: true });
+  }
   if (what === "remove") { const gone = await reg.remove(slug); await box(env, slug).wake(slug); return json({ ok: gone }); }
   return json({ ok: false, error: "not found" }, 404);
 }
 
+// ---- watching over it all ----
+async function usage(env) {
+  const all = ["exempeltak", ...(await registry(env).list()).map((f) => f.slug)];
+  return Promise.all(all.map(async (slug) => { try { return { slug, ...(await box(env, slug).status()) }; } catch (e) { console.error(String(e)); return { slug, broken: true }; } }));
+}
+async function watch(env) {
+  const bad = (await usage(env)).filter((x) => x.broken || x.failed || x.late);
+  // Names no customers: only which firm, and how many messages.
+  if (bad.length) await box(env, "exempeltak").mailAlarm(bad.map((x) => `${x.slug}: ${x.broken ? "databasen svarar inte" : `${x.failed} gick inte fram senaste dygnet, ${x.late} är försenade`}`).join("\n"));
+  await registry(env).watched(Date.now());
+}
+
 export default {
+  // Once a day. Fabrune only gets mail when something is wrong.
+  async scheduled(_, env) { await watch(env); },
   async fetch(req, env, ctx) {
     const u = new URL(req.url), [, a, slug, c, d] = u.pathname.split("/");
     try {
@@ -94,8 +144,12 @@ export default {
         if (a !== "lead") return req.method === "GET" || req.method === "HEAD" ? site(env, f, "", u.pathname) : json({ ok: false, error: "method" }, 405);
         if (slug !== f.slug) return json({ ok: false, error: "not found" }, 404);
       }
+      if (a === "health") { // for the check that runs on GitHub: says nothing but yes or no
+        const at = await registry(env).lastWatch(), ok = !!env.RESEND_API_KEY && (!at || Date.now() - at < 2 * DAY);
+        return json({ ok }, ok ? 200 : 503);
+      }
       if (a === "admin") return await admin(req, env, slug, c, d);
-      if (a === "app" && req.method === "GET") return new Response(APP, { headers: { "Content-Type": "text/html; charset=utf-8", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'" } });
+      if (a === "app" && req.method === "GET") return new Response(APP, { headers: { "Content-Type": "text/html; charset=utf-8", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'" } });
       if (a === "link" && req.method === "POST") { // "send me my link again": same answer whether or not the address is known
         const to = email(JSON.parse(await read(req))?.email);
         if (!to) return json({ ok: false, error: "email" }, 400);
@@ -146,7 +200,11 @@ export default {
         if (!same(key, await ownerKey(env, f))) return json({ ok: false, error: "key" }, 401);
         if (c === "hooks" && req.method === "GET") { const k = await sign(env, `hook:${slug}`); return json({ ok: true, voice_start: `${env.BASE}/hook/${slug}/call/${k}`, sms_url: `${env.BASE}/hook/${slug}/sms/${k}` }); }
         if (c === "list" && req.method === "GET") return json(await own.list(f));
+        if (c === "all" && req.method === "GET") return json({ ok: true, customers: await own.everyone() });
+        const mine = f.site && slug !== "exempeltak"; // the built-in firm lives in the code and cannot be changed
+        if (c === "site" && req.method === "GET") return mine ? json({ ok: true, site: f.site, review: f.review, domain: f.domain, approved: f.approved || 0 }) : json({ ok: false, error: "not found" }, 404);
         if (req.method !== "POST") return json({ ok: false, error: "method" }, 405);
+        if (["site", "image", "approve"].includes(c)) return mine ? await edit(req, env, f, own, c) : json({ ok: false, error: "not found" }, 404);
         const b = JSON.parse(await read(req)) || {};
         if (c === "add") return json(await own.add(f, b));
         if (c === "edit") return json(await own.edit(f, Number(b.id), b));
@@ -175,6 +233,7 @@ export class Firm extends DurableObject {
       CREATE TABLE IF NOT EXISTS stopped(address TEXT PRIMARY KEY, at INTEGER);
       CREATE TABLE IF NOT EXISTS seen(key TEXT PRIMARY KEY, at INTEGER);
       CREATE TABLE IF NOT EXISTS image(name TEXT PRIMARY KEY, type TEXT, data BLOB);
+      CREATE TABLE IF NOT EXISTS texts(month TEXT PRIMARY KEY, n INTEGER);
       CREATE TABLE IF NOT EXISTS conf(id INTEGER PRIMARY KEY, firm TEXT);`);
   }
   async secret() {
@@ -217,6 +276,16 @@ export class Firm extends DurableObject {
   image(name) { return this.one("SELECT type, data FROM image WHERE name=?", name) || null; }
   images() { return this.all("SELECT name FROM image").map((r) => r.name); }
   saveImage(name, type, data) { this.sql.exec("INSERT INTO image VALUES(?,?,?) ON CONFLICT(name) DO UPDATE SET type=excluded.type, data=excluded.data", name, type, data); }
+  // Removes pictures the firm uploaded itself and no longer shows.
+  tidy(keep) { for (const n of this.images()) if (OWN_IMAGE.test(n) && !keep.includes(n)) this.sql.exec("DELETE FROM image WHERE name=?", n); }
+  month(f) { const l = local(this.now(), f?.tz); return `${l.y}-${String(l.m).padStart(2, "0")}`; }
+  countText(f) { this.sql.exec("INSERT INTO texts VALUES(?,1) ON CONFLICT(month) DO UPDATE SET n=n+1", this.month(f)); }
+  // How it is going, without a word about any customer.
+  status() {
+    const n = this.now(), c = (q, ...a) => this.one(`SELECT count(*) n FROM out WHERE ${q}`, ...a).n;
+    return { texts: Object.fromEntries(this.all("SELECT * FROM texts ORDER BY month DESC LIMIT 13").map((r) => [r.month, r.n])), failed: c("status='failed' AND sent>?", n - DAY), late: this.one("SELECT 1 a FROM seen WHERE key='gone'") ? 0 : c("status='wait' AND due<?", n - 6 * 60 * MIN) };
+  }
+  everyone() { return this.all("SELECT name,email,phone,note,state,src,stopped,created FROM customer ORDER BY created DESC"); }
   remember(f) { this.sql.exec("INSERT INTO conf VALUES(1,?) ON CONFLICT(id) DO UPDATE SET firm=excluded.firm", f.slug); }
 
   async lead(f, b, ip) {
@@ -253,6 +322,7 @@ export class Firm extends DurableObject {
     if (!p || (id && !this.first(`sms:${id}`, DAY))) return {};
     if (/^\W*(stopp?a?|sluta|avsluta|unsubscribe|baja|cancelar)(\W+(sms|tack|please|por favor|gracias))*\W*$/i.test(text)) {
       this.block(p); await this.plan();
+      this.countText(f); // the answer is a text too
       return { reply: sms(T[lang(f.lang)].stopSms, f.name) };
     }
     let c = this.one("SELECT * FROM customer WHERE phone=? ORDER BY id DESC LIMIT 1", p);
@@ -278,7 +348,7 @@ export class Firm extends DurableObject {
       if (o.status === "wait") (waits[o.customer] ??= []).push({ kind: o.kind, due: o.due });
       else (sent[o.customer] ??= []).push({ kind: o.kind, status: o.status, at: o.sent });
     }
-    return { ok: true, firm: f.name, lang: lang(f.lang), number: f.sms ? f.number : "", live: !!f.live, sms: !!f.sms, review: !!f.review, now: this.now(), customers: this.all("SELECT * FROM customer ORDER BY changed DESC LIMIT 300").map((c) => ({ ...c, waits: waits[c.id] || [], sent: sent[c.id] || [] })) };
+    return { ok: true, firm: f.name, lang: lang(f.lang), number: f.sms ? f.number : "", live: !!f.live, sms: !!f.sms, texts: this.one("SELECT n FROM texts WHERE month=?", this.month(f))?.n || 0, site: !!f.site && f.slug !== "exempeltak", review: !!f.review, now: this.now(), customers: this.all("SELECT * FROM customer ORDER BY changed DESC LIMIT 300").map((c) => ({ ...c, waits: waits[c.id] || [], sent: sent[c.id] || [] })) };
   }
   read(f, b) {
     const c = { name: line(b.name, 120), email: email(b.email), phone: phone(b.phone, f.cc), note: String(b.note ?? "").trim().slice(0, 4000), lang: lang(b.lang, f.lang), src: "owner" };
@@ -339,7 +409,7 @@ export class Firm extends DurableObject {
     try { f = slug && (await firm(this.env, slug)); } catch (e) { console.error(String(e)); await this.ctx.storage.setAlarm(Date.now() + 60 * MIN); return; } // our fault: wait, touch nothing
     const gone = this.one("SELECT at FROM seen WHERE key='gone'")?.at;
     if (!f) { // the firm has left: nothing is sent, and its data goes after 30 days, in case it was a mistake
-      if (gone && gone <= n) { for (const t of ["customer", "out", "stopped", "seen", "conf", "image"]) this.sql.exec(`DELETE FROM ${t}` + (t === "seen" ? " WHERE key<>'clock'" : "")); return; }
+      if (gone && gone <= n) { for (const t of ["customer", "out", "stopped", "seen", "conf", "image", "texts"]) this.sql.exec(`DELETE FROM ${t}` + (t === "seen" ? " WHERE key<>'clock'" : "")); return; }
       if (!gone) this.sql.exec("INSERT INTO seen VALUES('gone',?)", n + GRACE);
       await this.ctx.storage.setAlarm(Date.now() + DAY);
       return;
@@ -363,12 +433,13 @@ export class Firm extends DurableObject {
         const m = await this.compose(f, c, o);
         const real = f.live && !(f.only && !own && c.email !== f.email);
         if (real) await (o.channel === "sms" ? this.text(f, m) : this.mail(m, key));
+        if (real && o.channel === "sms") this.countText(f);
         if (this.one("SELECT 1 a FROM out WHERE id=?", o.id)) this.sql.exec("UPDATE out SET status=?, sent=?, body=? WHERE id=?", real ? "sent" : "test", this.now(), real ? "" : JSON.stringify(m), o.id);
       } catch (e) {
         const again = [15, 60, 240][o.tries], perm = e.permanent;
         if (again && !perm) this.sql.exec("UPDATE out SET due=?, err=? WHERE id=?", o.channel === "sms" ? decent(n + again * MIN, f.tz) : n + again * MIN, line(e.message, 300), o.id);
         else {
-          this.sql.exec("UPDATE out SET status='failed', err=? WHERE id=?", line(e.message, 300), o.id);
+          this.sql.exec("UPDATE out SET status='failed', sent=?, err=? WHERE id=?", n, line(e.message, 300), o.id);
           if (!own) this.queue(c.id, "ownerfail", "email", n, o.kind);
         }
       }
@@ -404,6 +475,14 @@ export class Firm extends DurableObject {
     const w = T[lang(f.lang)].own;
     await this.mail({ from: this.env.FROM_OWNER || FROM, to: [f.email], subject: w.link, text: `${w.linkText}\n\n${this.env.BASE}/app#${f.slug}.${await ownerKey(this.env, f)}\n\n${w.linkNot}` }, crypto.randomUUID());
   }
+  // Everything a new firm needs to get going without a phone call.
+  async mailWelcome(f) {
+    const w = T[lang(f.lang)].own;
+    await this.mail({ from: this.env.FROM_OWNER || FROM, to: [f.email], reply_to: TRY.email, subject: w.welcome, text: [fill(w.welcomeText, { firm: f.name }), `${this.env.BASE}/app#${f.slug}.${await ownerKey(this.env, f)}`, ...(f.site ? [w.welcomeSite] : []), w.welcomeEnd].join("\n\n") }, crypto.randomUUID());
+  }
+  mailFabrune(subject, text) { return this.mail({ from: this.env.FROM_OWNER || FROM, to: [TRY.email], subject, text }, crypto.randomUUID()); }
+  mailApproved(f) { return this.mailFabrune(`${line(f.name, 80)} har godkänt sin hemsida`, `${f.name} har läst igenom och godkänt hemsidan.\n\n${this.env.BASE}/site/${f.slug}/\n\nKvar att göra: koppla domänen och sätt företaget i drift.`); }
+  mailAlarm(text) { return this.mailFabrune("Något har fastnat i Kundström", `${text}\n\nBe Claude titta på det.`); }
   async mailCode(code) {
     if (![...Array(10).keys()].some((i) => this.first(`code:${i}`, DAY))) return;
     await this.mail({ from: this.env.FROM_OWNER || FROM, to: [TRY.email], subject: "Kod för att lägga in företag", text: `Koden gäller i minst en timme:\n\n${code}\n\nHar du inte bett om koden kan du strunta i det här mejlet.` }, crypto.randomUUID());
@@ -425,12 +504,14 @@ async function call(url, headers, body) {
 }
 // The list of firms: one storage for all, holding settings and website texts but no customers.
 export class Registry extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.sql = ctx.storage.sql; this.sql.exec("CREATE TABLE IF NOT EXISTS firm(slug TEXT PRIMARY KEY, email TEXT, domain TEXT UNIQUE, conf TEXT, changed INTEGER)"); }
+  constructor(ctx, env) { super(ctx, env); this.sql = ctx.storage.sql; this.sql.exec("CREATE TABLE IF NOT EXISTS watch(id INTEGER PRIMARY KEY, at INTEGER); CREATE TABLE IF NOT EXISTS firm(slug TEXT PRIMARY KEY, email TEXT, domain TEXT UNIQUE, conf TEXT, changed INTEGER)"); }
   rows(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   one(q, v) { const r = this.rows(q, v)[0]; return r ? { ...JSON.parse(r.conf), slug: r.slug } : null; }
   find(slug) { return this.one("SELECT * FROM firm WHERE slug=?", slug); }
   byDomain(domain) { return this.one("SELECT * FROM firm WHERE domain=?", domain); }
   byEmail(email) { return this.rows("SELECT slug FROM firm WHERE email=?", email).map((r) => r.slug); }
+  watched(at) { this.sql.exec("INSERT INTO watch VALUES(1,?) ON CONFLICT(id) DO UPDATE SET at=excluded.at", at); }
+  lastWatch() { return this.rows("SELECT at FROM watch")[0]?.at || 0; }
   list() { return this.rows("SELECT * FROM firm ORDER BY slug").map((r) => ({ slug: r.slug, changed: r.changed, ...JSON.parse(r.conf) })); }
   save(slug, f) {
     if (f.domain && this.rows("SELECT 1 FROM firm WHERE domain=? AND slug<>?", f.domain, slug).length) return false;

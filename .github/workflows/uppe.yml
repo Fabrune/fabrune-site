@@ -1,0 +1,22 @@
+# Is everything answering? Mails Fabrune, at most once a day, when it is not.
+name: Uppe
+on:
+  schedule: [{ cron: "23 */3 * * *" }]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - env: { KEY: "${{ secrets.RESEND_API_KEY }}" }
+        run: |
+          down=""
+          for u in https://fabrune-kundstrom.fabrune.workers.dev/health https://fabrune-kundstrom.fabrune.workers.dev/site/exempeltak/ https://fabrune.se/hantverkare/ https://fabrune.se/demo/tak/; do
+            curl -fsS -o /dev/null --max-time 20 --retry 4 --retry-delay 45 --retry-all-errors "$u" || down="$down $u"
+          done
+          [ -z "$down" ] && exit 0
+          echo "::error::No answer from:$down"
+          curl -sS -o /dev/null -X POST https://api.resend.com/emails -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -H "Idempotency-Key: uppe-$(date +%F)" \
+            -d "{\"from\":\"Fabrune Kundström <kund@fabrune.se>\",\"to\":[\"jesper@fabrune.se\"],\"subject\":\"Något på Fabrune svarar inte\",\"text\":\"Ingen kontakt med:$down\\n\\nBe Claude titta på det.\"}"
+          exit 1

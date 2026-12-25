@@ -198,4 +198,46 @@ await test("the firm's website: preview, own domain, pictures and form", async (
   await fresh({ kal: base }); assert.equal((await http("/site/kal/")).status, 404);
 });
 await test("every language has every website text", async () => { for (const l of ["sv", "en", "es"]) { await fresh({ tak: { ...full, lang: l } }); for (const p of ["/site/tak/", "/site/tak/integritet"]) { const h = await (await http(p)).text(); assert.ok(!/undefined|\[object|NaN/.test(h.replace(/<script>[\s\S]*/, "")), l + p); assert.match(h, new RegExp(`lang="${l}"`)); } } });
+const JPG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2]).buffer;
+const put = (what, body, firm = "tak", key = sig(`owner:${firm}:1`)) => http(`/api/${firm}/${what}`, { method: "POST", headers: { Authorization: "Bearer " + key }, body }).then((r) => r.json());
+await test("the firm changes its own website, and only that", async () => {
+  await fresh({ tak: full, utan: base }); const site = async () => (await (await http("/site/tak/")).text());
+  assert.equal((await api("site")).site.lead, "Vi lägger om tak."); assert.equal((await api("list")).site, true); assert.equal((await api("list", null, "utan")).site, false); assert.equal((await api("site", null, "utan")).error, "not found");
+  assert.deepEqual(await api("site", { lead: "Ny text <b>", review: "https://g.page/r/ny", notice: "Reklam", domain: "annan.example", live: false, keyVersion: 7, slug: "annan" }), { ok: true });
+  const f = (await (await admin("firms")).json()).firms.find((x) => x.slug === "tak"); assert.equal(f.domain, "tak.example"); assert.equal(f.live, true); assert.equal(f.keyVersion, 1); assert.equal(f.site.notice, ""); assert.equal(f.review, "https://g.page/r/ny"); assert.equal(f.site.headline, full.site.headline);
+  assert.match(await site(), /Ny text &lt;b&gt;/);
+  for (const [b, e] of [[{ headline: "" }, "headline"], [{ accent: "#ffee00" }, "accent"], [{ phone: "abc" }, "phone"], [{ email: "x" }, "email"], [{ heroAlt: "" }, "alt"], [{ jobs: [{ img: "jobb-1.webp" }] }, "alt"], [{ services: [{ text: "x" }] }, "service"], [{ reviews: [{ text: "Bäst", name: "Bo", source: "http://x.se" }] }, "source"], [{ review: "javascript:1" }, "review"], [{ orgnr: "" }, "org"], [{ hero: "nej.jpg" }, "image"]]) assert.equal((await api("site", b)).error, e, JSON.stringify(b));
+  assert.equal((await api("site", { lead: "x" }, "tak", sig("owner:utan:1"))).error, "key"); assert.match(await site(), /Ny text/);
+  const { site: _, ...rest } = full; assert.equal((await admin("firm/tak", rest)).status, 200); assert.match(await site(), /Ny text/); // Fabrune's own save does not undo it
+  assert.equal((await admin("firm/tak", { ...rest, domain: "", site: null })).status, 200); assert.equal((await http("/site/tak/")).status, 404);
+});
+await test("the firm's own pictures: only real jpegs, and unused ones are thrown away", async () => {
+  await fresh({ tak: full }); await admin("image/tak/hus.jpg", JPG); assert.equal((await put("image", new Uint8Array([1, 2, 3]).buffer)).error, "image"); assert.equal((await put("image", JPG, "tak", "x")).error, "key"); assert.equal((await put("image", new ArrayBuffer(19e5))).error, "image");
+  const a = (await put("image", JPG)).name, b = (await put("image", JPG)).name, on = async (n) => (await http("/site/tak/bild/" + n)).status; assert.match(a, /^b[0-9a-f]{20}\.jpg$/); assert.equal(await on(a), 200);
+  assert.ok((await api("site", { hero: a, heroAlt: "Vårt senaste tak" })).ok); assert.equal(await on(a), 200); assert.equal(await on(b), 404); assert.equal(await on("hus.jpg"), 200);
+  assert.ok((await api("site", { hero: "", heroAlt: "" })).ok); assert.equal(await on(a), 404);
+  for (let i = 0; i < 45; i++) await put("image", JPG); await api("site", {}); assert.equal((await api("site")).site.jobs.length, 1);
+});
+await test("a new firm gets going on its own: welcome, approval, message to Fabrune", async () => {
+  for (const [l, re] of [["sv", /Tryck på Godkänn/], ["en", /Press Approve/], ["es", /Pulsa Aprobar/]]) {
+    await fresh({ tak: { ...full, lang: l, live: false, domain: "", site: { ...full.site, address: "" } }, utan: { ...base, lang: l } }); assert.equal((await admin("invite/tak", {}, "x")).status, 401); assert.equal((await admin("invite/tak", {})).status, 200); assert.equal((await admin("invite/nej", {})).status, 404); assert.equal(out.length, 1);
+    const m = mails("tak@example.se")[0].body; assert.match(m.text, re); assert.match(m.text, /Exempeltak/); assert.ok(!/undefined|\{/.test(m.text)); assert.ok((await api("list", null, "tak", m.text.match(/#tak\.([0-9a-f]{40})/)[1])).ok);
+    out = []; await admin("invite/utan", {}); assert.ok(!re.test(out[0].body.text)); out = [];
+    assert.equal((await api("approve", {})).error, "org"); assert.equal(out.length, 0); await api("site", { address: "Storgatan 1" }); fail = () => 500; assert.equal((await api("approve", {})).ok, false); assert.equal((await api("site")).approved, 0); fail = null;
+    assert.ok((await api("approve", {})).ok); assert.ok((await api("approve", {})).ok); assert.equal(mails("jesper@fabrune.se").length, 1); assert.ok((await api("site")).approved > 0);
+    await admin("firm/tak", { ...base, lang: l }); assert.ok((await api("site")).approved > 0);
+  }
+});
+await test("the built-in firm cannot be changed", async () => { await fresh({}); const k = sig("owner:exempeltak:1"); assert.equal((await api("list", null, "exempeltak", k)).site, false); for (const w of ["site", "approve", "image"]) assert.equal((await api(w, {}, "exempeltak", k)).error, "not found"); });
+await test("the whole customer list can be fetched, and texts are counted per month", async () => {
+  await fresh(); for (let i = 0; i < 305; i++) await api("add", { name: "Kund " + i, phone: "070" + String(1000000 + i) }); assert.equal((await api("all")).customers.length, 305); assert.equal((await api("list")).customers.length, 300); assert.equal((await api("all", null, "tak", "x")).error, "key");
+  await fresh(); await hook("call", { from: "+46701234567", callid: "a" }); await jump(DAY / 2.4); await hook("sms", { from: "+46701234567", message: "stopp", id: "b" }); assert.equal((await api("list")).texts, 2);
+  const u = (await (await admin("usage")).json()).firms.find((x) => x.slug === "tak"); assert.equal(Object.values(u.texts)[0], 2); assert.equal((await http("/admin/usage")).status, 401); await jump(32 * DAY); assert.equal((await api("list")).texts, 0);
+});
+await test("Fabrune hears about faults once a day, and never which customer", async () => {
+  await fresh(); const watch = async () => { await (await mf.getWorker()).scheduled({ cron: "17 6 * * *" }); await wait(); }, alarms = () => mails("jesper@fabrune.se");
+  assert.deepEqual(await (await http("/health")).json(), { ok: true }); await watch(); assert.equal(alarms().length, 0); assert.equal((await http("/health")).status, 200);
+  fail = (m) => (m.body.to?.[0] === "anna@example.se" ? 422 : 0); await lead(); await wait(700); await watch(); assert.equal(alarms().length, 1); assert.match(alarms()[0].body.text, /^tak: 1 gick inte fram/); assert.ok(!/anna/i.test(JSON.stringify(alarms()[0].body)));
+  await jump(2 * DAY); await watch(); assert.equal(alarms().length, 1);
+});
 await mf.dispose(); console.log(`${pass} tests passed`);

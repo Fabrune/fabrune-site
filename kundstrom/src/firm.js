@@ -4,6 +4,8 @@ import { email, phone, line, mobile } from "./rules.js";
 const text = (s, n) => String(s ?? "").replace(/\r/g, "").replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, " ").trim().slice(0, n);
 const web = (s) => { try { const u = new URL(String(s)); return u.protocol === "https:" ? u.href : ""; } catch { return ""; } };
 export const IMAGE = /^[a-z0-9-]{1,40}\.(jpg|webp|png)$/;
+// Names given to pictures that the firm uploads itself.
+export const OWN_IMAGE = /^b[0-9a-f]{20}\.jpg$/;
 export const SLUG = /^[a-z0-9][a-z0-9-]{1,39}$/;
 // Contrast between a colour and white. Buttons carry white text, so 4.5 is the least that can be read.
 export function contrast(hex) {
@@ -16,6 +18,7 @@ export function check(b) {
   const f = { name: line(x.name, 80), email: email(x.email), lang: ["sv", "en", "es"].includes(x.lang) ? x.lang : "sv", live: x.live === true, sms: x.sms === true,
     review: x.review ? web(x.review) : "", number: x.number ? phone(x.number, x.cc) : "", domain: String(x.domain ?? "").trim().toLowerCase().replace(/^www\./, ""),
     keyVersion: Number.isInteger(x.keyVersion) && x.keyVersion > 0 ? x.keyVersion : 1, origins: (Array.isArray(x.origins) ? x.origins : []).map(web).map((o) => o && new URL(o).origin) };
+  if (Number.isInteger(x.approved) && x.approved > 0) f.approved = x.approved; // when the firm said yes to its website
   if (x.smsName) f.smsName = line(x.smsName, 40);
   if (x.cc) f.cc = String(x.cc);
   if (x.tz) f.tz = String(x.tz);
@@ -45,6 +48,17 @@ function site(s, f, need) {
   // The law on e-commerce asks for these on a live business site.
   need(!f.domain || (o.orgnr && o.address), "orgnr and address are needed before the site gets its domain");
   return o;
+}
+
+export const pictures = (s) => (s ? [...new Set([s.hero, ...s.jobs.map((j) => j.img)].filter(Boolean))] : []);
+// What the firm may change on its own. Everything else (domain, sending, the notice line) belongs to Fabrune.
+const MINE = ["accent", "headline", "lead", "hero", "heroAlt", "phone", "email", "orgnr", "address", "about", "facts", "areas", "services", "jobs", "reviews"];
+const WHY = [[/^headline/, "headline"], [/^accent/, "accent"], [/phone/, "phone"], [/email/, "email"], [/^(heroAlt|jobs)/, "alt"], [/^services/, "service"], [/^reviews/, "source"], [/^review:/, "review"], [/^orgnr/, "org"]];
+export function change(f, b) {
+  const x = b && typeof b === "object" ? b : {}, s = { ...f.site };
+  for (const k of MINE) if (k in x) s[k] = x[k];
+  const r = check({ ...f, site: s, ...("review" in x ? { review: x.review } : {}) });
+  return r.ok ? r : { ok: false, error: WHY.find(([re]) => re.test(r.errors[0]))?.[1] || "server" };
 }
 
 // Made-up firm for trying the live engine. "only": customer mail goes to its own address and nobody else.
