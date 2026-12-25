@@ -12,33 +12,47 @@ Motorn bakom fabrune.se/hantverkare/. En Cloudflare Worker där varje hantverkar
 Kunden kan alltid säga stopp. Uppgifter raderas efter ett år utan aktivitet. Högst 40 sms per dygn och företag.
 Mejl försöks om vid tillfälliga fel. Går något inte fram får hantverkaren veta det.
 
-Texter: `src/texts.js`. Tider: `src/rules.js`. Hantverkarens sida: `src/app.js`.
+Texter: `src/texts.js`. Kundens hemsida: `src/site.js`. Vad ett företag får innehålla: `src/firm.js`. Tider: `src/rules.js`. Hantverkarens sida: `src/app.js`.
 Test: `cd kundstrom && npm install && node test/run.mjs` (eller `1/3`, `2/3`, `3/3` sida vid sida)
 
 ## Nytt företag
-Repot är publikt. **Skriv aldrig in en kund här.** Företagen ligger i hemligheten `KUNDSTROM_TENANTS`:
+Repot är publikt. **Skriv aldrig in en kund här.** Företagen ligger i motorns egen databas och läggs in med en kod som mejlas till Fabrune.
+
+1. `POST /admin/code` mejlar koden till jesper@fabrune.se. Den gäller i minst en timme. Skicka den som `Authorization: Bearer <kod>`.
+2. `POST /admin/firm/<företag>` med JSON:en nedan. Svaret säger vad som är fel, eller ger länken till förhandsvisningen och vilka bilder som saknas.
+3. `POST /admin/image/<företag>/<namn>.jpg` med bilden som innehåll (jpg, png eller webp, högst 1,8 MB, helst 1600 px bred).
+4. Hantverkaren godkänner förhandsvisningen `/site/<företag>/`. Den syns inte i sökmotorer.
+5. Hantverkaren öppnar `/app`, skriver sin mejladress och får sin personliga länk.
+6. Sätt `"live": true` och skicka JSON:en igen. Först då skickas mejl och sms.
 
 ```json
-{"exempeltak": {"name": "Exempeltak", "email": "info@exempel.se", "origins": ["https://exempel.se"], "lang": "sv",
-  "live": false, "sms": false, "number": "+46...", "review": "https://g.page/r/.../review"}}
+{"name": "Exempeltak AB", "email": "info@exempel.se", "lang": "sv", "live": false, "review": "https://g.page/r/.../review",
+ "sms": false, "number": "+46...", "domain": "",
+ "site": {"accent": "#1f4f7a", "headline": "...", "lead": "...", "hero": "hus.jpg", "heroAlt": "...",
+  "phone": "...", "email": "...", "orgnr": "...", "address": "...", "about": "...", "facts": ["..."], "areas": ["..."],
+  "services": [{"title": "...", "text": "..."}], "jobs": [{"img": "jobb-1.jpg", "alt": "...", "text": "..."}],
+  "reviews": [{"text": "...", "name": "...", "source": "https://..."}]}}
 ```
 
-`live: false` är testläge: allt körs men inget skickas. Byt till `true` när hantverkaren har godkänt.
-`lang` styr språket på hantverkarens sida och mejl: `sv`, `en` eller `es`. Kundens språk följer formuläret.
-Frivilligt: `smsName` (kort namn i sms), `tz` (tidszon) och `cc` (landsnummer, till exempel `"34"`).
+Hela JSON:en ersätter den gamla. `GET /admin/firms` visar vad som ligger inne, `POST /admin/remove/<företag>` tar bort.
+Tomma delar av hemsidan visas inte. Omdömen måste ha en källa. Bara kundens egna bilder och texter.
+Ingen `site` behövs om kunden behåller sin gamla hemsida: ange den i `"origins": ["https://exempel.se"]` och koppla dess formulär enligt nedan.
 
-Personlig länk: hantverkaren öppnar `/app`, skriver sin mejladress och får länken på mejl. Det fungerar även i testläge, högst tre gånger per dygn.
-Har länken kommit på villovägar: sätt `"keyVersion": 2`, så slutar den gamla gälla.
-Tas företaget bort ur listan slutar allt skickas direkt. Uppgifterna raderas efter 30 dagar, så att ett misstag går att ångra.
+`lang` styr språket på hemsidan, hantverkarens sida och mejl: `sv`, `en` eller `es`. Kundens språk följer formuläret.
+Frivilligt: `smsName` (kort namn i sms), `tz` (tidszon), `cc` (landsnummer, till exempel `"34"`) och `keyVersion` (höj den om länken kommit på villovägar, så slutar den gamla gälla).
+Tas företaget bort slutar allt skickas direkt. Uppgifterna raderas efter 30 dagar, så att ett misstag går att ångra. Kunduppgifter lagras inom EU.
+
+**Egen domän**: sätt `domain` (kräver organisationsnummer och adress) och koppla domänen till workern i Cloudflare. Det kräver att domänen ligger i Fabrunes Cloudflare-konto. Flytta med alla DNS-poster, särskilt för mejl. Kopplingen är inte provad med en riktig domän ännu.
 
 Formuläret på hantverkarens hemsida skickar JSON med POST till `/lead/<företag>`:
 `{"name", "email", "phone", "message", "lang", "elapsed": <ms sedan sidan öppnades>, "botcheck": <dold kryssruta>}`.
 Svaret är `{"ok": true}` eller `{"ok": false, "error": "name" | "email" | "phone" | "rate"}`.
 
 ## Sms (först när en kund betalar)
+Pris 25 december 2026, exkl. moms: 30 kr/mån per nummer, 0,52 kr per sms-del, 0 kr för inkommande sms och samtal. https://46elks.com/pricing/se-sek
 Kräver konto och nummer hos 46elks. Lägg till `ELKS_USER` och `ELKS_PASS` bland hemligheterna i GitHub och kör workflowen igen. Peka numrets adresser hit, färdiga adresser finns på `/api/<företag>/hooks` med hantverkarens nyckel:
 `voice_start` = `/hook/<företag>/call/<nyckel>`, `sms_url` = `/hook/<företag>/sms/<nyckel>`.
-Hantverkaren vidarekopplar obesvarade samtal till numret. Varje samtal dit är alltså ett missat samtal. Det ersätter röstbrevlådan.
+Hantverkaren vidarekopplar obesvarade samtal till numret. Koden visas på hantverkarens sida när `sms` är på. Varje samtal dit är alltså ett missat samtal. Det ersätter röstbrevlådan.
 Prova med hantverkarens egen operatör innan `sms` sätts till `true`.
 
 ## Inte provat på riktigt ännu
@@ -48,4 +62,4 @@ Innan första kunden: personuppgiftsbiträdesavtal, eftersom Fabrune hanterar ha
 ## Start
 Actions → Kundström → Run workflow. Inga hemligheter behövs utöver dem som redan finns.
 Nyckeln som skyddar länkarna skapas av motorn själv vid första körningen och ligger bara i dess egen databas. (`KUNDSTROM_SECRET` kan sättas för hand, men då slutar alla gamla länkar att gälla.)
-Testföretaget `exempeltak` finns inbyggt och kan bara mejla sig självt. Riktiga företag läggs i `KUNDSTROM_TENANTS`.
+Testföretaget `exempeltak` finns inbyggt och kan bara mejla sig självt. Prova hemsidan på `/site/exempeltak/`.

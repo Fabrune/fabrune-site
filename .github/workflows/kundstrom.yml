@@ -23,11 +23,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check the secrets that are set, and pass on only those
         id: s
-        env: { TENANTS: "${{ secrets.KUNDSTROM_TENANTS }}", SECRET: "${{ secrets.KUNDSTROM_SECRET }}", ELKS: "${{ secrets.ELKS_USER }}" }
+        env: { SECRET: "${{ secrets.KUNDSTROM_SECRET }}", ELKS: "${{ secrets.ELKS_USER }}" }
         run: |
-          [ -z "$TENANTS" ] || node -e 'const t=JSON.parse(process.env.TENANTS||"null");if(!t||typeof t!=="object"||Array.isArray(t))throw 1' 2>/dev/null || { echo "::error::KUNDSTROM_TENANTS is not valid JSON"; exit 1; }
           [ -z "$SECRET" ] || [ ${#SECRET} -ge 32 ] || { echo "::error::KUNDSTROM_SECRET needs at least 32 characters"; exit 1; }
-          { echo "names<<END"; echo RESEND_API_KEY; [ -z "$SECRET" ] || echo SECRET; [ -z "$TENANTS" ] || echo TENANTS; [ -z "$ELKS" ] || printf 'ELKS_USER\nELKS_PASS\n'; echo END; } >> "$GITHUB_OUTPUT"
+          { echo "names<<END"; echo RESEND_API_KEY; [ -z "$SECRET" ] || echo SECRET; [ -z "$ELKS" ] || printf 'ELKS_USER\nELKS_PASS\n'; echo END; } >> "$GITHUB_OUTPUT"
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -36,7 +35,6 @@ jobs:
           secrets: ${{ steps.s.outputs.names }}
         env:
           SECRET: ${{ secrets.KUNDSTROM_SECRET }}
-          TENANTS: ${{ secrets.KUNDSTROM_TENANTS }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ELKS_USER: ${{ secrets.ELKS_USER }}
           ELKS_PASS: ${{ secrets.ELKS_PASS }}

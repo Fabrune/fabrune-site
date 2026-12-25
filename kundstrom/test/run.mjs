@@ -12,8 +12,8 @@ const sig = (w) => createHmac("sha256", SECRET).update(w).digest("hex").slice(0,
 const base = { name: "Exempeltak", email: "tak@example.se", origins: ["https://tak.example"], lang: "sv", live: true, sms: true, number: "+46766861234", review: "https://g.page/r/exempel/review" };
 const TENANTS = { tak: base, annan: { ...base, name: "Annan & Co", email: "annan@example.se" }, test: { ...base, live: false }, utan: { ...base, sms: false, review: "" } };
 let out = [], fail = null, hold = null;
-const mk = (tenants = TENANTS, dir, extra) => new Miniflare({ ...(dir ? { durableObjectsPersist: dir } : {}), modules: ["index.js", "texts.js", "rules.js", "app.js"].map((f) => ({ type: "ESModule", path: f, contents: readFileSync(new URL(f, src), "utf8") })), compatibilityDate: "2026-08-01",
-  durableObjects: { FIRMS: { className: "Firm", useSQLite: true } }, bindings: { SECRET, TENANTS: typeof tenants === "string" ? tenants : JSON.stringify(tenants), BASE: "https://k.test", RESEND_API_KEY: "r", ELKS_USER: "u", ELKS_PASS: "p", TEST_CLOCK: "1", ...extra },
+const mk = (dir, extra, registry = true) => new Miniflare({ ...(dir ? { durableObjectsPersist: dir } : {}), modules: ["index.js", "texts.js", "rules.js", "app.js", "firm.js", "site.js"].map((f) => ({ type: "ESModule", path: f, contents: readFileSync(new URL(f, src), "utf8") })), compatibilityDate: "2026-08-01",
+  durableObjects: { FIRMS: { className: "Firm", useSQLite: true }, ...(registry ? { REGISTRY: { className: "Registry", useSQLite: true } } : {}) }, bindings: { SECRET, BASE: "https://k.test", RESEND_API_KEY: "r", ELKS_USER: "u", ELKS_PASS: "p", TEST_CLOCK: "1", ...extra },
   async outboundService(r) { const t = await r.text(); const m = { url: r.url, key: r.headers.get("idempotency-key"), body: r.url.includes("resend") ? JSON.parse(t) : Object.fromEntries(new URLSearchParams(t)) }; await hold?.(m); const s = fail?.(m); if (s) return new Response("nope", { status: s }); out.push(m); return new Response("{}"); } });
 let mf = mk(), pass = 0;
 const http = (p, o = {}) => mf.dispatchFetch("https://k.test" + p, o);
@@ -23,11 +23,14 @@ const hook = (c, b, firm = "tak", k = sig(`hook:${firm}`)) => http(`/hook/${firm
 const wait = (ms = 350) => new Promise((r) => setTimeout(r, ms));
 const jump = async (ms, firm = "tak") => { const ns = await mf.getDurableObjectNamespace("FIRMS"); await ns.get(ns.idFromName(firm)).testClock(ms); await wait(); };
 const mails = (to) => out.filter((m) => m.url.includes("resend") && m.body.to[0] === to), texts = () => out.filter((m) => m.url.includes("46elks"));
-const fresh = async (t) => { await mf.dispose(); mf = mk(t); out = []; fail = null; };
+const admin = (w, b, key = sig(`admin:${Math.floor(Date.now() / 36e5)}`)) => http(`/admin/${w}`, { method: b === undefined ? "GET" : "POST", headers: { Authorization: "Bearer " + key }, body: b && (b.byteLength ? b : JSON.stringify(b)) });
+const seed = async (t = TENANTS) => { for (const [slug, f] of Object.entries(t)) { const r = await admin("firm/" + slug, f); assert.equal(r.status, 200, await r.text()); } };
+const fresh = async (t) => { await mf.dispose(); mf = mk(); await seed(t); out = []; fail = null; };
 // "node test/run.mjs 1/3" runs every third test, so that parts can run side by side.
 const [part, parts] = (process.argv[2] || "1/1").split("/").map(Number); let nr = 0;
 const test = async (name, f) => { if (nr++ % parts !== part - 1) return; try { await f(); pass++; console.log("ok  " + name); } catch (e) { console.error("FAIL " + name + "\n", e); process.exitCode = 1; } };
 
+await seed();
 await test("times follow Swedish clocks, also when daylight saving changes", () => {
   for (const d of ["2027-03-26", "2027-03-28", "2027-10-29", "2027-10-31", "2027-01-05"]) for (const n of [0, 1, 2, 3, 10]) { const t = workday(Date.parse(d + "T15:20:00Z"), n), l = local(t); assert.equal(l.h, 10); assert.equal(l.min, 0); assert.ok(!["Sat", "Sun"].includes(l.wd)); }
   for (const [from, n, m, d] of [["2027-03-23", 3, 3, 30], ["2027-05-03", 3, 5, 7], ["2027-06-22", 3, 6, 28], ["2028-04-11", 3, 4, 18]]) { const l = local(workday(Date.parse(from + "T12:00:00Z"), n)); assert.deepEqual([l.m, l.d], [m, d], from); }
@@ -149,20 +152,50 @@ await test("the owner can ask for the link by e-mail, and only the owner gets it
 });
 await test("owner mail follows the firm's language", async () => { await fresh({ tak: { ...base, lang: "es" } }); await lead({ lang: "sv" }); await wait(); assert.match(mails("tak@example.se")[0].body.subject, /^Nueva solicitud: Anna Ek/); assert.match(mails("tak@example.se")[0].body.text, /Teléfono: [\s\S]*Todos los clientes/); assert.match(mails("anna@example.se")[0].body.text, /^Hej Anna!/); assert.equal((await api("list")).lang, "es"); });
 await test("a broken or missing firm list deletes nothing, a removed firm is erased after 30 days", async () => {
-  const dir = mkdtempSync(tmpdir() + "/k-"), swap = async (t) => { await mf.dispose(); mf = mk(t, dir); out = []; };
-  await swap(TENANTS); const { id } = await api("add", { name: "Bo", email: "bo@example.se" }); await api("move", { id, to: "quoted" });
-  await swap("{trasig"); await jump(20 * DAY); assert.equal((await http("/api/tak/list")).status, 500);
-  const { tak, ...rest } = TENANTS; await swap(rest); await jump(2 * DAY); await jump(2 * DAY); assert.equal(out.length, 0);
-  await swap(TENANTS); await jump(1000); assert.equal((await api("list")).customers.length, 1); assert.equal(out.length, 0); // back again, and old reminders stay unsent
-  await swap(rest); await jump(2 * DAY); await jump(31 * DAY); await swap(TENANTS); assert.equal((await api("list")).customers.length, 0);
-  await mf.dispose(); rmSync(dir, { recursive: true }); mf = mk();
+  const dir = mkdtempSync(tmpdir() + "/k-"), swap = async (reg) => { await mf.dispose(); mf = mk(dir, {}, reg); out = []; };
+  await swap(true); await seed(); const { id } = await api("add", { name: "Bo", email: "bo@example.se" }); await api("move", { id, to: "quoted" });
+  await swap(false); await jump(20 * DAY); assert.equal((await http("/api/tak/list")).status, 500);
+  await swap(true); assert.equal((await (await admin("remove/tak", {})).json()).ok, true); await jump(2 * DAY); await jump(2 * DAY); assert.equal(out.length, 0);
+  await seed(); await wait(); await jump(1000); assert.equal((await api("list")).customers.length, 1); assert.equal(out.length, 0); // back again, and old reminders stay unsent
+  await admin("remove/tak", {}); await wait(); assert.equal((await api("list")).error, "key"); await jump(31 * DAY); await seed(); assert.equal((await api("list")).customers.length, 0);
+  await mf.dispose(); rmSync(dir, { recursive: true }); mf = mk(); await seed();
 });
 await test("without any secrets the engine makes its own key, and the try-out firm only mails itself", async () => {
-  const dir = mkdtempSync(tmpdir() + "/k-"), swap = async () => { await mf.dispose(); mf = mk("", dir, { SECRET: "" }); out = []; }, mine = "jesper@fabrune.se", from = "https://fabrune.se";
+  const dir = mkdtempSync(tmpdir() + "/k-"), swap = async () => { await mf.dispose(); mf = mk(dir, { SECRET: "" }); out = []; }, mine = "jesper@fabrune.se", from = "https://fabrune.se";
   const link = async () => { await http("/link", { method: "POST", body: JSON.stringify({ email: mine }) }); await wait(); return mails(mine).at(-1).body.text.match(/#exempeltak\.([0-9a-f]{40})/)[1]; };
   await swap(); const key = await link(); assert.notEqual(key, sig("owner:exempeltak:1")); assert.ok((await api("list", null, "exempeltak", key)).ok); assert.equal((await api("list", null, "exempeltak", sig("owner:exempeltak:1"))).error, "key");
   const h = await api("hooks", null, "exempeltak", key); assert.match(h.sms_url, /\/hook\/exempeltak\/sms\/[0-9a-f]{40}$/); assert.equal((await api("hooks", null, "exempeltak", "x")).error, "key");
   await lead({}, "exempeltak", "1.1.1.1", from); await lead({ email: mine }, "exempeltak", "1.1.1.1", from); await wait(); assert.equal(mails("anna@example.se").length, 0); assert.ok(mails(mine).some((m) => /^Vi har fått/.test(m.body.subject)));
-  await swap(); assert.equal(await link(), key); await mf.dispose(); rmSync(dir, { recursive: true }); mf = mk(); // the key survives a restart
+  await swap(); assert.equal(await link(), key); await mf.dispose(); rmSync(dir, { recursive: true }); mf = mk(); await seed(); // the key survives a restart
 });
+const SITE = { domain: "tak.example", orgnr: "556000-0000", address: "Storgatan 1, 302 42 Halmstad" };
+const full = { ...base, domain: "tak.example", site: { accent: "#1f5f3a", headline: "Nytt tak <i>i</i> Halland", lead: "Vi lägger om tak.", hero: "hus.jpg", heroAlt: "Ett hus", phone: "035-12 34 56", orgnr: SITE.orgnr, address: SITE.address, about: "Rad ett\nRad två", areas: ["Halmstad"], facts: ["F-skatt"], services: [{ title: "Takbyte", text: "</script><script>alert(1)</script>" }], jobs: [{ img: "jobb-1.webp", alt: "Rött tegeltak", text: "Halmstad 2026" }], reviews: [{ text: "Bra jobb", name: "Bo", source: "https://g.page/r/x" }] } };
+await test("only Fabrune can add firms, with a code that comes by e-mail and runs out", async () => {
+  await fresh({}); const h = Math.floor(Date.now() / 36e5);
+  for (const k of ["", "x", sig("admin:"), sig(`admin:${h - 3}`), sig(`admin:${h + 1}`), sig("owner:tak:1")]) for (const w of ["firm/tak", "remove/tak", "image/tak/a.jpg"]) assert.equal((await admin(w, base, k)).status, 401);
+  assert.equal((await admin("firms", undefined, "x")).status, 401);
+  assert.deepEqual(await (await http("/admin/code", { method: "POST" })).json(), { ok: true }); await wait(); assert.equal(out.length, 1); assert.deepEqual(out[0].body.to, ["jesper@fabrune.se"]);
+  const code = out[0].body.text.match(/^[0-9a-f]{40}$/m)[0]; assert.equal((await admin("firm/tak", base, code)).status, 200); assert.equal((await (await admin("firms", undefined, code)).json()).firms[0].slug, "tak");
+  assert.equal((await admin("firm/exempeltak", base)).status, 404);
+});
+await test("a badly filled in firm is refused, with the reason", async () => {
+  await fresh({}); const why = async (f) => (await (await admin("firm/ny", f)).json()).errors?.join() || "ok";
+  for (const [f, re] of [[{}, /name.*email/], [{ ...base, email: "x" }, /email/], [{ ...base, review: "javascript:alert(1)" }, /review/], [{ ...base, sms: true, number: "+46812345678" }, /mobile/], [{ ...base, tz: "Mars/X" }, /tz/], [{ ...base, domain: "https://x.se" }, /domain/], [{ ...full, site: { ...full.site, accent: "#ffee00" } }, /accent/], [{ ...full, site: { ...full.site, orgnr: "" } }, /orgnr/], [{ ...full, site: { ...full.site, reviews: [{ text: "Bäst", name: "Bo" }] } }, /source/], [{ ...full, site: { ...full.site, hero: "../x.jpg" } }, /hero/]]) assert.match(await why(f), re, JSON.stringify(f).slice(0, 200));
+  assert.equal(await why(full), "ok"); assert.match((await (await admin("firm/annan", full)).json()).errors[0], /another firm/); assert.equal(await why(full), "ok");
+});
+await test("the firm's website: preview, own domain, pictures and form", async () => {
+  await fresh({ tak: full }); const img = new Uint8Array([1, 2, 3]).buffer, on = (p, o) => mf.dispatchFetch("https://tak.example" + p, { redirect: "manual", ...o });
+  assert.deepEqual((await (await admin("firm/tak", full)).json()).missingImages, ["hus.jpg", "jobb-1.webp"]); assert.equal((await admin("image/tak/hus.jpg", img)).status, 200); assert.deepEqual((await (await admin("firm/tak", full)).json()).missingImages, ["jobb-1.webp"]);
+  assert.equal((await admin("image/tak/x.svg", img)).status, 400); assert.equal((await admin("image/tak/x.jpg", new ArrayBuffer(19e5))).status, 400);
+  const pre = await (await http("/site/tak/")).text(); assert.match(pre, /noindex/); assert.match(pre, /src="\/site\/tak\/bild\/hus\.jpg"/); assert.ok(!pre.includes("<script>alert")); assert.ok(!pre.includes("<i>i"));
+  const r = await on("/"), h = await r.text(); assert.equal(r.status, 200); assert.ok(!h.includes("noindex")); assert.match(h, /canonical" href="https:\/\/tak\.example\/"/); for (const x of ["556000-0000", "Storgatan 1", "Bra jobb", "Rött tegeltak", "Halmstad"]) assert.ok(h.includes(x), x);
+  assert.equal(JSON.parse(h.match(/ld\+json">(.*?)<\/script>/)[1]).name, "Exempeltak"); assert.match(await (await on("/integritet")).text(), /imy\.se/); assert.match(await (await on("/robots.txt")).text(), /Sitemap/); assert.match(await (await on("/sitemap.xml")).text(), /tak\.example/);
+  const b = await on("/bild/hus.jpg"); assert.equal(b.headers.get("content-type"), "image/jpeg"); assert.equal((await b.arrayBuffer()).byteLength, 3); assert.equal((await on("/bild/nej.jpg")).status, 404); assert.equal((await on("/finnsinte")).status, 404);
+  for (const p of ["/app", "/admin/firms", "/api/tak/list"]) assert.equal((await on(p)).status, 404, p); assert.equal((await mf.dispatchFetch("https://okand.example/")).status, 404);
+  const w = await mf.dispatchFetch("https://www.tak.example/integritet", { redirect: "manual" }); assert.equal(w.status, 301); assert.equal(w.headers.get("location"), "https://tak.example/integritet");
+  const send = (to, origin) => mf.dispatchFetch(to, { method: "POST", headers: { Origin: origin }, body: JSON.stringify({ name: "Anna", email: "anna@example.se", elapsed: 9000 }) }); out = [];
+  assert.equal((await send("https://tak.example/lead/tak", "https://tak.example")).status, 200); assert.equal((await send("https://tak.example/lead/annan", "https://tak.example")).status, 404); await wait(); assert.equal(mails("anna@example.se").length, 1);
+  await fresh({ kal: base }); assert.equal((await http("/site/kal/")).status, 404);
+});
+await test("every language has every website text", async () => { for (const l of ["sv", "en", "es"]) { await fresh({ tak: { ...full, lang: l } }); for (const p of ["/site/tak/", "/site/tak/integritet"]) { const h = await (await http(p)).text(); assert.ok(!/undefined|\[object|NaN/.test(h.replace(/<script>[\s\S]*/, "")), l + p); assert.match(h, new RegExp(`lang="${l}"`)); } } });
 await mf.dispose(); console.log(`${pass} tests passed`);
