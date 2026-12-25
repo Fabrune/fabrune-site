@@ -112,6 +112,10 @@ def card(g,p=''):
     return f'''<article class="card"><a href="{p}games/{g["slug"]}.html">{art(g,p)}</a><div class="cb"><span class="pill">{g["tag"]}</span>
 <h3>{g["title"]}</h3><p>{g["short"]}</p><div class="btns">{'<span class="btn soon">Coming soon</span>' if g.get('soon') else f'<a class="btn pop" href="{g["play_url"]}" target="_blank" rel="noopener">Play free</a>'}<a class="btn" href="{p}games/{g["slug"]}.html">More</a></div></div></article>'''
 cards=''.join(card(g) for g in GAMES)
+# Pip's Open Isle has its own page and, once it is live, a banner first on the home page and the games page.
+import isle as _isle
+ISLE=next(g for g in GAMES if g['slug']==_isle.SLUG)
+BANNER=_isle.banner(ISLE)
 import presskit as _press
 NEWS='mailto:jesper@fabrune.se?subject='+quote('Subscribe: Fabrune Games news')+'&body='+quote('Hi! Please add me to the Fabrune Games news list (new games and updates).')
 def mb(n): return f'{n/1e6:.1f} MB' if n>=1e5 else f'{max(1,round(n/1e3))} kB'
@@ -164,7 +168,7 @@ if LIVE:
 <section class="pcards">{big}</section>
 '''+(f'<section class="psoon"><h2>Coming soon</h2><ul>{small}</ul></section>' if SOON else ''),f'Play {names(LIVE)} free in your browser, on your phone or computer.',1,og='games',alt=f'Fabrune Games: {names(GAMES[:3])}.',cls='playpage')
 page('index.html','FABRUNE — Intelligent Business Automation',f'''
-{PLAYBAR}<section class="hero"><p class="eyebrow">Intelligent business automation</p><h1>Make business<br><em>move.</em></h1>
+{BANNER or PLAYBAR}<section class="hero"><p class="eyebrow">Intelligent business automation</p><h1>Make business<br><em>move.</em></h1>
 <p class="tri">AI <i>/</i> Automation <i>/</i> Growth</p>
 <p class="lead">We build automations, AI tools, games and websites that do the work, so people can do the rest.</p>
 <div class="btns"><a class="btn pop big" href="contact.html">Get in touch →</a><a class="btn big" href="services.html">Our services</a></div></section>
@@ -177,12 +181,13 @@ page('index.html','FABRUNE — Intelligent Business Automation',f'''
 <section class="cta"><h2>Have something that should run by itself?</h2><p>Tell us what eats your time. We'll tell you what can be automated.</p>
 <div class="btns center"><a class="btn pop big" href="contact.html#enquiry">Send an enquiry →</a><a class="btn big" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></div></section>
 ''','FABRUNE builds automations, AI tools, websites and games, including the Pip browser games. Make business move.')
-page('games.html','Games — Fabrune',f'''<section><h1 class="pt">Fabrune Games</h1><p class="lead">Bright, addictive browser games starring Pip. {PLAY}</p><div class="grid">{cards}</div></section>
+page('games.html','Games — Fabrune',f'''{BANNER}<section><h1 class="pt">Fabrune Games</h1><p class="lead">Bright, addictive browser games starring Pip. {PLAY}</p><div class="grid">{cards}</div></section>
 <section class="tile pband"><div><p class="eyebrow">Press and creators</p><h2>Writing about our games or making a video?</h2><p>Fact sheets, covers, screenshots and logos for every game, ready to download.</p></div>
 <div class="btns"><a class="btn pop" href="press.html">Press kit →</a><a class="btn" href="{NEWS}">Get news about new games</a></div></section>''',f'Fabrune Games: {names(GAMES)}.',og='games',alt=f'Fabrune Games: {names(GAMES[:3])}.')
 for g in GAMES:
     feats=''.join(f'<li>{f}</li>' for f in g['features'])
     others=''.join(card(o,'../') for o in GAMES if o is not g)
+    if g is ISLE: _isle.build(page,g,''.join(card(o,'../') for o in GAMES if o is not g and not o['soon']),NEWS); continue
     page(f'games/{g["slug"]}.html',f'{g["title"]} — {"coming soon" if g["soon"] else "play free"} | Fabrune',f'''
 <section class="game"><div class="gart">{art(g,'../')}</div><div><span class="pill">{g["tag"]}</span><h1 class="pt">{g["title"]}</h1><p class="lead">{g["short"]}</p>
 <ul class="feats">{feats}</ul><div class="btns">{f'<span class="btn big soon">Coming soon to {g["portal"]}</span>' if g.get('soon') else f'<a class="btn pop big" href="{g["play_url"]}" target="_blank" rel="noopener">▶ Play free on {g["portal"]}</a>'}</div></div></section>
