@@ -1,4 +1,4 @@
-# Kundström
+# Kundström (Obrento på engelska och spanska)
 
 Motorn bakom fabrune.se/hantverkare/. En Cloudflare Worker där varje hantverkare har sin egen avskilda databas.
 

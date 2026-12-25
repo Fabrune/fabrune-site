@@ -19,7 +19,7 @@ export const T = {
   },
   en: {
     own: { name: "Name", phone: "Phone", email: "Email", all: "All customers", owner: ["New request"], ownercall: ["Missed call", "No text was sent to this number."], ownersms: ["New text message"], ownerfail: ["A message did not get through", "Please contact the customer yourself."],
-      welcome: "Welcome to Kundström: how to get started", welcomeText: "Hi!\n\nKundström is ready for {firm} to fill in. Everything is done on your own page. Open the link on your phone and save it to the home screen. Do not share it with anyone.",
+      welcome: "Welcome to Obrento: how to get started", welcomeText: "Hi!\n\nObrento is ready for {firm} to fill in. Everything is done on your own page. Open the link on your phone and save it to the home screen. Do not share it with anyone.",
       welcomeSite: "What to do:\n1. Press My website and fill in texts and your own photos. You can save and continue later.\n2. Press View the website and read it through.\n3. Press Approve when everything is right. We are told at once and do the rest.", welcomeEnd: "Need help? Reply to this email.\n\nKind regards\nFabrune",
       link: "Your link to the customer list", linkText: "Here is your personal link to the customer list. Open it on your phone and save it to the home screen. Do not share it with anyone.", linkNot: "If you did not ask for the link, you can ignore this email." },
     hi: "Hi", bye: "Kind regards",
@@ -35,7 +35,7 @@ export const T = {
   },
   es: {
     own: { name: "Nombre", phone: "Teléfono", email: "Correo", all: "Todos los clientes", owner: ["Nueva solicitud"], ownercall: ["Llamada perdida", "No se envió ningún SMS a este número."], ownersms: ["Nuevo SMS"], ownerfail: ["Un mensaje no ha llegado", "Contacta tú mismo con el cliente."],
-      welcome: "Te damos la bienvenida a Kundström: cómo empezar", welcomeText: "¡Hola!\n\nKundström está listo para que {firm} lo complete. Todo se hace en tu propia página. Abre el enlace en el móvil y guárdalo en la pantalla de inicio. No lo compartas con nadie.",
+      welcome: "Te damos la bienvenida a Obrento: cómo empezar", welcomeText: "¡Hola!\n\nObrento está listo para que {firm} lo complete. Todo se hace en tu propia página. Abre el enlace en el móvil y guárdalo en la pantalla de inicio. No lo compartas con nadie.",
       welcomeSite: "Qué hacer:\n1. Pulsa Mi web y rellena los textos y tus propias fotos. Puedes guardar y seguir más tarde.\n2. Pulsa Ver la web y léela entera.\n3. Pulsa Aprobar cuando todo esté bien. Recibimos el aviso y hacemos el resto.", welcomeEnd: "¿Necesitas ayuda? Responde a este correo.\n\nUn saludo\nFabrune",
       link: "Tu enlace a la lista de clientes", linkText: "Este es tu enlace personal a la lista de clientes. Ábrelo en el móvil y guárdalo en la pantalla de inicio. No lo compartas con nadie.", linkNot: "Si no has pedido el enlace, puedes ignorar este correo." },
     hi: "¡Hola", bye: "Un saludo",
