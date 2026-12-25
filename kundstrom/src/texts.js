@@ -3,6 +3,8 @@
 export const T = {
   sv: {
     own: { name: "Namn", phone: "Telefon", email: "Mejl", all: "Alla kunder", owner: ["Ny förfrågan"], ownercall: ["Missat samtal", "Inget sms skickades till numret."], ownersms: ["Nytt sms"], ownerfail: ["Ett meddelande gick inte fram", "Kontakta kunden själv."],
+      welcome: "Välkommen till Kundström, så kommer du i gång", welcomeText: "Hej!\n\nNu är Kundström klart att fylla i för {firm}. Allt görs på din egen sida. Öppna länken i mobilen och spara den på hemskärmen. Dela den inte med någon.",
+      welcomeSite: "Gör så här:\n1. Tryck på Min hemsida och fyll i texter och egna bilder. Det går att spara och fortsätta senare.\n2. Tryck på Visa hemsidan och läs igenom den.\n3. Tryck på Godkänn när allt stämmer. Då får vi besked och gör resten.", welcomeEnd: "Behöver du hjälp? Svara på det här mejlet.\n\nVänliga hälsningar\nFabrune",
       link: "Din länk till kundlistan", linkText: "Här är din personliga länk till kundlistan. Öppna den i mobilen och spara den på hemskärmen. Dela den inte med någon.", linkNot: "Har du inte bett om länken kan du strunta i det här mejlet." },
     hi: "Hej", bye: "Vänliga hälsningar",
     missed: "Hej! Vi missade ditt samtal. Svara här med namn, ort och vad du behöver hjälp med, så hör vi av oss. /{firm} (Svara STOPP för att slippa sms)",
@@ -17,6 +19,8 @@ export const T = {
   },
   en: {
     own: { name: "Name", phone: "Phone", email: "Email", all: "All customers", owner: ["New request"], ownercall: ["Missed call", "No text was sent to this number."], ownersms: ["New text message"], ownerfail: ["A message did not get through", "Please contact the customer yourself."],
+      welcome: "Welcome to Kundström: how to get started", welcomeText: "Hi!\n\nKundström is ready for {firm} to fill in. Everything is done on your own page. Open the link on your phone and save it to the home screen. Do not share it with anyone.",
+      welcomeSite: "What to do:\n1. Press My website and fill in texts and your own photos. You can save and continue later.\n2. Press View the website and read it through.\n3. Press Approve when everything is right. We are told at once and do the rest.", welcomeEnd: "Need help? Reply to this email.\n\nKind regards\nFabrune",
       link: "Your link to the customer list", linkText: "Here is your personal link to the customer list. Open it on your phone and save it to the home screen. Do not share it with anyone.", linkNot: "If you did not ask for the link, you can ignore this email." },
     hi: "Hi", bye: "Kind regards",
     missed: "Hi! We missed your call. Reply with your name, town and what you need help with and we'll get back to you. /{firm} (Reply STOP to opt out)",
@@ -31,6 +35,8 @@ export const T = {
   },
   es: {
     own: { name: "Nombre", phone: "Teléfono", email: "Correo", all: "Todos los clientes", owner: ["Nueva solicitud"], ownercall: ["Llamada perdida", "No se envió ningún SMS a este número."], ownersms: ["Nuevo SMS"], ownerfail: ["Un mensaje no ha llegado", "Contacta tú mismo con el cliente."],
+      welcome: "Te damos la bienvenida a Kundström: cómo empezar", welcomeText: "¡Hola!\n\nKundström está listo para que {firm} lo complete. Todo se hace en tu propia página. Abre el enlace en el móvil y guárdalo en la pantalla de inicio. No lo compartas con nadie.",
+      welcomeSite: "Qué hacer:\n1. Pulsa Mi web y rellena los textos y tus propias fotos. Puedes guardar y seguir más tarde.\n2. Pulsa Ver la web y léela entera.\n3. Pulsa Aprobar cuando todo esté bien. Recibimos el aviso y hacemos el resto.", welcomeEnd: "¿Necesitas ayuda? Responde a este correo.\n\nUn saludo\nFabrune",
       link: "Tu enlace a la lista de clientes", linkText: "Este es tu enlace personal a la lista de clientes. Ábrelo en el móvil y guárdalo en la pantalla de inicio. No lo compartas con nadie.", linkNot: "Si no has pedido el enlace, puedes ignorar este correo." },
     hi: "¡Hola", bye: "Un saludo",
     missed: "Hola, hemos perdido tu llamada. Responde con tu nombre, localidad y lo que necesitas y te contactamos. /{firm} (Responde STOP para no recibir mas)",

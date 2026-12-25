@@ -21,9 +21,11 @@ Repot är publikt. **Skriv aldrig in en kund här.** Företagen ligger i motorns
 1. `POST /admin/code` mejlar koden till jesper@fabrune.se. Den gäller i minst en timme. Skicka den som `Authorization: Bearer <kod>`.
 2. `POST /admin/firm/<företag>` med JSON:en nedan. Svaret säger vad som är fel, eller ger länken till förhandsvisningen och vilka bilder som saknas.
 3. `POST /admin/image/<företag>/<namn>.jpg` med bilden som innehåll (jpg, png eller webp, högst 1,8 MB, helst 1600 px bred).
-4. Hantverkaren godkänner förhandsvisningen `/site/<företag>/`. Den syns inte i sökmotorer.
-5. Hantverkaren öppnar `/app`, skriver sin mejladress och får sin personliga länk.
-6. Sätt `"live": true` och skicka JSON:en igen. Först då skickas mejl och sms.
+4. `POST /admin/invite/<företag>` mejlar hantverkaren ett välkomstmejl med personlig länk och tre steg: fyll i, titta, godkänn. **Mejlet går till kunden, så skicka det bara när avtalet är klart.**
+5. Hantverkaren ändrar själv texter, bilder och omdömen under "Min hemsida" och trycker på Godkänn. Då kommer ett mejl till jesper@fabrune.se. Förhandsvisningen `/site/<företag>/` syns inte i sökmotorer.
+6. Sätt `"live": true` och skicka JSON:en igen utan `site`. Först då skickas mejl och sms till deras kunder.
+
+Tappar hantverkaren bort länken skriver hen sin mejladress på `/app` och får den igen.
 
 ```json
 {"name": "Exempeltak AB", "email": "info@exempel.se", "lang": "sv", "live": false, "review": "https://g.page/r/.../review",
@@ -34,7 +36,8 @@ Repot är publikt. **Skriv aldrig in en kund här.** Företagen ligger i motorns
   "reviews": [{"text": "...", "name": "...", "source": "https://..."}]}}
 ```
 
-Hela JSON:en ersätter den gamla. `GET /admin/firms` visar vad som ligger inne, `POST /admin/remove/<företag>` tar bort.
+Hela JSON:en ersätter den gamla, utom `site`: utelämnas den behålls hemsidan som den är, även det hantverkaren har ändrat själv. `"site": null` tar bort den. Hämta alltid den senaste med `GET /admin/firms` innan du skickar en ny `site`.
+ `GET /admin/firms` visar vad som ligger inne, `POST /admin/remove/<företag>` tar bort.
 Tomma delar av hemsidan visas inte. Omdömen måste ha en källa. Bara kundens egna bilder och texter.
 Ingen `site` behövs om kunden behåller sin gamla hemsida: ange den i `"origins": ["https://exempel.se"]` och koppla dess formulär enligt nedan.
 
@@ -55,9 +58,18 @@ Kräver konto och nummer hos 46elks. Lägg till `ELKS_USER` och `ELKS_PASS` blan
 Hantverkaren vidarekopplar obesvarade samtal till numret. Koden visas på hantverkarens sida när `sms` är på. Varje samtal dit är alltså ett missat samtal. Det ersätter röstbrevlådan.
 Prova med hantverkarens egen operatör innan `sms` sätts till `true`.
 
+## Koll på driften
+- Motorn letar varje dygn efter meddelanden som inte gått fram eller fastnat. Bara då kommer ett mejl till jesper@fabrune.se.
+- GitHub kontrollerar var tredje timme att motorn, säljsidan och demon svarar (`.github/workflows/uppe.yml`) och mejlar högst en gång per dygn om något är nere. GitHub stänger av schemat efter 60 dagar utan ändringar i repot. Slå på det igen under Actions.
+- `GET /admin/usage` visar antal sms per företag och månad. 100 ingår i avtalet. Hantverkaren ser sitt eget antal.
+- Hantverkaren kan ladda ner hela kundlistan som en fil för Excel.
+
+## Starterbjudandet
+Gäller de fem första kunderna. Ta bort det i `hantverkare/index.html` och `worker/src/content.js` när fem har skrivit på.
+
 ## Inte provat på riktigt ännu
-Riktiga samtal och sms via 46elks, vidarekoppling hos olika operatörer, och drift på Cloudflare.
-Innan första kunden: personuppgiftsbiträdesavtal, eftersom Fabrune hanterar hantverkarens kunduppgifter.
+Riktiga samtal och sms via 46elks, vidarekoppling hos olika operatörer, och egen domän.
+Innan första kunden: påskrivet avtal med personuppgiftsbiträdesavtal, eftersom Fabrune hanterar hantverkarens kunduppgifter.
 
 ## Start
 Actions → Kundström → Run workflow. Inga hemligheter behövs utöver dem som redan finns.

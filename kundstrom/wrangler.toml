@@ -15,6 +15,10 @@ class_name = "Firm"
 name = "REGISTRY"
 class_name = "Registry"
 
+# Looks for messages that failed or got stuck, once a day.
+[triggers]
+crons = ["17 6 * * *"]
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Firm"]
