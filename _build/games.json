@@ -116,6 +116,33 @@
     "orientation": "Landscape and portrait"
   },
   {
+    "slug": "pips-island-golf",
+    "title": "Pip's Island Golf",
+    "tag": "Mini golf",
+    "status": "soon",
+    "portal": "Playgama",
+    "hook": "One finger, six islands, sixty holes.",
+    "short": "Cosy 3D mini golf with one finger. Drag back, let go and roll the ball over hills, off mushrooms and through portals on six tiny islands.",
+    "features": [
+      "6 islands with 60 holes, from Sunny Meadow to Moonlight Mills",
+      "Drag back anywhere on the screen, follow the dots and let go",
+      "Hills, springs, crabs, ice, portals, windmills and boost pads",
+      "No timer, and Easy has no stroke limit",
+      "8 friends with talents of their own, 10 balls and upgrades like a longer aim line",
+      "An Endless round and a new daily hole with its own twist"
+    ],
+    "cover": "pips-island-golf-landscape.jpg",
+    "shots": 4,
+    "source": "/mnt/project-files/pips-island-golf/dist/covers",
+    "genre": "Mini golf",
+    "controls": [
+      "Drag back and let go: putt",
+      "Arrow keys + Space: aim and putt with the keyboard",
+      "P: pause, M: mute"
+    ],
+    "orientation": "Landscape and portrait"
+  },
+  {
     "slug": "pips-sky-islands",
     "title": "Pip's Sky Islands",
     "tag": "3D puzzle platformer",
