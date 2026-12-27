@@ -3,10 +3,10 @@
 SLUG = 'pips-open-isle'
 ISLANDS = [
     ('Sunny Isle', 'Red cottages, sheep and a peak to climb. Jump off the top and glide home over the trees.', 'Pip walks among sheep in tall grass on Sunny Isle'),
-    ('Frost Isle', 'Race a sled down to the village and wait for the northern lights.', 'Pip flies off a ramp on a sled high above Frost Isle'),
+    ('Frost Isle', 'Race a sled down to the village and wait for the northern lights.', 'Pip rides a sled down the snowy hill on Frost Isle'),
     ('Lantern Wood', 'Giant trees, glowing mushrooms and a zipline through a thousand lanterns.', 'Pip rides a zipline between floating lanterns in Lantern Wood'),
-    ('Coral Bay', 'Dive into the lagoon and swim with dolphins over the reef.', 'Pip swims beside a dolphin over the coral reef in Coral Bay'),
-    ('Windmill Isles', 'Islands in the clouds, and a dragon that lets you ride along.', 'Pip rides a green dragon between the Windmill Isles'),
+    ('Coral Bay', 'Dive into the lagoon and swim with dolphins over the reef.', 'Pip dives with a dolphin and glowing jellyfish over the reef in Coral Bay'),
+    ('Windmill Isles', 'Islands in the clouds, and a dragon that lets you ride along.', 'Pip rides a dragon between the Windmill Isles'),
     ('Star Isle', 'Walk across the mirror lake, with the whole sky under your feet.', 'Pip walks over a lake that mirrors the stars on Star Isle'),
 ]
 THINGS = [

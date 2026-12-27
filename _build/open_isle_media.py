@@ -7,10 +7,10 @@ from PIL import Image
 
 SRC = '/mnt/project-files/pips-open-isle/crazygames'
 SLUG = 'pips-open-isle'
-START = 0.6  # seconds of cover at the start of the CrazyGames trailers
+START = 0.5  # seconds of cover at the start of the CrazyGames trailers
 # Seconds into the landscape trailer: the six islands in the order they are shown, then the lighthouse.
-ISLANDS = (4.0, 5.2, 7.2, 9.2, 11.6, 13.8)
-LIGHTHOUSE = 16.8
+ISLANDS = (3.8, 5.45, 9.0, 11.0, 13.0, 14.8)
+LIGHTHOUSE = 17.2
 
 
 def ff(*a): subprocess.run(['ffmpeg', '-v', 'error', '-y', *map(str, a)], check=True)
