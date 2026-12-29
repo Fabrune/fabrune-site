@@ -26,6 +26,8 @@ const mails = (to) => out.filter((m) => m.url.includes("resend") && m.body.to[0]
 const admin = (w, b, key = sig(`admin:${Math.floor(Date.now() / 36e5)}`)) => http(`/admin/${w}`, { method: b === undefined ? "GET" : "POST", headers: { Authorization: "Bearer " + key }, body: b && (b.byteLength ? b : JSON.stringify(b)) });
 const seed = async (t = TENANTS) => { for (const [slug, f] of Object.entries(t)) { const r = await admin("firm/" + slug, f); assert.equal(r.status, 200, await r.text()); } };
 const fresh = async (t) => { await mf.dispose(); mf = mk(); await seed(t); out = []; fail = null; };
+// The first reminder and the review question have gone, the second reminder has not, however the holidays fall: 2-3 days can become 8.4, 10 days are never under 9.4.
+const SOON = 9 * DAY;
 // "node test/run.mjs 1/3" runs every third test, so that parts can run side by side.
 const [part, parts] = (process.argv[2] || "1/1").split("/").map(Number); let nr = 0;
 const test = async (name, f) => { if (nr++ % parts !== part - 1) return; try { await f(); pass++; console.log("ok  " + name); } catch (e) { console.error("FAIL " + name + "\n", e); process.exitCode = 1; } };
@@ -70,7 +72,7 @@ await test("customer text can never become code in an e-mail", async () => {
 });
 await test("quote: two reminders, then silence", async () => {
   await fresh(); const { id } = await api("add", { name: "Bo Berg", email: "bo@example.se" }); await api("move", { id, to: "quoted" }); await wait(); assert.equal(out.length, 0);
-  await jump(6 * DAY); assert.equal(mails("bo@example.se").length, 1); await jump(9 * DAY); assert.equal(mails("bo@example.se").length, 2); await jump(60 * DAY); assert.equal(mails("bo@example.se").length, 2);
+  await jump(SOON); assert.equal(mails("bo@example.se").length, 1); await jump(SOON); assert.equal(mails("bo@example.se").length, 2); await jump(60 * DAY); assert.equal(mails("bo@example.se").length, 2);
   assert.match(mails("bo@example.se")[0].body.headers["List-Unsubscribe"], /\/stop\/tak\//);
 });
 await test("won or lost job stops the reminders, undo starts them again", async () => {
@@ -79,10 +81,10 @@ await test("won or lost job stops the reminders, undo starts them again", async 
   await api("move", { id, to: "lost" }); assert.equal((await api("list")).customers[0].waits.length, 0);
 });
 await test("finished job: one review question, never two", async () => {
-  await fresh(); const { id } = await api("add", { name: "Bo", email: "bo@example.se", lang: "es" }); await api("move", { id, to: "done" }); await jump(5 * DAY);
+  await fresh(); const { id } = await api("add", { name: "Bo", email: "bo@example.se", lang: "es" }); await api("move", { id, to: "done" }); await jump(SOON);
   assert.equal(mails("bo@example.se").length, 1); assert.match(mails("bo@example.se")[0].body.text, /Hola Bo![\s\S]*g\.page/);
   await api("move", { id, to: "won" }); await api("move", { id, to: "done" }); await jump(10 * DAY); assert.equal(mails("bo@example.se").length, 1);
-  const u = await api("add", { name: "Utan", email: "u@example.se" }, "utan"); await api("move", { id: u.id, to: "done" }, "utan"); await jump(5 * DAY, "utan"); assert.equal(mails("u@example.se").length, 0);
+  const u = await api("add", { name: "Utan", email: "u@example.se" }, "utan"); await api("move", { id: u.id, to: "done" }, "utan"); await jump(SOON, "utan"); assert.equal(mails("u@example.se").length, 0);
 });
 await test("missed call: one text, no repeats, answer reaches the firm", async () => {
   await fresh(); const r = await hook("call", { from: "+46701234567", callid: "c1" }); assert.deepEqual(await r.json(), { hangup: "busy" }); await hook("call", { from: "+46701234567", callid: "c1" }); await hook("call", { from: "+46701234567", callid: "c2" });
@@ -119,7 +121,7 @@ await test("deleted customers are gone, and old ones are removed after a year", 
   await api("add", { name: "Gammal", email: "g@example.se" }); await jump(367 * DAY); assert.equal((await api("list")).customers.length, 0);
 });
 await test("undo never sends the same reminder twice", async () => {
-  await fresh(); const { id } = await api("add", { name: "Bo", email: "bo@example.se" }); await api("move", { id, to: "quoted" }); await jump(6 * DAY); assert.equal(mails("bo@example.se").length, 1);
+  await fresh(); const { id } = await api("add", { name: "Bo", email: "bo@example.se" }); await api("move", { id, to: "quoted" }); await jump(SOON); assert.equal(mails("bo@example.se").length, 1);
   await api("move", { id, to: "won" }); await api("move", { id, to: "quoted" }); assert.deepEqual((await api("list")).customers[0].waits.map((w) => w.kind), ["quote2"]); await jump(40 * DAY); assert.equal(mails("bo@example.se").length, 2);
   await api("move", { id, to: "lost" }); await api("move", { id, to: "new" }); await api("move", { id, to: "quoted" }); await jump(40 * DAY); assert.equal(mails("bo@example.se").length, 2);
 });
@@ -127,7 +129,7 @@ await test("a caller gets reminders once an address is added", async () => {
   await fresh(); await hook("sms", { from: "+46701234567", message: "Kalle, Umeå", id: "1" }); const { id } = (await api("list")).customers[0]; assert.equal((await api("move", { id, to: "quoted" })).noEmail, true);
   assert.equal((await api("edit", { id, name: "Kalle", email: "fel", phone: "0701234567" })).error, "email"); assert.equal((await api("edit", { id, name: "Kalle" })).error, "contact"); assert.equal((await api("edit", { id: 99, name: "x", phone: "0701234567" })).error, "not found");
   assert.ok((await api("edit", { id, name: "Kalle", email: "kalle@example.se", phone: "070-123 45 67", note: "Läcka", lang: "en" })).ok); assert.equal((await api("list")).customers[0].waits.length, 2);
-  await jump(6 * DAY); assert.match(mails("kalle@example.se")[0].body.text, /^Hi Kalle!/); await api("edit", { id, name: "Kalle", phone: "0701234567" }); await jump(20 * DAY); assert.equal(mails("kalle@example.se").length, 1);
+  await jump(SOON); assert.match(mails("kalle@example.se")[0].body.text, /^Hi Kalle!/); await api("edit", { id, name: "Kalle", phone: "0701234567" }); await jump(20 * DAY); assert.equal(mails("kalle@example.se").length, 1);
   await api("move", { id, to: "done" }); await hook("call", { from: "+46701234567", callid: "9" }); const l = (await api("list")).customers; assert.equal(l.length, 2); assert.ok(l.every((c) => c.name === "Kalle"));
 });
 await test("a changed address cannot get round a stop", async () => {
@@ -136,7 +138,7 @@ await test("a changed address cannot get round a stop", async () => {
 });
 await test("a job won while mail is going out stops the rest of the batch", async () => {
   await fresh(); const ids = []; for (const n of ["a", "b"]) { const { id } = await api("add", { name: n, email: n + "@example.se" }); await api("move", { id, to: "quoted" }); ids.push(id); }
-  let go; const gate = new Promise((r) => (go = r)); hold = (m) => m.body.to?.[0] === "a@example.se" ? gate : null; await jump(6 * DAY); await api("move", { id: ids[1], to: "won" }); go(); await wait(); hold = null;
+  let go; const gate = new Promise((r) => (go = r)); hold = (m) => m.body.to?.[0] === "a@example.se" ? gate : null; await jump(SOON); await api("move", { id: ids[1], to: "won" }); go(); await wait(); hold = null;
   assert.equal(mails("a@example.se").length, 1); assert.equal(mails("b@example.se").length, 0);
 });
 await test("46elks gets an empty body when there is nothing to answer", async () => { await fresh(); const r = await hook("sms", { from: "+46701234567", message: "Hej", id: "1" }); assert.equal(r.status, 204); assert.equal(await r.text(), ""); });
