@@ -1,0 +1,15 @@
+# Tests the Shopify app on every change. It is not deployed from here yet.
+name: Draft Reminders
+on:
+  pull_request:
+    paths: ["draft-reminders/**", ".github/workflows/draft-reminders.yml"]
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund && node test/run.mjs
+        working-directory: draft-reminders
