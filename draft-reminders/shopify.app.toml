@@ -1,0 +1,22 @@
+# Working name. The app does not exist at Shopify yet, so client_id is empty.
+name = "Draft Reminders (test)"
+client_id = ""
+application_url = "https://fabrune-draft-reminders.fabrune.workers.dev/"
+embedded = true
+
+[access_scopes]
+scopes = "write_draft_orders"
+
+[auth]
+redirect_urls = ["https://fabrune-draft-reminders.fabrune.workers.dev/"]
+
+[webhooks]
+api_version = "2026-10"
+
+[[webhooks.subscriptions]]
+topics = ["app/uninstalled"]
+uri = "https://fabrune-draft-reminders.fabrune.workers.dev/webhooks"
+
+[[webhooks.subscriptions]]
+compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+uri = "https://fabrune-draft-reminders.fabrune.workers.dev/webhooks"

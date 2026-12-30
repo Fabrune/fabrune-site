@@ -1,0 +1,16 @@
+name = "fabrune-draft-reminders"
+main = "src/index.js"
+compatibility_date = "2026-08-01"
+workers_dev = true
+
+[vars]
+SHOPIFY_API_KEY = ""   # the app's client ID, once the app exists in Shopify's Dev Dashboard
+
+[[durable_objects.bindings]]
+name = "SHOPS"
+class_name = "Shop"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Shop"]
+# Secret: SHOPIFY_API_SECRET
