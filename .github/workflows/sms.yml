@@ -1,0 +1,56 @@
+# Texts Jesper "someone has replied". Only runs when started by hand or by Claude.
+# This repo and its logs are public: the text is fixed, and no number, key or answer from 46elks is ever printed.
+# Needs repo secrets: ELKS_USER, ELKS_PASS, SMS_TILL (Jesper's mobile number, the only possible recipient).
+name: Sms
+on:
+  workflow_dispatch:
+    inputs:
+      typ: { description: "svar = någon har svarat, prov = provsms", type: choice, options: [svar, prov], default: svar }
+permissions: {}
+concurrency: { group: sms }
+jobs:
+  sms:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          ELKS_USER: ${{ secrets.ELKS_USER }}
+          ELKS_PASS: ${{ secrets.ELKS_PASS }}
+          TILL: ${{ secrets.SMS_TILL }}
+          TYP: ${{ inputs.typ }}
+          MAX: 5 # texts per 24 hours
+        run: |
+          stop() { echo "::error::$1"; exit 1; }
+          for n in ELKS_USER ELKS_PASS TILL; do [ -n "${!n}" ] || stop "Hemligheten för $n saknas"; done
+          to=$(printf %s "$TILL" | tr -cd '0-9+' | sed -E 's/^00/+/; s/^0/+46/; s/^46/+46/')
+          [[ $to =~ ^\+467[0-9]{8}$ ]] || stop "SMS_TILL är inte ett svenskt mobilnummer"
+          user=$(printf %s "$ELKS_USER" | tr -d '[:space:]'); pass=$(printf %s "$ELKS_PASS" | tr -d '[:space:]')
+          elks() { curl -sS --max-time 20 -u "$user:$pass" -o svar.json -w '%{http_code}' "$@" 2>/dev/null || true; }
+
+          # The cap is counted in 46elks own history. If it cannot be read, nothing is sent.
+          code=$(elks "https://api.46elks.com/a1/sms?limit=100")
+          [ "$code" = 200 ] || stop "46elks svarade $code på historiken. Vid 401 eller 403: kontrollera nycklarna"
+          since=$(date -u -d '24 hours ago' +%FT%T)
+          sent=$(jq --arg s "$since" '[.data[] | select((.direction | startswith("outgoing")) and .created >= $s)] | length' svar.json 2>/dev/null) || stop "Historiken gick inte att läsa"
+          [ "$sent" -lt "$MAX" ] || { echo "::warning::Dagstaket på $MAX sms är nått, inget skickat"; exit 0; }
+
+          text="Någon har svarat på ett av dina mejl. Läs svaret i Claude-appen."
+          [ "$TYP" = prov ] && text="Prov från Claude: så här ser det ut när någon svarar på dina mejl."
+          # Never retried: better one text too few than two.
+          code=$(elks https://api.46elks.com/a1/sms --data-urlencode "from=Fabrune" --data-urlencode "to=$to" --data-urlencode "message=$text")
+          if [ "$code" != 200 ]; then
+            grep -qi 'not enough credits' svar.json && stop "Saldot hos 46elks är slut"
+            stop "46elks svarade $code, sms:et skickades inte"
+          fi
+          id=$(jq -r '.id // empty' svar.json 2>/dev/null || true)
+          for _ in 1 2 3 4 5 6; do
+            sleep 10
+            elks "https://api.46elks.com/a1/sms/$id" >/dev/null
+            status=$(jq -r '.status // empty' svar.json 2>/dev/null || true)
+            case $status in
+              delivered) echo "::notice::Sms framme, $((sent + 1)) av $MAX senaste dygnet"; exit 0 ;;
+              failed) stop "46elks kunde inte leverera sms:et" ;;
+            esac
+          done
+          echo "::notice::Sms skickat, leveransen är inte bekräftad än"
