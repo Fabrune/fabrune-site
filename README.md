@@ -16,6 +16,9 @@ made by `_build/foretag.py` with `_build/foretag.css`; `gen2.py` runs it and cop
 uses the same css. Everything else (games, play, shop, guides, press, portal) is in English and made by `gen2.py` with `style.css`. The share image
 `img/og/foretag.jpg` is a 1200x630 screenshot of the start page, and `img/demo-tak.webp` a 1200x800 screenshot of `demo/tak/`.
 
+The company pages follow the season by themselves: `sasong.js` (source in `_build/`) reads the visitor's date, `foretag.css` has the colours.
+Add `?sasong=jul`, `vinter`, `var`, `sommar` or `host` to an address to see another one.
+
 ## Guides
 
 `guides.html` and `guides/<slug>.html` are built from `_build/guides/`: titles, search descriptions, product and
