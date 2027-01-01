@@ -1,0 +1,46 @@
+/* Swedish pages for companies: start, tjänster, om, kontakt, integritet, /hantverkare/. Source: _build/foretag.css */
+@font-face{font-family:"Schibsted Grotesk";src:url(fonts/schibsted-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{color-scheme:light;--bg:#fff;--ink:#14263a;--soft:#465a6e;--line:#d5dde4;--night:#17395c;--red:#9f2f25;--lamp:#ffc94d;--panel:#fff;--g:max(20px,calc(50vw - 580px))}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+img,svg{max-width:100%;display:block}a{color:var(--red);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #2b7bc4;outline-offset:3px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:8px;top:8px;background:#fff;color:#000;padding:10px 14px;z-index:9}
+.top{background:var(--night);color:#fff;display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding:14px var(--g)}
+.logo{display:flex;align-items:center;min-height:44px;margin-right:auto;color:#fff;font-size:25px;font-weight:800;letter-spacing:-.02em;text-decoration:none}
+.top nav{display:flex;flex-wrap:wrap;gap:0 24px}.top nav a{display:flex;align-items:center;min-height:44px;color:#fff;text-decoration:none;font-size:17px;font-weight:500}
+.top nav a:hover,.top nav a[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;text-decoration-color:var(--lamp)}
+h1,h2,h3{line-height:1.12;letter-spacing:-.022em;text-wrap:balance;margin:0}
+h1{font-size:clamp(35px,5.2vw,58px);font-weight:750;line-height:1.05;letter-spacing:-.03em}h2{font-size:clamp(28px,3.4vw,40px);font-weight:700}h3{font-size:23px;font-weight:700}
+p{margin:0 0 16px;max-width:65ch}.lead{font-size:clamp(19px,1.9vw,22px);line-height:1.5}
+section{padding:clamp(52px,7vw,92px) var(--g)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 24px;border-radius:8px;border:2px solid currentColor;background:none;color:inherit;font:inherit;font-weight:650;text-decoration:none;cursor:pointer}
+.btn.pop{background:var(--lamp);border-color:var(--lamp);color:#14263a}.btn:hover{text-decoration:underline}.btn:disabled{opacity:.6;cursor:default}
+/* first screen: one evening sky from the menu down to the snow */
+.hero{padding:0;background:linear-gradient(#17395c,#2f6390 62%,#6f9fbe);color:#fff}
+.hero .in{padding:clamp(34px,5vw,68px) var(--g) 0}.hero h1{max-width:17em}.hero .lead{max-width:36em;margin:20px 0 0}
+.street{width:100%;height:clamp(250px,33vw,500px);margin-top:clamp(14px,2vw,28px)}
+.phead{background:var(--night);color:#fff;padding-top:clamp(30px,4.5vw,60px);padding-bottom:clamp(40px,5vw,68px)}.phead h1{max-width:18em}.phead .lead{margin:18px 0 0;max-width:38em}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px 64px;padding-top:clamp(34px,4vw,56px)}.ask p:last-child{margin:0}
+.job{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px 72px;align-items:center;padding-top:0}.job h2,.job h3{margin-bottom:14px}.job.flip>:first-child{order:2}
+figure{margin:0}figcaption{font-size:15px;color:var(--soft);margin-top:10px}
+.shot{width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}.phone{width:min(100%,290px);height:auto;margin:auto;border-radius:26px;border:9px solid var(--ink)}.phone+figcaption{text-align:center}
+.red{background:var(--red);color:#fff}.red a{color:#fff}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 48px;margin-top:34px}.who h3{margin-bottom:8px}.who p{margin:0 0 10px}
+.flow{list-style:none;margin:30px 0 0;padding:0}.flow li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:6px 48px;padding:22px 0;border-top:1px solid var(--line)}.flow b{font-size:21px;line-height:1.3}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 72px}.two h2{font-size:30px;margin-bottom:16px}.two ul{margin:0;padding-left:20px}.two li{margin:0 0 10px}
+.end{background:var(--night);color:#fff}.end p{margin:16px 0 0}.end .mail,.cside .mail{display:inline-block;font-weight:700;letter-spacing:-.02em}.end .mail{color:#fff;font-size:clamp(27px,5vw,54px);margin-top:20px;text-decoration-color:var(--lamp);text-decoration-thickness:3px;text-underline-offset:8px}
+.end+footer{border-top:1px solid #41607e}
+footer{background:var(--night);color:#dbe6ef;padding:32px var(--g) 40px;display:flex;flex-wrap:wrap;gap:4px 28px;font-size:16px}footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px}footer p{margin:0 auto 0 0;padding-top:9px}
+.txt h2{font-size:28px;margin:40px 0 10px}.txt h2:first-child{margin-top:0}
+.contact{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px 80px;align-items:start}.cside h2{font-size:26px;margin-bottom:10px}.cside .mail{font-size:23px;margin-bottom:28px}
+.hf{display:grid;gap:18px;max-width:620px}.hf label{display:grid;gap:6px;font-weight:650}.hf input:not([type=checkbox]),.hf textarea{font:inherit;font-weight:400;width:100%;min-height:52px;padding:11px 14px;border-radius:8px;border:1.5px solid #6b7d8e;background:#fff;color:var(--ink)}
+.hf [aria-invalid=true]{border-color:#b3261e;border-width:2px}.hf .btn{justify-self:start}.small{font-size:15px;color:var(--soft);margin:0}#hs{margin:0;font-weight:600}#hs.bad{color:#b3261e}.off{position:absolute;left:-9999px}
+/* /hantverkare/ */
+.chero{background:var(--night);color:#fff}.chero .lead{margin:18px 0 0;max-width:36em}.offer{margin:24px 0 0;font-weight:650;max-width:36em}
+.lng{display:flex;gap:6px}.lng button{font:inherit;font-size:16px;min-width:48px;min-height:44px;border-radius:8px;border:1.5px solid #7f9ab2;background:none;color:#fff;cursor:pointer}.lng button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+.own{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:32px 64px;align-items:center;padding-top:0}.own img{width:100%;height:auto;border-radius:26px;border:9px solid var(--ink)}.own .lead{margin-top:14px}
+.faq{padding-top:0}.faq h3{font-size:20px;margin:28px 0 6px}.faq p{margin:0}#kontakt{padding-top:0}#kontakt .lead{margin-top:10px}
+@media(max-width:760px){body{font-size:17px}.ask,.job,.who,.flow li,.two,.contact,.own{grid-template-columns:minmax(0,1fr)}.job.flip>:first-child{order:0}.top{padding-block:8px 6px}.top nav{width:100%;justify-content:space-between;gap:0 12px}.own img{max-width:280px}.hero .btn{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
