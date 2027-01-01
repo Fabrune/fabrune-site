@@ -19,6 +19,7 @@ export function clean(input) {
   d.lang = /^sv/i.test(String(input?.lang ?? "")) ? "sv" : "en";
   d.craft = svc.some((s) => String(s).trim() === "Kundström");
   if (d.craft) { d.services = ["Kundström"]; if (/^es/i.test(String(input?.lang ?? ""))) d.lang = "es"; }
+  d.question = !d.craft && !d.services.length && svc.some((s) => String(s).trim() === "Fråga");
   return d;
 }
 
@@ -37,7 +38,17 @@ function craftWelcome(d) {
   return { subject: c.subject.replace("{n}", () => first), text, html };
 }
 
+// The Swedish contact page sends "Fråga": a short confirmation without prices, for people who only ask or answer something.
+function questionWelcome(d) {
+  const first = d.name.split(/\s+/)[0];
+  const ps = [`Hej ${first}!`, "Tack för ditt meddelande. Det har kommit fram och du får svar på mejl. Vill du lägga till något kan du svara direkt på det här mejlet."];
+  const sign = ["Vänliga hälsningar", "Jesper Holmström", "Fabrune · jesper@fabrune.se"];
+  return { subject: "Tack, ditt meddelande har kommit fram", text: [...ps, sign.join("\n"), `--- Ditt meddelande ---\n${d.message}`].join("\n\n"),
+    html: `<!DOCTYPE html><html lang="sv"><body style="margin:0;font:16px/1.55 Arial,sans-serif;color:#14263a;background:#fff"><div style="max-width:580px;margin:auto;padding:24px 18px">${ps.map((x) => `<p style="margin:0 0 16px">${esc(x)}</p>`).join("")}<p style="margin:0 0 20px">${sign.map(esc).join("<br>")}</p><div style="background:#f3f4f6;padding:12px 14px;font-size:14px"><b>Ditt meddelande</b><br>${esc(d.message).replace(/\n/g, "<br>")}</div></div></body></html>` };
+}
+
 export function welcome(d) {
+  if (d.question) return questionWelcome(d);
   if (d.craft) return craftWelcome(d);
   const L = d.lang, sv = L === "sv";
   const first = d.name.split(/\s+/)[0];
@@ -118,9 +129,9 @@ export function welcome(d) {
 
 export function notify(d, w) {
   const rows = [["Name", d.name], ["Company", d.company || "-"], ["E-mail", d.email], ["Phone", d.phone || "-"],
-    ["Services", d.services.join(", ") || "Not sure yet"], ["Timeline", d.timeline || "-"], ["Language", d.lang]];
+    ["Services", d.services.join(", ") || (d.question ? "Fråga" : "Not sure yet")], ["Timeline", d.timeline || "-"], ["Language", d.lang]];
   const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n") + `\n\nProject:\n${d.message}\n\n--- Welcome e-mail sent automatically: "${w.subject}" ---\nReply to this e-mail to answer the customer directly.`;
-  return { subject: `Enquiry: ${d.services.join(", ") || "Not sure yet"} (${d.name})`, text };
+  return { subject: `Enquiry: ${d.services.join(", ") || (d.question ? "Fråga" : "Not sure yet")} (${d.name})`, text };
 }
 
 async function send(env, msg) {

@@ -38,7 +38,7 @@ WHERE = ' and '.join(([f'{count(LIVE)} out now on {portals(LIVE)}'] if LIVE else
 
 def urls():
     """Paths for sitemap.xml."""
-    return ['games.html'] + ['play/'] * bool(LIVE) + ['press.html', 'games/privacy.html'] + [f'games/{g["slug"]}.html' for g in ORDER]
+    return ['games.html'] + ['play/'] * bool(LIVE) + ['press.html'] + [f'games/{g["slug"]}.html' for g in ORDER]
 
 
 def page(fn, title, body, desc, depth=0, og='games', alt='Fabrune Games: Pip and a small friend glide over an island.', cls=''):
@@ -60,10 +60,10 @@ def page(fn, title, body, desc, depth=0, og='games', alt='Fabrune Games: Pip and
 <header class="top"><a class="logo" href="{p}games.html" aria-label="Fabrune Games"><span class="mark" aria-hidden="true">F</span><span class="word">FABRUNE<small>GAMES</small></span></a>
 <nav aria-label="Main"><a href="{p}games.html"{here("games.html")}>Games</a><a href="{p}press.html"{here("press.html")}>Press kit</a>{play}</nav></header>
 <main id="main">{body}</main>
-<footer><div class="fcols"><div><b>Fabrune Games</b><p>Bright, friendly browser games starring Pip. Made in northern Sweden.</p><p class="fco">A part of <a href="{p}index.html">Fabrune</a></p></div>
+<footer><div class="fcols"><div><b>Fabrune Games</b><p>Bright, friendly browser games starring Pip. Made in northern Sweden.</p><p class="fco">A part of <a href="{p or './'}" hreflang="sv">Fabrune</a> (in Swedish)</p></div>
 <div><b>Games</b><ul class="fgames">{links}</ul></div>
-<div><b>Studio</b><ul><li><a href="{p}press.html">Press kit</a></li><li><a href="{NEWS}">News by e-mail</a></li><li><a href="mailto:{MAIL}">Contact</a></li><li><a href="{p}games/privacy.html">Privacy and terms</a></li></ul></div>
-<div><b>Make your own</b><ul><li><a href="{p}guides/javascript-game-loop-fixed-timestep.html">Game loop guide</a></li><li><a href="{p}guides/publish-html5-game-crazygames.html">CrazyGames guide</a></li><li><a href="{p}shop/arcade-kit.html">Arcade Kit</a></li></ul></div></div>
+<div><b>Studio</b><ul><li><a href="{p}press.html">Press kit</a></li><li><a href="{NEWS}">News by e-mail</a></li><li><a href="mailto:{MAIL}">Contact</a></li><li><a href="{p}privacy.html">Privacy</a></li><li><a href="{p}terms.html">Terms</a></li></ul></div>
+<div><b>Make your own</b><ul><li><a href="{p}guides.html">Guides</a></li><li><a href="{p}shop/arcade-kit.html">Arcade Kit</a></li><li><a href="{p}shop.html">Shop</a></li><li><a href="{p}services/game-development.html">Game development</a></li></ul></div></div>
 <p class="copy">© 2026 Fabrune</p></footer></body></html>'''
     open(f'{OUT}/{fn}', 'w', encoding='utf-8').write(html)
 
@@ -153,17 +153,6 @@ def press():
      f'Fabrune Games press kit: fact sheets, covers, screenshots and logos for {names(ORDER)}.')
 
 
-def privacy():
-    page('games/privacy.html', 'Privacy and terms | Fabrune Games', f'''<section class="txt"><h1>Privacy and terms</h1><p>Last updated: 1 January 2027</p>
-<h2>Our games</h2><p>Our games are played on game portals such as Playgama and CrazyGames. Game progress is saved in your browser (local storage) and, if you are logged in on the portal, possibly in your account there. The portal shows the ads, and its own privacy policy applies when you play there. Our games do not collect names, e-mail addresses or other personal data.</p>
-<h2>This website</h2><p>The pages about our games do not use cookies, analytics or tracking. Our web host may keep standard server logs (such as IP address and time of visit) for security and operation.</p>
-<h2>E-mail</h2><p>If you e-mail us or ask for news about our games, we use your address and message only for that, and delete them when they are no longer needed. You can unsubscribe from the news at any time.</p>
-<h2>Your rights</h2><p>Under the GDPR you can ask what data we hold about you, and ask us to correct or delete it. Contact <a href="mailto:{MAIL}">{MAIL}</a>. You may also complain to the Swedish Authority for Privacy Protection (IMY).</p>
-<h2>Terms</h2><p>Our games are free to play on the portals, and the portal's own terms apply there. Games are provided "as is". We work hard to keep them fun and bug-free, but cannot guarantee they are always available or free of errors.</p>
-<p>Pip, Mochi, Bolt, the Fabrune name and all game content belong to Fabrune. Please do not copy, re-host or sell our games, artwork or text without written permission. Press and creators may use what is in the <a href="../press.html">press kit</a>.</p></section>''',
-         'Privacy and terms for the games by Fabrune Games.', 1)
-
-
 def build(out):
     global OUT
     OUT = out
@@ -171,7 +160,7 @@ def build(out):
     _games.import_images(out, GAMES)
     _games.play_images(out, GAMES)
     shutil.copy(f'{HERE}/games.css', f'{out}/games.css')
-    overview(); play(); press(); privacy()
+    overview(); play(); press()
     for g in GAMES: game(g)
 
 

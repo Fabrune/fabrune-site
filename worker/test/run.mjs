@@ -29,6 +29,9 @@ for (const [l, re] of [["sv", /Allt sköts på mejl[\s\S]*Google-företagsprofil
   assert.match(sent[0].subject, /Kundström/); { const [name, other] = l === "sv" ? ["Kundström", "Obrento"] : ["Obrento", "Kundström"], all = sent[1].subject + sent[1].text; assert.ok(sent[1].subject.includes(name) && !all.includes(other)); } assert.match(sent[1].text, re); assert.match(sent[1].text, /2.482/); assert.ok(!/1.495/.test(sent[1].text)); assert.match(sent[1].text, /fem första|first five|cinco primeros/); assert.ok(!sent[1].html.includes("<script>")); assert.ok(!/19 900|24 900/.test(sent[1].text));
 }
 assert.equal(clean({ ...base, lang: "es" }).lang, "en"); // the general reply has no Spanish
+// Swedish contact page: a plain confirmation without prices or sales questions
+sent.length = 0; r = await post({ ...base, services: ["Fråga"], message: "<script>x</script> nej tack" }, undefined, "q1"); assert.equal(r.status, 200); assert.equal(sent.length, 2);
+assert.match(sent[0].subject, /Fråga/); assert.match(sent[1].text, /kommit fram/); assert.ok(!/\d kr|offert/i.test(sent[1].text)); assert.ok(!sent[1].html.includes("<script>"));
 console.log("all checks passed");
 
 if (out) {
