@@ -30,13 +30,6 @@ def button(g, big=True):
     return f'<a class="btn{b} pop" href="{g["play_url"]}" target="_blank" rel="noopener">Play free on {g["portal"]}</a>'
 
 
-def banner(g, p=''):
-    """Shown first on the home page and the games page once the game is live."""
-    if g['soon']: return ''
-    return f'''<section class="ibanner"><a class="iart" href="{p}games/{SLUG}.html"><img src="{p}img/{g["cover"]}" alt="{g["title"]} cover art" width="1280" height="720"></a>
-<div><p class="inew">Out now</p><h2>{g["title"]}</h2><p>{g["short"]}</p><div class="btns">{button(g)}<a class="btn big" href="{p}games/{SLUG}.html">See the islands</a></div></div></section>'''
-
-
 def build(page, g, others, news):
     d = f'../img/{SLUG}'
     isles = ''.join(f'<figure><img src="{d}-shot{i}.jpg" alt="{alt}" width="1280" height="720" loading="lazy"><figcaption><h3>{n}</h3><p>{t}</p></figcaption></figure>'

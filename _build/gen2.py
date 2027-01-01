@@ -29,7 +29,6 @@ SOON=[g for g in GAMES if g['soon']]
 def portals(gs): return ' and '.join(dict.fromkeys(g['portal'] for g in gs))
 def count(gs): return 'all' if len(gs)==len(GAMES) else num(len(gs))
 WHERE=' and '.join(([f'{count(LIVE)} out now on {portals(LIVE)}'] if LIVE else [])+([f'{count(SOON)} coming soon to {portals(SOON)}'] if SOON else []))
-PLAY=f'Free to play: {WHERE}.'
 GAMEDEV=dict(slug='game-development', name='Game development', tagline='Browser & mobile games', icon='🎮', short='Browser and mobile games, from idea to published release.',
   title='Game development', eyebrow='Services / Game development',
   lead='We design, build and publish games that run in the browser and on phones. Our own studio, Fabrune Games, '+('ships them to game portals' if LIVE else 'builds and packages them for game portals')+', so we know the whole road from idea to release.',
