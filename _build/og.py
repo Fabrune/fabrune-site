@@ -29,17 +29,11 @@ d.text((80,318),'move.',font=f('ExtraBold',104),fill=LIME)
 d.text((82,470),'AI  /  Automation  /  Growth',font=f('Medium',34),fill=MUTE)
 d.text((W-80,H-70),'fabrune.se',font=f('SemiBold',28),fill=LIME,anchor='rm')
 save(im,'fabrune')
-# Games overview: three covers
-im,d=grid(); logo(d,80,60)
-d.text((80,150),'Fabrune Games',font=f('ExtraBold',64),fill=INK)
-d.text((82,232),'Free browser games starring Pip',font=f('Medium',30),fill=MUTE)
-covers=[g['cover'] for g in GAMES[:3]]
-cw,ch=330,186
-for i,c in enumerate(covers):
-    x=80+i*(cw+25); y=330
-    t=cover(f'{OUT}/img/{c}',(cw,ch)); m=Image.new('L',(cw,ch),0); ImageDraw.Draw(m).rounded_rectangle([0,0,cw-1,ch-1],18,fill=255)
-    im.paste(t,(x,y),m)
-d.text((W-80,H-50),'fabrune.se/games',font=f('SemiBold',26),fill=LIME,anchor='rm')
+# Games overview: Pip's Open Isle first, with the studio logo
+im=cover(f'{OUT}/img/pips-open-isle-landscape.jpg',(W,H)); d=ImageDraw.Draw(im,'RGBA')
+d.rounded_rectangle([44,H-136,424,H-40],24,fill=(255,255,255,255)); d.rounded_rectangle([58,H-122,126,H-54],16,fill=BG)
+d.text((92,H-87),'F',font=f('ExtraBold',42),fill=LIME,anchor='mm'); d.text((146,H-102),'FABRUNE',font=f('ExtraBold',44),fill=BG,anchor='lm')
+d.text((148,H-66),'G A M E S',font=f('Bold',22),fill=(98,120,20),anchor='lm')
 save(im,'games')
 # Services
 im,d=grid(); logo(d,80,70)

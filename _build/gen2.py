@@ -29,7 +29,6 @@ SOON=[g for g in GAMES if g['soon']]
 def portals(gs): return ' and '.join(dict.fromkeys(g['portal'] for g in gs))
 def count(gs): return 'all' if len(gs)==len(GAMES) else num(len(gs))
 WHERE=' and '.join(([f'{count(LIVE)} out now on {portals(LIVE)}'] if LIVE else [])+([f'{count(SOON)} coming soon to {portals(SOON)}'] if SOON else []))
-PLAY=f'Free to play: {WHERE}.'
 GAMEDEV=dict(slug='game-development', name='Game development', tagline='Browser & mobile games', icon='🎮', short='Browser and mobile games, from idea to published release.',
   title='Game development', eyebrow='Services / Game development',
   lead='We design, build and publish games that run in the browser and on phones. Our own studio, Fabrune Games, '+('ships them to game portals' if LIVE else 'builds and packages them for game portals')+', so we know the whole road from idea to release.',
@@ -76,73 +75,6 @@ def art(g,p):
 def card(g,p=''):
     return f'''<article class="card"><a href="{p}games/{g["slug"]}.html">{art(g,p)}</a><div class="cb"><span class="pill">{g["tag"]}</span>
 <h3>{g["title"]}</h3><p>{g["short"]}</p><div class="btns">{'<span class="btn soon">Coming soon</span>' if g.get('soon') else f'<a class="btn pop" href="{g["play_url"]}" target="_blank" rel="noopener">Play free</a>'}<a class="btn" href="{p}games/{g["slug"]}.html">More</a></div></div></article>'''
-cards=''.join(card(g) for g in GAMES)
-# Pip's Open Isle has its own page and, once it is live, a banner first on the games page.
-import isle as _isle
-ISLE=next(g for g in GAMES if g['slug']==_isle.SLUG)
-BANNER=_isle.banner(ISLE)
-import presskit as _press
-NEWS='mailto:jesper@fabrune.se?subject='+quote('Subscribe: Fabrune Games news')+'&body='+quote('Hi! Please add me to the Fabrune Games news list (new games and updates).')
-def mb(n): return f'{n/1e6:.1f} MB' if n>=1e5 else f'{max(1,round(n/1e3))} kB'
-def PRESS_PAGE():
-    sz=_press.build(OUT,GAMES,SITE)
-    chips=''.join(f'<a href="#{g["slug"]}">{g["title"]}</a>' for g in GAMES)
-    facts=[('Studio','Fabrune Games, the game studio of FABRUNE'),('Based in','Northern Sweden'),('Founded','2026'),
-           ('Games',f'{num(len(GAMES)).capitalize()} Pip games, '+(f'{num(len(LIVE))} out now' if LIVE else 'coming soon')),('Platform','Web browser (HTML5), desktop and mobile'),
-           *([('Published on',portals(LIVE))] if LIVE else []),*([('Coming to',portals(SOON))] if SOON else []),('Price','Free to play'),('Language','English'),
-           ('Press contact','<a href="mailto:jesper@fabrune.se">jesper@fabrune.se</a>'),('Website','<a href="https://fabrune.se/games.html">fabrune.se/games</a>')]
-    dl=lambda rows:'<dl class="facts">'+''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a,b in rows)+'</dl>'
-    sheets=''
-    for g in GAMES:
-        status=(f'<a href="{g["play_url"]}" target="_blank" rel="noopener">Out now on {g["portal"]}</a>' if not g['soon'] else f'Coming soon to {g["portal"]}')
-        rows=[('Genre',g['genre']),('Status',status),('Platform','Browser, desktop and mobile'),('Orientation',g['orientation']),('Price','Free to play'),('Developer','Fabrune Games')]
-        shots=''.join(f'<a href="img/{g["slug"]}-shot{i}.jpg"><img src="img/{g["slug"]}-shot{i}.jpg" alt="{g["title"]} screenshot {i}" loading="lazy"></a>' for i in range(1,g['shots']+1))
-        sheets+=f'''<section class="psheet" id="{g["slug"]}"><div class="pshead"><div><span class="pill">{g["tag"]}</span><h2>{g["title"]}</h2></div>
-<div class="btns"><a class="btn pop" href="press/{g["slug"]}-press-kit.zip" download>↓ Press kit (zip, {mb(sz[g["slug"]])})</a><a class="btn" href="games/{g["slug"]}.html">Game page</a></div></div>
-<div class="psgrid"><div><a href="img/{g["cover"]}">{art(g,'')}</a>{dl(rows)}</div>
-<div><p class="lead">{g["short"]}</p><h3>Features</h3><ul class="feats">{''.join(f'<li>{f}</li>' for f in g['features'])}</ul>
-<h3>Controls</h3><ul class="ctl">{''.join(f'<li>{c}</li>' for c in g['controls'])}</ul></div></div>
-<div class="pshots">{shots}</div></section>'''
-    page('press.html','Press kit — Fabrune Games',f'''
-<section class="txt wide"><p class="eyebrow"><a href="games.html">Fabrune Games</a> / Press kit</p><h1 class="pt">Press kit</h1>
-<p class="lead">Everything you need to write about, review or stream our games: fact sheets, covers, screenshots and logos. Free to use for coverage of our games.</p>
-<div class="btns"><a class="btn pop big" href="press/fabrune-games-logos.zip" download>↓ Studio logos (zip, {mb(sz["logos"])})</a><a class="btn big" href="mailto:jesper@fabrune.se?subject={quote('Press: Fabrune Games')}">Contact press</a></div></section>
-<section class="split pstudio"><div><h2>About the studio</h2>
-<p>Fabrune Games is the in-house game studio of FABRUNE, a small company from the north of Sweden working with AI, automation and the web. We make bright, friendly and addictive browser games that start in seconds, run on any phone or computer and are free to play: {WHERE}.</p>
-<p>Every game is built with the same fast, AI-driven workflow we use for client projects. That lets a very small team ship full games with many stages, unlockable characters, upgrades, missions and daily rewards.</p>
-<h3>Meet Pip</h3><p>All our games star <b>Pip</b>, a small adventurer in a red cap with a brown backpack whose power is to glide. Pip is joined by friends you unlock as you play: <b>Mochi</b> (super jump), <b>Bolt</b> the robot (dash and speed), <b>Luna</b>, <b>Fern</b>, <b>Sunny</b>, <b>Coco</b> the bear and <b>Nova</b> the astronaut.</p></div>
-<div class="tile"><h2>Studio facts</h2>{dl(facts)}</div></section>
-<nav class="pchips" aria-label="Games in the press kit">{chips}</nav>
-{sheets}
-<section class="split"><div class="tile"><h2>Using our assets</h2><p>{_press.USAGE} A link to the game page or to fabrune.se is appreciated.</p><p>Need a different size, a key art without text, a video or a playable preview build? Just ask.</p></div>
-<div class="tile"><h2>Follow Fabrune Games</h2><p>Get a short e-mail when we release a new game or a big update. No spam, unsubscribe any time.</p>
-<div class="btns"><a class="btn pop" href="{NEWS}">Get news about new games</a><a class="btn" href="mailto:jesper@fabrune.se">jesper@fabrune.se</a></div></div></section>''',
-     f'Fabrune Games press kit: fact sheets, covers, screenshots and logos for {names(GAMES)}.',og='games',alt='Fabrune Games press kit.')
-def gal(g):
-    if not g.get('shots'): return ''
-    im=''.join(f'<img src="../img/{g["slug"]}-shot{s}.jpg" alt="{g["title"]} screenshot {s}" loading="lazy">' for s in range(1,g['shots']+1))
-    return f'<section><h2>Screenshots</h2><div class="shots">{im}</div></section>'
-# /play/ is where the Instagram link leads: one tap from here starts a game. Links open in the same tab,
-# because in-app browsers handle new tabs badly. PLAYBAR is the way there from the games page on phones.
-PLAYBAR=f'''<a class="playbar" href="play/"><span class="pthumbs" aria-hidden="true">{"".join(f'<img src="img/play/{g["slug"]}-s.webp" alt="" width="320" height="180">' for g in LIVE[:3])}</span><span class="pbt"><b>Pip's games</b><small>Free to play</small></span><span class="pgo">Play</span></a>''' if LIVE else ''
-if LIVE:
-    big=''.join(f'''<a class="pcard" href="{g["play_url"]}" aria-label="Play {g["title"]}"><img src="../img/play/{g["slug"]}.webp" alt="" width="800" height="450"{' fetchpriority="high"' if i==0 else ''}>
-<span class="pinfo"><span><b>{g["title"]}</b><small>{g["hook"]}</small></span><span class="pgo">▶ Play</span></span></a>''' for i,g in enumerate(LIVE))
-    small=''.join(f'<li><a href="../games/{g["slug"]}.html"><img src="../img/play/{g["slug"]}-s.webp" alt="" width="320" height="180" loading="lazy">{g["title"]}</a></li>' for g in SOON)
-    page('play/index.html',"Play Pip's games free | Fabrune Games",f'''<section class="phead2"><h1>Pick a game and play</h1><p>Free in your browser. No download.</p></section>
-<section class="pcards">{big}</section>
-'''+(f'<section class="psoon"><h2>Coming soon</h2><ul>{small}</ul></section>' if SOON else ''),f'Play {names(LIVE)} free in your browser, on your phone or computer.',1,og='games',alt=f'Fabrune Games: {names(GAMES[:3])}.',cls='playpage')
-page('games.html','Games — Fabrune',f'''{BANNER or PLAYBAR}<section><h1 class="pt">Fabrune Games</h1><p class="lead">Bright, addictive browser games starring Pip. {PLAY}</p><div class="grid">{cards}</div></section>
-<section class="tile pband"><div><p class="eyebrow">Press and creators</p><h2>Writing about our games or making a video?</h2><p>Fact sheets, covers, screenshots and logos for every game, ready to download.</p></div>
-<div class="btns"><a class="btn pop" href="press.html">Press kit →</a><a class="btn" href="{NEWS}">Get news about new games</a></div></section>''',f'Fabrune Games: {names(GAMES)}.',og='games',alt=f'Fabrune Games: {names(GAMES[:3])}.')
-for g in GAMES:
-    feats=''.join(f'<li>{f}</li>' for f in g['features'])
-    others=''.join(card(o,'../') for o in GAMES if o is not g)
-    if g is ISLE: _isle.build(page,g,''.join(card(o,'../') for o in GAMES if o is not g and not o['soon']),NEWS); continue
-    page(f'games/{g["slug"]}.html',f'{g["title"]} — {"coming soon" if g["soon"] else "play free"} | Fabrune',f'''
-<section class="game"><div class="gart">{art(g,'../')}</div><div><span class="pill">{g["tag"]}</span><h1 class="pt">{g["title"]}</h1><p class="lead">{g["short"]}</p>
-<ul class="feats">{feats}</ul><div class="btns">{f'<span class="btn big soon">Coming soon to {g["portal"]}</span>' if g.get('soon') else f'<a class="btn pop big" href="{g["play_url"]}" target="_blank" rel="noopener">▶ Play free on {g["portal"]}</a>'}</div></div></section>
-{gal(g)}<section><h2>More Fabrune Games</h2><div class="grid">{others}</div></section>''',g['short'],1,og=g['slug'],alt=f'{g["title"]} cover art with Pip.')
 STEPS='''<ol class="steps"><li><b>Tell us the problem</b><span>Write a few lines about what you want done. No forms, no sales calls you did not ask for.</span></li>
 <li><b>Get a clear proposal</b><span>We come back with what we would build, how long it takes and what it costs.</span></li>
 <li><b>We build and ship</b><span>You see something working early, often within days, and give feedback as we go.</span></li>
@@ -182,8 +114,11 @@ import foretag as _foretag
 _foretag.build(OUT)
 open(f'{OUT}/img/fmark.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#15181d"/><path d="M20 14h26v9H30v7h13v9H30v11H20z" fill="#d8ff4f"/></svg>')
 open(f'{OUT}/img/favicon.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#5db8ff"/><circle cx="32" cy="38" r="15" fill="#ffd0a8"/><path d="M15 33q2-17 17-17t17 17z" fill="#e8332a"/><rect x="40" y="29" width="16" height="5" rx="2.5" fill="#e8332a"/><circle cx="27" cy="39" r="2.2" fill="#1d2350"/><circle cx="37" cy="39" r="2.2" fill="#1d2350"/><circle cx="23" cy="44" r="2.5" fill="#ff9aa8"/><circle cx="41" cy="44" r="2.5" fill="#ff9aa8"/></svg>')
-PRESS_PAGE()  # needs img/fmark.svg and img/favicon.svg for the logo pack
-urls=['','services.html','hantverkare/']+[f'services/{v["slug"]}.html' for v in _foretag.SUB+[GAMEDEV]]+['shop.html']+[f'shop/{x["slug"]}.html' for x in PRODUCTS]+['guides.html']+[f'guides/{g["slug"]}.html' for g in GUIDES]+['play/'][:len(LIVE)]+['games.html','press.html','about.html','contact.html','integritet.html','privacy.html','terms.html']+[f'games/{g["slug"]}.html' for g in GAMES]
+# Fabrune Games (games.html, games/, play/, press.html) has its own template and style: _build/gamesite.py and games.css.
+# It can also be built alone: python3 _build/gamesite.py <OUT>. It needs img/fmark.svg and img/favicon.svg from above.
+import gamesite as _gamesite
+_gamesite.build(OUT)
+urls=['','services.html','hantverkare/']+[f'services/{v["slug"]}.html' for v in _foretag.SUB+[GAMEDEV]]+['shop.html']+[f'shop/{x["slug"]}.html' for x in PRODUCTS]+['guides.html']+[f'guides/{g["slug"]}.html' for g in GUIDES]+['about.html','contact.html','integritet.html','privacy.html','terms.html']+_gamesite.urls()
 open(f'{OUT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://fabrune.se/{u}</loc></url>' for u in urls)+'</urlset>\n')
 open(f'{OUT}/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: https://fabrune.se/sitemap.xml\n')
 
