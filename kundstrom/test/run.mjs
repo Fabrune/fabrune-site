@@ -4,7 +4,7 @@ import { readFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { createHmac } from "node:crypto";
 import assert from "node:assert/strict";
-import { workday, decent, atHour, local, phone, mobile, email } from "../src/rules.js";
+import { workday, monthly, decent, atHour, local, phone, mobile, email } from "../src/rules.js";
 import { T, fill, sms, GSM } from "../src/texts.js";
 
 const src = new URL("../src/", import.meta.url), SECRET = "x".repeat(40), DAY = 864e5;
@@ -241,5 +241,15 @@ await test("Fabrune hears about faults once a day, and never which customer", as
   assert.deepEqual(await (await http("/health")).json(), { ok: true }); await watch(); assert.equal(alarms().length, 0); assert.equal((await http("/health")).status, 200);
   fail = (m) => (m.body.to?.[0] === "anna@example.se" ? 422 : 0); await lead(); await wait(700); await watch(); assert.equal(alarms().length, 1); assert.match(alarms()[0].body.text, /^tak: 1 gick inte fram/); assert.ok(!/anna/i.test(JSON.stringify(alarms()[0].body)));
   await jump(2 * DAY); await watch(); assert.equal(alarms().length, 1);
+});
+await test("the owner gets one report a month, with numbers and no customers", async () => {
+  for (const [a, b] of [["2027-01-15", "2027-02-01"], ["2026-12-31", "2027-01-04"], ["2027-04-30", "2027-05-03"], ["2027-02-01", "2027-03-01"]]) { const l = local(monthly(Date.parse(a + "T12:00:00Z"))); assert.equal(`${l.y}-${String(l.m).padStart(2, "0")}-${String(l.d).padStart(2, "0")}`, b); assert.equal(l.h, 10); }
+  await fresh(); const due = monthly(Date.now()), to = due - Date.now(), reports = (x = "tak@example.se") => mails(x).filter((m) => /^Månadsrapport/.test(m.body.subject));
+  await lead(); await wait(); await hook("call", { from: "+46701234599", callid: "r1" }); await wait(); await jump(to - 36e5); assert.equal(reports().length, 0);
+  fail = (m) => (/^Månadsrapport/.test(m.body.subject || "") ? 500 : 0); await jump(2 * 36e5); assert.equal(reports().length, 0); fail = null; await jump(2 * 36e5); assert.equal(reports().length, 1);
+  const b = reports()[0].body; assert.match(b.text, /från hemsidan: 1\n.*missade samtal: 1\nSkickade sms: \d/); assert.match(b.text, /väntar på offert: 2/); assert.ok(!/anna|070|\+46|undefined|\{/i.test(b.text));
+  await jump(5 * DAY); assert.equal(reports().length, 1); await jump(monthly(due + DAY) - due); assert.equal(reports().length, 2); assert.match(reports()[1].body.text, /från hemsidan: 0/);
+  await lead({}, "utan"); await wait(); await jump(to + 36e5, "utan"); assert.equal(reports("tak@example.se").length, 3); assert.ok(!/sms/i.test(reports()[2].body.text));
+  await lead({}, "test"); await wait(); await jump(to + 36e5, "test"); assert.equal(reports().length, 3); // not live: silent
 });
 await mf.dispose(); console.log(`${pass} tests passed`);

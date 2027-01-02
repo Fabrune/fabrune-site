@@ -2,7 +2,7 @@
 // One Durable Object per firm keeps that firm's customers and planned messages apart from every other firm's.
 import { DurableObject } from "cloudflare:workers";
 import { T, fill, sms } from "./texts.js";
-import { workday, decent, local, phone, mobile, email, line, lang, esc } from "./rules.js";
+import { workday, monthly, decent, local, phone, mobile, email, line, lang, esc } from "./rules.js";
 import { APP } from "./app.js";
 import { check, change, pictures, TRY, SLUG, IMAGE, OWN_IMAGE } from "./firm.js";
 import { render } from "./site.js";
@@ -270,7 +270,7 @@ export class Firm extends DurableObject {
   async plan() {
     const r = this.one("SELECT min(due) d FROM out WHERE status='wait'");
     this.sql.exec("INSERT OR IGNORE INTO seen VALUES('clean',?)", this.now() + DAY); // the daily clean-up is never pushed forward by new activity
-    const clean = this.one("SELECT at FROM seen WHERE key='clean'").at, next = Math.min(r?.d ?? clean, clean);
+    const clean = this.one("SELECT at FROM seen WHERE key='clean'").at, next = Math.min(r?.d ?? clean, clean, this.one("SELECT at FROM seen WHERE key='report'")?.at ?? clean);
     await this.ctx.storage.setAlarm(Math.max(Date.now() + 50, Date.now() + next - this.now()));
   }
   // Called when the firm is saved or removed, so that a removed firm's data is on its way out even if nothing else happens.
@@ -297,7 +297,7 @@ export class Firm extends DurableObject {
     if (!c.email) return { ok: false, error: "email" };
     if (String(b.phone ?? "").trim() && !c.phone) return { ok: false, error: "phone" };
     const n = this.now(), hit = `ip:${ip}:`;
-    this.sql.exec("DELETE FROM seen WHERE at<? AND key NOT IN('clock','clean','gone')", n);
+    this.sql.exec("DELETE FROM seen WHERE at<? AND key NOT IN('clock','clean','gone','report')", n);
     if (this.one("SELECT count(*) n FROM seen WHERE substr(key,1,?)=?", hit.length, hit).n >= 5) return { ok: false, error: "rate" };
     this.first(hit + crypto.randomUUID(), 10 * MIN);
     if (!this.first(`lead:${c.email}:${c.note.slice(0, 200)}`, 10 * MIN)) return { ok: true }; // double click
@@ -446,12 +446,37 @@ export class Firm extends DurableObject {
         }
       }
     }
+    await this.report(f, n);
     // Personal data is not kept for ever.
     this.sql.exec("DELETE FROM seen WHERE key='clean'");
     this.sql.exec("DELETE FROM customer WHERE changed<?", n - KEEP);
     this.sql.exec("DELETE FROM out WHERE customer NOT IN(SELECT id FROM customer)");
-    this.sql.exec("DELETE FROM seen WHERE at<? AND key NOT IN('clock','clean','gone')", n);
+    this.sql.exec("DELETE FROM seen WHERE at<? AND key NOT IN('clock','clean','gone','report')", n);
     await this.plan();
+  }
+  // Once a month, on the first working day, the owner hears what the month gave. Only numbers, no customers.
+  async report(f, n) {
+    const due = this.one("SELECT at FROM seen WHERE key='report'")?.at, later = (at) => this.sql.exec("INSERT INTO seen VALUES('report',?) ON CONFLICT(key) DO UPDATE SET at=excluded.at", at);
+    if (due && due > n) return;
+    if (due && f.live) {
+      const m = this.summary(f, n);
+      if (m) try { await this.mail(m.mail, `report:${f.slug}:${m.month}`); } catch (e) {
+        console.error(String(e));
+        if (!e.permanent && local(n, f.tz).d < 10) return later(n + 60 * MIN);
+      }
+    }
+    later(monthly(n, f.tz));
+  }
+  summary(f, n) {
+    const now = local(n, f.tz), y = now.m === 1 ? now.y - 1 : now.y, mo = now.m === 1 ? 12 : now.m - 1, month = `${y}-${String(mo).padStart(2, "0")}`;
+    const inside = (ms) => { const l = local(ms, f.tz); return l.y === y && l.m === mo; }, since = n - 70 * DAY;
+    const came = this.all("SELECT src, created at FROM customer WHERE created>?", since).filter((r) => inside(r.at)), went = this.all("SELECT kind, sent at FROM out WHERE status='sent' AND sent>?", since).filter((r) => inside(r.at));
+    const src = (k) => came.filter((r) => r.src === k).length, kind = (...k) => went.filter((r) => k.includes(r.kind)).length, state = (k) => this.one("SELECT count(*) n FROM customer WHERE state=?", k).n;
+    const v = [src("form"), src("call"), ...(f.sms ? [this.one("SELECT n FROM texts WHERE month=?", month)?.n || 0] : []), kind("quote1", "quote2"), kind("review")], open = [state("new"), state("quoted"), state("won")];
+    if (f.only && ![...v, ...open].some(Boolean)) return null; // the built-in test firm stays quiet when nothing has happened
+    const w = T[lang(f.lang)].own, r = w.report, name = `${r.months[mo - 1]} ${y}`, rows = f.sms ? r.rows : r.rows.filter((_, i) => i !== 2);
+    const text = [fill(r.intro, { firm: f.name, month: name }), rows.map((x, i) => `${x}: ${v[i]}`).join("\n"), `${r.now}\n${r.open.map((x, i) => `${x}: ${open[i]}`).join("\n")}`, ...(open[1] ? [r.tip] : []), `${w.all}: ${this.env.BASE}/app`].join("\n\n");
+    return { month, mail: { from: from(this.env, f.lang), to: [f.email], reply_to: TRY.email, subject: `${r.subject} ${name}`, text } };
   }
   mark(id, s) { this.sql.exec("UPDATE out SET status=? WHERE id=?", s, id); }
   smsLeft(n) { return this.one("SELECT count(*) n FROM out WHERE channel='sms' AND status IN('sent','test') AND sent>?", n - DAY).n < SMS_DAY; }
