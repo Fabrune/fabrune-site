@@ -29,6 +29,8 @@ export function workday(ms, days, tz = TZ) {
   while (off(local(t, tz))) t = atHour(t + DAY, 10, tz);
   return t;
 }
+// The first working day of the next month, 10:00.
+export function monthly(ms, tz = TZ) { const l = local(ms, tz); return workday(Date.UTC(l.y, l.m, 1, 12), 0, tz); }
 // A text after a missed call goes at once between 07 and 21, otherwise at 08 the next morning.
 export function decent(ms, tz = TZ) {
   const { h } = local(ms, tz);

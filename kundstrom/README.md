@@ -8,9 +8,12 @@ Motorn bakom fabrune.se/hantverkare/. En Cloudflare Worker där varje hantverkar
 | Missat samtal | Ett sms, kl. 07–21, högst ett per nummer på 12 timmar |
 | "Offert skickad" | Påminnelse efter 3 och 10 dagar, vardag kl. 10, högst två per kund |
 | "Jobbet är klart" | En fråga om omdöme efter 2 dagar, aldrig två |
+| Ny månad | Rapport till hantverkaren första vardagen kl. 10, bara siffror och inga kunder |
 
 Kunden kan alltid säga stopp. Uppgifter raderas efter ett år utan aktivitet. Högst 40 sms per dygn och företag.
 Mejl försöks om vid tillfälliga fel. Går något inte fram får hantverkaren veta det.
+
+Förslag på svar till omdömen finns längst ner på hantverkarens sida. Det är färdiga texter, ingen AI. Genomgången av Google-profilen görs för hand vid starten: `google-profil.md`.
 
 Texter: `src/texts.js`. Kundens hemsida: `src/site.js`. Vad ett företag får innehålla: `src/firm.js`. Tider: `src/rules.js`. Hantverkarens sida: `src/app.js`.
 Test: `cd kundstrom && npm install && node test/run.mjs` (eller `1/3`, `2/3`, `3/3` sida vid sida)
